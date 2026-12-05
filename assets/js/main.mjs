@@ -137,6 +137,14 @@ const PERMISSION_INFO = {
     'image:download': {
         title: 'Baixar imagem modificada',
         description: 'Permite exportar a imagem com efeitos aplicados para o seu dispositivo.'
+    },
+    'files:text': {
+        title: 'Seleção e leitura de arquivos de texto',
+        description: 'Permite escolher um arquivo de texto (TXT, MD, JSON, CSV, XML, HTML, CSS ou JS) armazenado no dispositivo.'
+    },
+    'files:download': {
+        title: 'Exportar arquivos',
+        description: 'Permite gerar e baixar arquivos de texto ou dados criados pelo aplicativo para o seu dispositivo.'
     }
 };
 
@@ -177,6 +185,9 @@ async function updatePermissions(item, optionalGranted) {
         granted: nextGranted
     };
     await conn.update([{ tbn: 'plugins', tbk: item.key, tbv: updated }]);
+    document.dispatchEvent(new CustomEvent('pluggeding:permissions-updated', {
+        detail: { key: item.key, granted: nextGranted }
+    }));
     return updated;
 }
 

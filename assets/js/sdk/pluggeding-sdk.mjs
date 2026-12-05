@@ -57,6 +57,80 @@ function blobToDataUrl(blob) {
     });
 }
 
+function blobToText(blob) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(String(reader.result ?? ''));
+        reader.onerror = () => reject(new Error('Falha ao ler o arquivo de texto.'));
+        reader.readAsText(blob, 'UTF-8');
+    });
+}
+
+const MAX_TEXT_FILE_BYTES = 10 * 1024 * 1024;
+const MAX_DOWNLOAD_BYTES = 20 * 1024 * 1024;
+const TEXT_EXT_TO_MIME = {
+    '.txt': 'text/plain',
+    '.md': 'text/markdown',
+    '.markdown': 'text/markdown',
+    '.json': 'application/json',
+    '.csv': 'text/csv',
+    '.xml': 'application/xml',
+    '.html': 'text/html',
+    '.htm': 'text/html',
+    '.css': 'text/css',
+    '.js': 'text/javascript',
+    '.mjs': 'text/javascript'
+};
+const ALLOWED_TEXT_EXTENSIONS = new Set(Object.keys(TEXT_EXT_TO_MIME));
+const ALLOWED_TEXT_MIMES = new Set([
+    'text/plain',
+    'text/markdown',
+    'text/x-markdown',
+    'application/json',
+    'text/json',
+    'text/csv',
+    'application/csv',
+    'application/xml',
+    'text/xml',
+    'text/html',
+    'text/css',
+    'text/javascript',
+    'application/javascript',
+    'application/x-javascript'
+]);
+const MIME_TYPE_REGEX = /^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+(\s*;\s*[a-z0-9-]+=(?:[a-z0-9._-]+|"[^"]*"))*$/i;
+
+function isAllowedTextFile(file) {
+    const rawMime = String(file?.type || '').split(';')[0].trim().toLowerCase();
+    const extMatch = /\.([a-z0-9]+)$/i.exec(file?.name || '');
+    const ext = extMatch ? `.${extMatch[1].toLowerCase()}` : '';
+    if (
+        rawMime.startsWith('image/') ||
+        rawMime.startsWith('audio/') ||
+        rawMime.startsWith('video/') ||
+        rawMime === 'application/pdf' ||
+        rawMime === 'application/zip' ||
+        rawMime === 'application/x-zip-compressed'
+    ) {
+        return { ok: false, ext, mime: rawMime };
+    }
+    const ok = ALLOWED_TEXT_MIMES.has(rawMime) || (
+        ALLOWED_TEXT_EXTENSIONS.has(ext) &&
+        (!rawMime || rawMime.startsWith('text/') || rawMime === 'application/vnd.ms-excel')
+    );
+    return {
+        ok,
+        ext,
+        mime: rawMime || TEXT_EXT_TO_MIME[ext] || 'text/plain'
+    };
+}
+
+function sanitizeFilename(name, fallback = 'arquivo.txt') {
+    const base = String(name || fallback).split(/[\\/]/).pop() || fallback;
+    const cleaned = base.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/^\.+/, '');
+    return cleaned || fallback;
+}
+
 function slot() {
     return document.getElementById('plugin-slot');
 }
@@ -115,7 +189,9 @@ const COMM_SCRIPT = `(() => {
             },
             files: {
                 pickImage: () => callRpc("files:pick-image"),
-                downloadImage: (filename, dataUrl) => callRpc("image:download", { filename, dataUrl })
+                downloadImage: (filename, dataUrl) => callRpc("image:download", { filename, dataUrl }),
+                pickText: () => callRpc("files:pick-text"),
+                download: (filename, content, mimeType) => callRpc("files:download", { filename, content, mimeType })
             },
             download: (filename, dataUrl) => callRpc("audio:download", { filename, dataUrl })
         };
@@ -197,9 +273,19 @@ function requirePermission(instance, perm) {
     }
 }
 
+async function ensurePermission(instance, perm) {
+    requirePermission(instance, perm);
+    const conn = await getDb();
+    const row = await conn.read({ tbn: 'plugins', tbk: instance.key, method: 'one' });
+    if (row && (!Array.isArray(row.granted) || !row.granted.includes(perm))) {
+        instance.granted = Array.isArray(row.granted) ? [...row.granted] : [];
+        throw new Error(`Permissão "${perm}" não concedida.`);
+    }
+}
+
 async function handleRpc(instance, action, payload = {}) {
     if (action === 'storage:get') {
-        requirePermission(instance, 'storage:local');
+        await ensurePermission(instance, 'storage:local');
         const conn = await getDb();
         const key = `plugin:${instance.key}:${String(payload.key || '')}`;
         const row = await conn.read({ tbn: 'preferences', tbk: key, method: 'one' });
@@ -207,7 +293,7 @@ async function handleRpc(instance, action, payload = {}) {
     }
 
     if (action === 'storage:set') {
-        requirePermission(instance, 'storage:local');
+        await ensurePermission(instance, 'storage:local');
         const conn = await getDb();
         const key = `plugin:${instance.key}:${String(payload.key || '')}`;
         await conn.update([{ tbn: 'preferences', tbk: key, tbv: { key, value: payload.value } }]);
@@ -215,7 +301,7 @@ async function handleRpc(instance, action, payload = {}) {
     }
 
     if (action === 'storage:remove') {
-        requirePermission(instance, 'storage:local');
+        await ensurePermission(instance, 'storage:local');
         const conn = await getDb();
         const key = `plugin:${instance.key}:${String(payload.key || '')}`;
         await conn.delete([{ tbn: 'preferences', tbk: key }]);
@@ -223,7 +309,7 @@ async function handleRpc(instance, action, payload = {}) {
     }
 
     if (action === 'audio:start') {
-        requirePermission(instance, 'audio:record');
+        await ensurePermission(instance, 'audio:record');
         stopRecorderResources(instance);
         if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
             throw new Error('Gravação de áudio não suportada neste navegador.');
@@ -244,7 +330,7 @@ async function handleRpc(instance, action, payload = {}) {
     }
 
     if (action === 'audio:stop') {
-        requirePermission(instance, 'audio:record');
+        await ensurePermission(instance, 'audio:record');
         const rec = instance.recording;
         if (!rec) throw new Error('Nenhuma gravação ativa.');
         const durationSec = Math.max(1, Math.round((Date.now() - rec.startedAt) / 1000));
@@ -259,18 +345,18 @@ async function handleRpc(instance, action, payload = {}) {
     }
 
     if (action === 'audio:cancel') {
-        requirePermission(instance, 'audio:record');
+        await ensurePermission(instance, 'audio:record');
         stopRecorderResources(instance);
         return true;
     }
 
     if (action === 'audio:download') {
-        requirePermission(instance, 'audio:download');
+        await ensurePermission(instance, 'audio:download');
         const dataUrl = String(payload.dataUrl || '');
         if (!dataUrl.startsWith('data:audio/')) {
             throw new Error('Arquivo de áudio inválido para download.');
         }
-        const filename = String(payload.filename || 'nota-de-voz.webm').replace(/[^a-zA-Z0-9._-]/g, '_');
+        const filename = sanitizeFilename(payload.filename, 'nota-de-voz.webm');
         const link = document.createElement('a');
         link.href = dataUrl;
         link.download = filename;
@@ -281,7 +367,7 @@ async function handleRpc(instance, action, payload = {}) {
     }
 
     if (action === 'files:pick-image') {
-        requirePermission(instance, 'files:image');
+        await ensurePermission(instance, 'files:image');
         const allowedTypes = new Set(['image/png', 'image/jpeg', 'image/webp']);
         return new Promise((resolve, reject) => {
             const input = document.createElement('input');
@@ -329,18 +415,97 @@ async function handleRpc(instance, action, payload = {}) {
     }
 
     if (action === 'image:download') {
-        requirePermission(instance, 'image:download');
+        await ensurePermission(instance, 'image:download');
         const dataUrl = String(payload.dataUrl || '');
         if (!dataUrl.startsWith('data:image/')) {
             throw new Error('Imagem inválida para download.');
         }
-        const filename = String(payload.filename || 'imagem-editada.png').replace(/[^a-zA-Z0-9._-]/g, '_');
+        const filename = sanitizeFilename(payload.filename, 'imagem-editada.png');
         const link = document.createElement('a');
         link.href = dataUrl;
         link.download = filename;
         document.body.append(link);
         link.click();
         link.remove();
+        return true;
+    }
+
+    if (action === 'files:pick-text') {
+        await ensurePermission(instance, 'files:text');
+        return new Promise((resolve, reject) => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.txt,.md,.markdown,.json,.csv,.xml,.html,.htm,.css,.js,.mjs,text/plain,text/markdown,application/json,text/csv,application/xml,text/xml,text/html,text/css,text/javascript,application/javascript';
+            input.style.display = 'none';
+            let settled = false;
+            const cleanup = () => input.remove();
+
+            input.addEventListener('cancel', () => {
+                if (settled) return;
+                settled = true;
+                cleanup();
+                resolve(null);
+            });
+
+            input.addEventListener('change', async () => {
+                if (settled) return;
+                settled = true;
+                const file = input.files?.[0];
+                cleanup();
+                if (!file) {
+                    resolve(null);
+                    return;
+                }
+                const check = isAllowedTextFile(file);
+                if (!check.ok) {
+                    reject(new Error('Tipo de arquivo não aceito pelo SDK. Use TXT, MD, JSON, CSV, XML, HTML, CSS ou JS.'));
+                    return;
+                }
+                if (file.size > MAX_TEXT_FILE_BYTES) {
+                    reject(new Error('Arquivo excede o limite de 10 MB do SDK.'));
+                    return;
+                }
+                try {
+                    const content = await blobToText(file);
+                    resolve({ name: file.name, type: check.mime, size: file.size, content });
+                } catch (err) {
+                    reject(err);
+                }
+            });
+
+            document.body.append(input);
+            input.click();
+        });
+    }
+
+    if (action === 'files:download') {
+        await ensurePermission(instance, 'files:download');
+        const rawContent = payload.content;
+        if (typeof rawContent !== 'string' && !(rawContent instanceof Uint8Array) && !(rawContent instanceof ArrayBuffer)) {
+            throw new Error('Conteúdo inválido para exportação.');
+        }
+        const mimeType = payload.mimeType === undefined || payload.mimeType === null || String(payload.mimeType).trim() === ''
+            ? 'text/plain;charset=utf-8'
+            : String(payload.mimeType).trim();
+        if (!MIME_TYPE_REGEX.test(mimeType)) {
+            throw new Error('Tipo MIME inválido para exportação.');
+        }
+        const blob = new Blob([rawContent], { type: mimeType });
+        if (blob.size > MAX_DOWNLOAD_BYTES) {
+            throw new Error('Arquivo excede o limite máximo de exportação do SDK.');
+        }
+        const filename = sanitizeFilename(payload.filename, 'arquivo.txt');
+        const objectUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = objectUrl;
+        link.download = filename;
+        document.body.append(link);
+        try {
+            link.click();
+        } finally {
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+        }
         return true;
     }
 
@@ -460,4 +625,12 @@ export function initSdk() {
     window.addEventListener('message', onWindowMessage);
     document.addEventListener('pluggeding:panel-open', event => mountPlugin(event.detail));
     document.addEventListener('pluggeding:panel-close', () => destroyAll());
+    document.addEventListener('pluggeding:permissions-updated', event => {
+        const { key, granted } = event.detail || {};
+        for (const instance of instances.values()) {
+            if (instance.key === key && Array.isArray(granted)) {
+                instance.granted = [...granted];
+            }
+        }
+    });
 }
