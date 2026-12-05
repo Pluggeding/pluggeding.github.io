@@ -193,29 +193,45 @@ function safeImage(src, className, alt = '') {
     return img;
 }
 
-function actionButtons(item, installed, sizeClass = 'btn-sm') {
+function actionButtons(item, installed, sizeClass = 'btn-sm', secondaryClass = '') {
     if (!installed) {
         const installBtn = el('button', { type: 'button', class: `btn btn-play ${sizeClass}`, text: 'Instalar' });
-        installBtn.addEventListener('click', () => onInstall(item));
+        installBtn.addEventListener('click', event => {
+            event.stopPropagation();
+            onInstall(item);
+        });
         return [installBtn];
     }
     const openBtn = el('button', { type: 'button', class: `btn btn-play ${sizeClass}`, text: 'Abrir' });
-    const removeBtn = el('button', { type: 'button', class: `btn btn-outline-danger ${sizeClass}`, text: 'Desinstalar' });
-    openBtn.addEventListener('click', () => openPlugin(item));
-    removeBtn.addEventListener('click', () => onRemove(item));
+    const removeBtn = el('button', {
+        type: 'button',
+        class: `btn btn-outline-danger ${sizeClass} ${secondaryClass}`.trim(),
+        text: 'Desinstalar'
+    });
+    openBtn.addEventListener('click', event => {
+        event.stopPropagation();
+        openPlugin(item);
+    });
+    removeBtn.addEventListener('click', event => {
+        event.stopPropagation();
+        onRemove(item);
+    });
     return [openBtn, removeBtn];
 }
 
-function infoButton(item) {
+function infoButton(item, extraClass = '') {
     const btn = el('button', {
         type: 'button',
-        class: 'store-info-btn',
+        class: `store-info-btn ${extraClass}`.trim(),
         'aria-label': `Detalhes e permissões de ${item.manifest?.name || item.key || 'aplicativo'}`,
         title: 'Detalhes e permissões'
     }, [
-        svgEl('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>')
+        svgEl('<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>')
     ]);
-    btn.addEventListener('click', () => openDetailModal(item));
+    btn.addEventListener('click', event => {
+        event.stopPropagation();
+        openDetailModal(item);
+    });
     return btn;
 }
 
@@ -224,88 +240,67 @@ function featuredCard(item, installed) {
     const description = item.manifest?.description || item.entry.description || '';
     const author = item.manifest?.author || 'Pluggeding';
     const version = item.manifest?.version ? `v${item.manifest.version}` : '';
-    const metaParts = [author, formatCategories(item), version].filter(Boolean).join(' · ');
+    const statusText = installed ? 'Instalado' : version;
+    const metaParts = [author, formatCategories(item), statusText].filter(Boolean).join(' · ');
 
-    const banner = safeImage(item.entry.banner || '', 'store-featured-banner', `${name} banner`);
-    const mediaCol = el('div', { class: 'store-featured-media' }, [banner]);
-    mediaCol.addEventListener('click', () => openDetailModal(item));
+    const cover = el('div', { class: 'store-featured-cover' }, [
+        safeImage(item.entry.banner || '', 'store-featured-banner', `${name} banner`)
+    ]);
 
     const icon = safeImage(item.entry.icon || '', 'store-featured-icon', name);
-    icon.addEventListener('click', () => openDetailModal(item));
-    const title = el('h2', { class: 'store-featured-title mb-1', text: name });
-    title.addEventListener('click', () => openDetailModal(item));
+    const title = el('h2', { class: 'store-featured-title text-truncate mb-0', text: name });
+    const primaryBtn = actionButtons(item, installed, 'btn-sm')[0];
 
-    const detailsBtn = el('button', { type: 'button', class: 'btn btn-play-outline btn-sm', text: 'Detalhes' });
-    detailsBtn.addEventListener('click', () => openDetailModal(item));
-
-    const actions = el('div', { class: 'store-card-actions mt-auto pt-3' }, [
-        ...actionButtons(item, installed, 'btn-sm'),
-        detailsBtn
-    ]);
-
-    const bodyCol = el('div', { class: 'store-featured-body' }, [
-        el('div', { class: 'store-featured-kicker mb-2', text: 'Destaque da loja' }),
-        el('div', { class: 'd-flex align-items-center mb-3' }, [
+    const lockup = el('div', { class: 'store-featured-lockup' }, [
+        el('div', { class: 'd-flex align-items-center flex-grow-1', style: 'min-width: 0;' }, [
             icon,
-            el('div', { class: 'ml-3 flex-grow-1', style: 'min-width: 0;' }, [
+            el('div', { class: 'ml-2 ml-md-3 flex-grow-1', style: 'min-width: 0;' }, [
                 title,
-                el('div', { class: 'store-meta-line', text: metaParts })
+                el('div', { class: 'store-meta-line text-truncate', text: metaParts }),
+                el('p', { class: 'store-featured-desc text-truncate mb-0', text: description })
             ])
         ]),
-        el('p', { class: 'store-featured-desc mb-0', text: description }),
-        actions
+        el('div', { class: 'store-card-actions' }, [primaryBtn])
     ]);
 
-    return el('div', { class: 'col-12 col-xl-6 mb-3' }, [
-        el('article', { class: 'store-featured-card' }, [mediaCol, bodyCol])
-    ]);
+    const article = el('article', { class: 'store-featured-card' }, [cover, lockup]);
+    article.addEventListener('click', () => openDetailModal(item));
+    return article;
 }
 
 function card(item, installed) {
     const name = item.manifest?.name || item.key || 'Aplicativo';
     const description = item.entry.description || item.manifest?.description || '';
     const author = item.manifest?.author || 'Pluggeding';
-    const subMeta = `${author} · ${formatCategories(item)}`;
+    const version = item.manifest?.version ? `v${item.manifest.version}` : 'Local';
 
-    const media = el('div', { class: 'store-card-media' }, [
-        safeImage(item.entry.banner || '', 'store-card-banner', `${name} banner`)
+    const icon = safeImage(item.entry.icon || '', 'store-app-icon', name);
+    const title = el('h3', { class: 'store-app-name text-truncate', text: name });
+
+    const metaNodes = [
+        document.createTextNode(`${formatCategories(item)} · ${author} · `),
+        installed
+            ? el('span', { class: 'store-installed-label', text: 'Instalado' })
+            : document.createTextNode(version)
+    ];
+
+    const info = el('div', { class: 'store-app-info' }, [
+        title,
+        el('div', { class: 'store-app-meta text-truncate' }, metaNodes),
+        el('p', { class: 'store-app-desc', text: description })
     ]);
-    media.addEventListener('click', () => openDetailModal(item));
-
-    const icon = safeImage(item.entry.icon || '', 'store-card-icon', name);
-    icon.addEventListener('click', () => openDetailModal(item));
-
-    const title = el('h3', { class: 'store-card-name text-truncate', text: name });
-    title.addEventListener('click', () => openDetailModal(item));
-
-    const statusNode = installed
-        ? el('span', { class: 'store-installed-tag' }, [
-            svgEl('<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'),
-            el('span', { text: 'Instalado' })
-        ])
-        : el('span', { class: 'store-version-tag', text: item.manifest?.version ? `v${item.manifest.version}` : 'Local' });
 
     const actions = el('div', { class: 'store-card-actions' }, [
-        ...actionButtons(item, installed, 'btn-sm'),
-        infoButton(item)
+        ...actionButtons(item, installed, 'btn-sm', 'store-app-secondary'),
+        infoButton(item, 'store-app-secondary')
     ]);
 
-    const article = el('article', { class: 'store-card' }, [
-        media,
-        el('div', { class: 'store-card-body' }, [
-            el('div', { class: 'd-flex align-items-center' }, [
-                icon,
-                el('div', { class: 'ml-3 flex-grow-1', style: 'min-width: 0;' }, [
-                    title,
-                    el('div', { class: 'store-card-sub text-truncate', text: subMeta })
-                ])
-            ]),
-            el('p', { class: 'store-card-description', text: description }),
-            el('div', { class: 'store-card-footer' }, [statusNode, actions])
-        ])
+    const article = el('article', { class: 'store-app-item' }, [
+        icon,
+        el('div', { class: 'store-app-content' }, [info, actions])
     ]);
-
-    return el('div', { class: 'col-12 col-sm-6 col-lg-4 col-xl-3 mb-4' }, [article]);
+    article.addEventListener('click', () => openDetailModal(item));
+    return article;
 }
 
 async function finishInstall(item, granted) {
@@ -546,10 +541,10 @@ function renderDetailModal(item, installedRecord) {
     const meta = [author, formatCategories(item), version, displayLabel(item.manifest)].filter(Boolean).join(' · ');
 
     const headerActions = el('div', { class: 'store-card-actions mt-3 mt-md-0' }, actionButtons(item, installed, ''));
-    const topRow = el('div', { class: 'd-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4' }, [
-        el('div', { class: 'd-flex align-items-center' }, [
+    const topRow = el('div', { class: 'd-flex flex-column flex-md-row align-items-md-center justify-content-between mb-3 mb-md-4' }, [
+        el('div', { class: 'd-flex align-items-center', style: 'min-width: 0;' }, [
             safeImage(item.entry.icon || '', 'detail-icon', name),
-            el('div', { class: 'ml-3' }, [
+            el('div', { class: 'ml-3 flex-grow-1', style: 'min-width: 0;' }, [
                 el('h4', { class: 'mb-1 font-weight-bold', text: name }),
                 el('div', { class: 'store-meta-line', text: meta })
             ])

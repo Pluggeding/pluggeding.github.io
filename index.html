@@ -19,26 +19,26 @@
         <link rel="stylesheet" href="assets/css/main.css">
     </head>
     <body data-page="index">
-        <header class="store-header sticky-top">
-            <div class="store-container d-flex align-items-center justify-content-between py-2">
-                <a href="index.html" class="store-brand-link d-flex align-items-center text-decoration-none shrink-0">
-                    <img src="assets/image/icon.webp" alt="Pluggeding" width="32" height="32" referrerpolicy="no-referrer">
+        <header class="store-header">
+            <div class="store-container d-flex flex-wrap flex-md-nowrap align-items-center justify-content-between py-2">
+                <a href="index.html" class="store-brand-link d-flex align-items-center text-decoration-none shrink-0 order-1">
+                    <img src="assets/image/icon.webp" alt="Pluggeding" class="store-brand-icon" width="26" height="26" referrerpolicy="no-referrer">
                     <span class="ml-2 store-brand">Pluggeding</span>
                 </a>
 
-                <div class="store-search-wrap mx-2 mx-md-4 flex-grow-1">
+                <div class="store-search-wrap mt-2 mt-md-0 mx-md-4 flex-md-grow-1 order-3 order-md-2">
                     <div class="store-search-box d-flex align-items-center">
                         <span class="store-search-icon" aria-hidden="true">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                         </span>
-                        <input id="store-search" type="search" class="form-control store-search-input" placeholder="Pesquisar apps e ferramentas..." aria-label="Pesquisar apps">
+                        <input id="store-search" type="search" class="form-control store-search-input" placeholder="Pesquisar apps e ferramentas" aria-label="Pesquisar apps">
                         <button id="store-search-clear" type="button" class="store-search-clear d-none" aria-label="Limpar pesquisa">&times;</button>
                     </div>
                 </div>
 
-                <div class="d-flex align-items-center shrink-0">
+                <div class="d-flex align-items-center shrink-0 order-2 order-md-3">
                     <button id="installed-open" type="button" class="btn btn-play-outline btn-sm d-flex align-items-center text-nowrap" aria-label="Meus apps instalados">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-1 mr-sm-2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-1 mr-sm-2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
                         <span>Meus apps</span>
                         <span id="installed-count" class="ml-1 store-count-text"></span>
                     </button>
@@ -51,16 +51,16 @@
 
         <main class="store-main flex-grow-1">
             <div class="store-container py-3 py-md-4">
-                <div id="status" class="alert alert-light border d-none mb-4" role="status"></div>
+                <div id="status" class="alert alert-light border d-none mb-3" role="status"></div>
 
                 <section id="featured-section" class="mb-4 mb-md-5">
-                    <div class="d-flex align-items-baseline justify-content-between mb-3">
+                    <div class="d-flex align-items-baseline justify-content-between mb-2 mb-md-3">
                         <div>
                             <h1 class="store-section-title mb-0">Em destaque</h1>
-                            <p class="store-section-subtitle mb-0">Selecionado para rodar direto no seu navegador</p>
+                            <p class="store-section-subtitle mb-0 d-none d-sm-block">Selecionados para rodar direto no seu navegador</p>
                         </div>
                     </div>
-                    <div id="featured" class="row"></div>
+                    <div id="featured" class="store-featured-grid"></div>
                 </section>
 
                 <section class="mb-4">
@@ -68,7 +68,7 @@
                         <h2 class="store-section-title mb-2 mb-md-0">Explorar aplicativos</h2>
                         <div id="categories" class="store-categories d-flex align-items-center" role="tablist" aria-label="Categorias"></div>
                     </div>
-                    <div id="grid" class="row"></div>
+                    <div id="grid" class="store-app-grid"></div>
                     <div id="grid-empty" class="store-empty d-none text-center py-5">
                         <p class="text-muted mb-3">Nenhum aplicativo encontrado para este filtro.</p>
                         <button id="grid-reset" type="button" class="btn btn-sm btn-play-outline">Ver todos os apps</button>
