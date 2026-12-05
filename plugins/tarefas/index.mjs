@@ -10,14 +10,14 @@ const state = {
 const root = document.createElement('div');
 root.className = 'pg-app';
 
-const form = document.createElement('form');
+const form = document.createElement('div');
 form.className = 'pg-form';
 const input = document.createElement('input');
 input.type = 'text';
 input.className = 'pg-input';
 input.placeholder = 'Nova tarefa...';
 const addBtn = document.createElement('button');
-addBtn.type = 'submit';
+addBtn.type = 'button';
 addBtn.className = 'pg-btn pg-btn-primary';
 addBtn.textContent = 'Adicionar';
 form.append(input, addBtn);
@@ -50,13 +50,25 @@ clearBtn.addEventListener('click', () => {
 });
 footer.append(countEl, clearBtn);
 
-form.addEventListener('submit', e => {
-    e.preventDefault();
+function addTask() {
     const text = input.value.trim();
-    if (!text) return;
+    if (!text) {
+        input.focus();
+        return;
+    }
     state.tasks.unshift({ id: state.nextId++, text, done: false });
     input.value = '';
+    if (state.filter === 'done') state.filter = 'all';
     render();
+    input.focus();
+}
+
+addBtn.addEventListener('click', addTask);
+input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        addTask();
+    }
 });
 
 function render() {

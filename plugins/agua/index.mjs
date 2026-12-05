@@ -27,13 +27,15 @@ goalInput.min = '500';
 goalInput.step = '100';
 goalInput.value = String(state.goal);
 goalInput.className = 'pg-input';
-goalInput.addEventListener('change', () => {
+function updateGoal() {
     const val = Number(goalInput.value);
     if (Number.isFinite(val) && val >= 200) {
         state.goal = Math.round(val);
         render();
     }
-});
+}
+goalInput.addEventListener('input', updateGoal);
+goalInput.addEventListener('change', updateGoal);
 goalRow.append(goalInput);
 
 const actions = document.createElement('div');

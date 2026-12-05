@@ -1,18 +1,21 @@
 function copyText(text) {
-    if (navigator.clipboard?.writeText) {
-        return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
-    }
-    return Promise.resolve(fallbackCopy(text));
-}
-
-function fallbackCopy(text) {
+    let copied = false;
     const ta = document.createElement('textarea');
     ta.value = text;
+    ta.setAttribute('readonly', '');
     ta.style.position = 'fixed';
-    ta.style.opacity = '0';
+    ta.style.top = '0';
+    ta.style.left = '-9999px';
     document.body.append(ta);
+    ta.focus();
     ta.select();
-    try { document.execCommand('copy'); } finally { ta.remove(); }
+    ta.setSelectionRange(0, text.length);
+    try { copied = document.execCommand('copy'); } catch (_) { copied = false; }
+    ta.remove();
+    if (!copied && navigator.clipboard?.writeText) {
+        return navigator.clipboard.writeText(text).then(() => true).catch(() => false);
+    }
+    return Promise.resolve(copied);
 }
 
 const root = document.createElement('div');
@@ -58,8 +61,8 @@ function updateStats() {
 
 copyBtn.addEventListener('click', async () => {
     const full = titleInput.value.trim() ? `${titleInput.value.trim()}\n\n${editor.value}` : editor.value;
-    await copyText(full);
-    feedbackEl.textContent = 'Copiado!';
+    const ok = await copyText(full);
+    feedbackEl.textContent = ok ? 'Copiado!' : 'Não foi possível copiar.';
     setTimeout(() => { feedbackEl.textContent = ''; }, 1800);
 });
 

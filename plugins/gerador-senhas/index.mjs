@@ -8,20 +8,23 @@ const SETS = {
 const state = { length: 16, upper: true, lower: true, digits: true, symbols: true };
 
 function copyText(text) {
-    if (navigator.clipboard?.writeText) {
-        return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
-    }
-    return Promise.resolve(fallbackCopy(text));
-}
-
-function fallbackCopy(text) {
+    let copied = false;
     const ta = document.createElement('textarea');
     ta.value = text;
+    ta.setAttribute('readonly', '');
     ta.style.position = 'fixed';
-    ta.style.opacity = '0';
+    ta.style.top = '0';
+    ta.style.left = '-9999px';
     document.body.append(ta);
+    ta.focus();
     ta.select();
-    try { document.execCommand('copy'); } finally { ta.remove(); }
+    ta.setSelectionRange(0, text.length);
+    try { copied = document.execCommand('copy'); } catch (_) { copied = false; }
+    ta.remove();
+    if (!copied && navigator.clipboard?.writeText) {
+        return navigator.clipboard.writeText(text).then(() => true).catch(() => false);
+    }
+    return Promise.resolve(copied);
 }
 
 function randomIndex(max) {
@@ -106,7 +109,8 @@ function refresh() {
     lenVal.textContent = `${state.length} caracteres`;
     const pwd = generatePassword();
     output.textContent = pwd;
-    const score = state.length >= 16 && Object.values(SETS).filter((_, idx) => Object.values(state).slice(1)[idx]).length >= 3
+    const activeCount = Object.keys(SETS).filter(k => state[k]).length;
+    const score = state.length >= 16 && activeCount >= 3
         ? ['Força: Muito forte', '#01875f']
         : (state.length >= 12 ? ['Força: Boa', '#0288d1'] : ['Força: Moderada', '#ef6c00']);
     strength.textContent = score[0];
@@ -120,8 +124,8 @@ range.addEventListener('input', () => {
 
 genBtn.addEventListener('click', refresh);
 copyBtn.addEventListener('click', async () => {
-    await copyText(output.textContent);
-    copyBtn.textContent = 'Copiada!';
+    const ok = await copyText(output.textContent);
+    copyBtn.textContent = ok ? 'Copiada!' : 'Erro ao copiar';
     setTimeout(() => { copyBtn.textContent = 'Copiar'; }, 1500);
 });
 

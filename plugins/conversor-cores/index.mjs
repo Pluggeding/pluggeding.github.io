@@ -1,18 +1,21 @@
 function copyText(text) {
-    if (navigator.clipboard?.writeText) {
-        return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
-    }
-    return Promise.resolve(fallbackCopy(text));
-}
-
-function fallbackCopy(text) {
+    let copied = false;
     const ta = document.createElement('textarea');
     ta.value = text;
+    ta.setAttribute('readonly', '');
     ta.style.position = 'fixed';
-    ta.style.opacity = '0';
+    ta.style.top = '0';
+    ta.style.left = '-9999px';
     document.body.append(ta);
+    ta.focus();
     ta.select();
-    try { document.execCommand('copy'); } finally { ta.remove(); }
+    ta.setSelectionRange(0, text.length);
+    try { copied = document.execCommand('copy'); } catch (_) { copied = false; }
+    ta.remove();
+    if (!copied && navigator.clipboard?.writeText) {
+        return navigator.clipboard.writeText(text).then(() => true).catch(() => false);
+    }
+    return Promise.resolve(copied);
 }
 
 function hexToRgb(hex) {
@@ -89,8 +92,8 @@ function makeFormatRow(code) {
     btn.className = 'pg-btn';
     btn.textContent = 'Copiar';
     btn.addEventListener('click', async () => {
-        await copyText(input.value);
-        btn.textContent = 'Copiado!';
+        const ok = await copyText(input.value);
+        btn.textContent = ok ? 'Copiado!' : 'Erro';
         setTimeout(() => { btn.textContent = 'Copiar'; }, 1300);
     });
     row.append(label, input, btn);
@@ -136,26 +139,33 @@ function render() {
     }));
 }
 
-picker.addEventListener('input', () => { state.hex = picker.value; render(); });
-hexRow.input.addEventListener('change', () => {
+function applyHexInput() {
     const val = hexRow.input.value.trim();
     const norm = val.startsWith('#') ? val : `#${val}`;
     if (hexToRgb(norm)) { state.hex = norm.toLowerCase(); render(); }
-});
-rgbRow.input.addEventListener('change', () => {
+}
+function applyRgbInput() {
     const m = /^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/i.exec(rgbRow.input.value.trim());
     if (m) {
         state.hex = rgbToHex({ r: Number(m[1]), g: Number(m[2]), b: Number(m[3]) });
         render();
     }
-});
-hslRow.input.addEventListener('change', () => {
+}
+function applyHslInput() {
     const m = /^hsl\(\s*(\d+)\s*,\s*(\d+)%?\s*,\s*(\d+)%?\s*\)$/i.exec(hslRow.input.value.trim());
     if (m) {
         state.hex = rgbToHex(hslToRgb(Number(m[1]) % 360, Math.min(100, Number(m[2])), Math.min(100, Number(m[3]))));
         render();
     }
-});
+}
+
+picker.addEventListener('input', () => { state.hex = picker.value; render(); });
+hexRow.input.addEventListener('change', applyHexInput);
+hexRow.input.addEventListener('keydown', e => { if (e.key === 'Enter') applyHexInput(); });
+rgbRow.input.addEventListener('change', applyRgbInput);
+rgbRow.input.addEventListener('keydown', e => { if (e.key === 'Enter') applyRgbInput(); });
+hslRow.input.addEventListener('change', applyHslInput);
+hslRow.input.addEventListener('keydown', e => { if (e.key === 'Enter') applyHslInput(); });
 
 root.append(preview, formats, shadesTitle, shades);
 document.body.append(root);

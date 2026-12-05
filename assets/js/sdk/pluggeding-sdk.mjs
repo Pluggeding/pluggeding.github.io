@@ -31,8 +31,8 @@ function escapeHtml(text) {
 function baseUrl(manifest) {
     const source = manifest?.source || {};
     if (!source.host || /^(127\.0\.0\.1|localhost)(:\d+)?$/i.test(source.host)) {
-        const path = source.path || '/';
-        return `${window.location.origin}${path.startsWith('/') ? path : `/${path}`}`;
+        const path = String(source.path || '/').replace(/^\/+/, '');
+        return new URL(path, window.location.href).href;
     }
     const protocol = source.protocol || 'https';
     return `${protocol}://${source.host}${source.path}`;
@@ -99,20 +99,9 @@ const COMM_SCRIPT = `(() => {
         const port = event.ports[0];
         if (!port) return;
         activePort = port;
-        port.onmessage = message => {
-            const data = message.data || {};
-            if (data.type === "init") {
-                document.getElementById("pluggeding-mask")?.remove();
-                document.dispatchEvent(new CustomEvent("pluggeding:init", { detail: { granted: data.granted || [] } }));
-            } else if (data.type === "rpc-result") {
-                const entry = pending.get(data.id);
-                if (!entry) return;
-                pending.delete(data.id);
-                if (data.ok) entry.resolve(data.result);
-                else entry.reject(new Error(data.error || "Operação negada."));
-            }
-        };
         window.pluggeding = {
+            initialized: false,
+            granted: [],
             post: payload => port.postMessage({ type: "message", data: payload }),
             storage: {
                 get: key => callRpc("storage:get", { key }),
@@ -129,6 +118,22 @@ const COMM_SCRIPT = `(() => {
                 downloadImage: (filename, dataUrl) => callRpc("image:download", { filename, dataUrl })
             },
             download: (filename, dataUrl) => callRpc("audio:download", { filename, dataUrl })
+        };
+        port.onmessage = message => {
+            const data = message.data || {};
+            if (data.type === "init") {
+                document.getElementById("pluggeding-mask")?.remove();
+                const granted = data.granted || [];
+                window.pluggeding.granted = granted;
+                window.pluggeding.initialized = true;
+                document.dispatchEvent(new CustomEvent("pluggeding:init", { detail: { granted } }));
+            } else if (data.type === "rpc-result") {
+                const entry = pending.get(data.id);
+                if (!entry) return;
+                pending.delete(data.id);
+                if (data.ok) entry.resolve(data.result);
+                else entry.reject(new Error(data.error || "Operação negada."));
+            }
         };
         port.postMessage({ type: "ready" });
     });

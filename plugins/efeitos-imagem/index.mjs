@@ -99,6 +99,42 @@ function loadImage(dataUrl, name) {
     });
 }
 
+function applyPixelFilter(ctx, w, h, filterId) {
+    if (filterId === 'none') return;
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const d = imgData.data;
+    for (let i = 0; i < d.length; i += 4) {
+        const r = d[i];
+        const g = d[i + 1];
+        const b = d[i + 2];
+        if (filterId === 'bw') {
+            const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            d[i] = d[i + 1] = d[i + 2] = lum;
+        } else if (filterId === 'sepia') {
+            const sr = r * 0.393 + g * 0.769 + b * 0.189;
+            const sg = r * 0.349 + g * 0.686 + b * 0.168;
+            const sb = r * 0.272 + g * 0.534 + b * 0.131;
+            d[i] = Math.min(255, r * 0.15 + sr * 0.85);
+            d[i + 1] = Math.min(255, g * 0.15 + sg * 0.85);
+            d[i + 2] = Math.min(255, b * 0.15 + sb * 0.85);
+        } else if (filterId === 'contrast') {
+            const factor = 1.45;
+            d[i] = Math.max(0, Math.min(255, (r - 128) * factor + 128));
+            d[i + 1] = Math.max(0, Math.min(255, (g - 128) * factor + 128));
+            d[i + 2] = Math.max(0, Math.min(255, (b - 128) * factor + 128));
+        } else if (filterId === 'bright') {
+            d[i] = Math.min(255, r * 1.2);
+            d[i + 1] = Math.min(255, g * 1.2);
+            d[i + 2] = Math.min(255, b * 1.2);
+        } else if (filterId === 'invert') {
+            d[i] = 255 - r;
+            d[i + 1] = 255 - g;
+            d[i + 2] = 255 - b;
+        }
+    }
+    ctx.putImageData(imgData, 0, 0);
+}
+
 function drawCanvas() {
     if (!state.image) return;
     const maxDim = 900;
@@ -109,9 +145,8 @@ function drawCanvas() {
     canvas.height = h;
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, w, h);
-    ctx.filter = state.filter.css;
     ctx.drawImage(state.image, 0, 0, w, h);
-    ctx.filter = 'none';
+    applyPixelFilter(ctx, w, h, state.filter.id);
 }
 
 function createSampleImageDataUrl() {
@@ -275,8 +310,8 @@ downloadBtn.addEventListener('click', async () => {
     }
 });
 
-document.addEventListener('pluggeding:init', async event => {
-    state.granted = Array.isArray(event.detail?.granted) ? event.detail.granted : [];
+async function onInit(granted) {
+    state.granted = Array.isArray(granted) ? granted : [];
     render();
     try {
         const saved = await window.pluggeding.storage.get('images');
@@ -287,7 +322,10 @@ document.addEventListener('pluggeding:init', async event => {
     } catch (error) {
         setFeedback(error.message, true);
     }
-});
+}
+
+document.addEventListener('pluggeding:init', event => onInit(event.detail?.granted));
+if (window.pluggeding?.initialized) onInit(window.pluggeding.granted);
 
 root.append(permsBox, toolbar, stage, filtersGrid, actions, feedbackEl, savedTitle, savedGrid);
 document.body.append(root);

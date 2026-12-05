@@ -248,8 +248,8 @@ sampleBtn.addEventListener('click', async () => {
     }
 });
 
-document.addEventListener('pluggeding:init', async event => {
-    state.granted = Array.isArray(event.detail?.granted) ? event.detail.granted : [];
+async function onInit(granted) {
+    state.granted = Array.isArray(granted) ? granted : [];
     render();
     try {
         const saved = await window.pluggeding.storage.get('notes');
@@ -260,7 +260,10 @@ document.addEventListener('pluggeding:init', async event => {
     } catch (error) {
         setFeedback(error.message, true);
     }
-});
+}
+
+document.addEventListener('pluggeding:init', event => onInit(event.detail?.granted));
+if (window.pluggeding?.initialized) onInit(window.pluggeding.granted);
 
 root.append(permsBox, recorderBox, listTitle, list);
 document.body.append(root);

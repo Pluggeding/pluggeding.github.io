@@ -54,9 +54,17 @@ const setBtn = document.createElement('button');
 setBtn.type = 'button';
 setBtn.className = 'pg-btn';
 setBtn.textContent = 'Definir min';
-setBtn.addEventListener('click', () => {
+function applyCustomMinutes() {
     const m = Math.max(1, Math.min(180, Math.round(Number(minInput.value) || 1)));
+    minInput.value = String(m);
     setDuration(m * 60);
+}
+setBtn.addEventListener('click', applyCustomMinutes);
+minInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        applyCustomMinutes();
+    }
 });
 custom.append(minInput, setBtn);
 
