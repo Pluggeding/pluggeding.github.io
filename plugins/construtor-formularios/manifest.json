@@ -1,0 +1,23 @@
+{
+    "name": "Construtor de Formulários",
+    "version": "1.0.0",
+    "description": "Crie formulários personalizados com campos configuráveis, validações e gerenciamento de respostas.",
+    "author": "Lauro Moraes",
+    "repository": "http://127.0.0.1:8080/plugins/construtor-formularios/",
+    "source": {
+        "host": "127.0.0.1:8080",
+        "protocol": "http",
+        "path": "/plugins/construtor-formularios/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "icon": "icon.svg",
+    "banner": "banner.svg",
+    "categories": ["produtividade", "ferramentas"],
+    "display": "fullscreen",
+    "permissions": {
+        "required": ["storage:local"],
+        "optional": []
+    }
+}

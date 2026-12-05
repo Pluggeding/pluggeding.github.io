@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <rect width="640" height="360" fill="#ede7f6"/>
+  <circle cx="560" cy="66" r="90" fill="#d1c4e9" opacity="0.65"/>
+  <circle cx="72" cy="300" r="105" fill="#b39ddb" opacity="0.35"/>
+
+  <rect x="66" y="42" width="508" height="276" rx="16" fill="#ffffff" stroke="#d1c4e9" stroke-width="2"/>
+
+  <!-- Sidebar -->
+  <rect x="66" y="42" width="152" height="276" rx="16" fill="#f7f5fc"/>
+  <rect x="84" y="64" width="96" height="12" rx="6" fill="#5e35b1"/>
+  <rect x="84" y="94" width="116" height="26" rx="7" fill="#5e35b1"/>
+  <rect x="96" y="103" width="64" height="8" rx="4" fill="#ffffff"/>
+  <rect x="84" y="128" width="116" height="24" rx="7" fill="#ede7f6"/>
+  <rect x="96" y="136" width="54" height="8" rx="4" fill="#5e35b1"/>
+  <rect x="84" y="160" width="116" height="24" rx="7" fill="#ede7f6"/>
+  <rect x="96" y="168" width="72" height="8" rx="4" fill="#7e57c2"/>
+  <rect x="84" y="198" width="52" height="20" rx="6" fill="#fff8e1" stroke="#ffe082"/>
+  <rect x="142" y="198" width="52" height="20" rx="6" fill="#e1f5fe" stroke="#81d4fa"/>
+  <rect x="84" y="226" width="60" height="20" rx="6" fill="#e8f5e9" stroke="#a5d6a7"/>
+
+  <!-- Snippet Header + Code Pane -->
+  <rect x="236" y="60" width="160" height="14" rx="7" fill="#311b92"/>
+  <rect x="408" y="58" width="46" height="20" rx="6" fill="#ede7f6"/>
+  <rect x="462" y="58" width="44" height="20" rx="6" fill="#ffca28"/>
+  <rect x="514" y="58" width="42" height="20" rx="6" fill="#5e35b1"/>
+
+  <rect x="236" y="94" width="320" height="142" rx="12" fill="#1e1b2e"/>
+  <rect x="254" y="114" width="68" height="8" rx="4" fill="#c792ea"/>
+  <rect x="330" y="114" width="84" height="8" rx="4" fill="#82aaff"/>
+  <rect x="270" y="134" width="110" height="8" rx="4" fill="#c3e88d"/>
+  <rect x="388" y="134" width="56" height="8" rx="4" fill="#ffcb6b"/>
+  <rect x="270" y="154" width="90" height="8" rx="4" fill="#89ddff"/>
+  <rect x="368" y="154" width="120" height="8" rx="4" fill="#f78c6c"/>
+  <rect x="270" y="174" width="136" height="8" rx="4" fill="#c3e88d"/>
+  <rect x="254" y="194" width="48" height="8" rx="4" fill="#c792ea"/>
+
+  <!-- Tag Badges -->
+  <rect x="236" y="252" width="96" height="46" rx="10" fill="#f7f5fc" stroke="#d1c4e9"/>
+  <rect x="250" y="266" width="58" height="8" rx="4" fill="#5e35b1"/>
+  <rect x="250" y="280" width="42" height="6" rx="3" fill="#9575cd"/>
+
+  <rect x="344" y="252" width="96" height="46" rx="10" fill="#f7f5fc" stroke="#d1c4e9"/>
+  <rect x="358" y="266" width="62" height="8" rx="4" fill="#00897b"/>
+  <rect x="358" y="280" width="48" height="6" rx="3" fill="#80cbc4"/>
+
+  <rect x="452" y="252" width="104" height="46" rx="10" fill="#f7f5fc" stroke="#d1c4e9"/>
+  <rect x="466" y="266" width="54" height="8" rx="4" fill="#fb8c00"/>
+  <rect x="466" y="280" width="46" height="6" rx="3" fill="#ffcc80"/>
+</svg>

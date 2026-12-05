@@ -137,6 +137,63 @@
             "description": "Escolha uma imagem, aplique filtros visuais simples, salve no navegador e baixe o resultado.",
             "icon": "plugins/efeitos-imagem/icon.svg",
             "banner": "plugins/efeitos-imagem/banner.svg"
+        },
+        {
+            "source": "plugins/gerenciador-projetos/manifest.json",
+            "categories": [
+                "produtividade"
+            ],
+            "description": "Gerencie projetos, tarefas e subtarefas em um ambiente organizado, com acompanhamento de progresso e prazos.",
+            "icon": "plugins/gerenciador-projetos/icon.svg",
+            "banner": "plugins/gerenciador-projetos/banner.svg"
+        },
+        {
+            "source": "plugins/financas-pessoais/manifest.json",
+            "categories": [
+                "produtividade",
+                "ferramentas"
+            ],
+            "description": "Controle receitas, despesas, orçamentos e movimentações financeiras com relatórios e gráficos.",
+            "icon": "plugins/financas-pessoais/icon.svg",
+            "banner": "plugins/financas-pessoais/banner.svg"
+        },
+        {
+            "source": "plugins/agenda-inteligente/manifest.json",
+            "categories": [
+                "produtividade"
+            ],
+            "description": "Organize compromissos, eventos e tarefas em um calendário completo e personalizável.",
+            "icon": "plugins/agenda-inteligente/icon.svg",
+            "banner": "plugins/agenda-inteligente/banner.svg"
+        },
+        {
+            "source": "plugins/editor-json/manifest.json",
+            "categories": [
+                "ferramentas"
+            ],
+            "description": "Edite, formate, valide e compare documentos JSON com ferramentas de organização e análise.",
+            "icon": "plugins/editor-json/icon.svg",
+            "banner": "plugins/editor-json/banner.svg"
+        },
+        {
+            "source": "plugins/biblioteca-codigo/manifest.json",
+            "categories": [
+                "ferramentas",
+                "produtividade"
+            ],
+            "description": "Organize, edite e consulte trechos de código em uma biblioteca pessoal pesquisável.",
+            "icon": "plugins/biblioteca-codigo/icon.svg",
+            "banner": "plugins/biblioteca-codigo/banner.svg"
+        },
+        {
+            "source": "plugins/construtor-formularios/manifest.json",
+            "categories": [
+                "produtividade",
+                "ferramentas"
+            ],
+            "description": "Crie formulários personalizados com campos configuráveis, validações e gerenciamento de respostas.",
+            "icon": "plugins/construtor-formularios/icon.svg",
+            "banner": "plugins/construtor-formularios/banner.svg"
         }
     ]
 }

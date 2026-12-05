@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#e0f2f1"/>
+  <rect y="286" width="640" height="74" fill="#00695c"/>
+  <rect x="74" y="46" width="234" height="214" rx="16" fill="#ffffff"/>
+  <rect x="96" y="68" width="90" height="12" rx="6" fill="#00695c"/>
+  <rect x="96" y="92" width="146" height="22" rx="6" fill="#e6f4ea"/>
+  <rect x="96" y="138" width="26" height="92" rx="6" fill="#80cbc4"/>
+  <rect x="132" y="164" width="26" height="66" rx="6" fill="#ef5350"/>
+  <rect x="178" y="122" width="26" height="108" rx="6" fill="#01875f"/>
+  <rect x="214" y="152" width="26" height="78" rx="6" fill="#ef5350"/>
+  <rect x="256" y="108" width="26" height="122" rx="6" fill="#00897b"/>
+
+  <rect x="332" y="46" width="234" height="214" rx="16" fill="#ffffff"/>
+  <circle cx="449" cy="134" r="56" fill="none" stroke="#e0f2f1" stroke-width="20"/>
+  <circle cx="449" cy="134" r="56" fill="none" stroke="#01875f" stroke-width="20" stroke-dasharray="190 360" stroke-linecap="round"/>
+  <circle cx="449" cy="134" r="56" fill="none" stroke="#fb8c00" stroke-width="20" stroke-dasharray="90 360" stroke-dashoffset="-200" stroke-linecap="round"/>
+  <rect x="366" y="216" width="166" height="10" rx="5" fill="#e8eaed"/>
+  <rect x="366" y="216" width="112" height="10" rx="5" fill="#01875f"/>
+</svg>
