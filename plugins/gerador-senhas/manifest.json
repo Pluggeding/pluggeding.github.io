@@ -1,0 +1,24 @@
+{
+    "name": "Gerador de Senhas",
+    "version": "1.0.0",
+    "description": "Gere senhas aleatórias seguras localmente com controle de tamanho e tipos de caracteres.",
+    "author": "Lauro Moraes",
+    "repository": "http://127.0.0.1:8080/plugins/gerador-senhas/",
+    "source": {
+        "host": "127.0.0.1:8080",
+        "protocol": "http",
+        "path": "/plugins/gerador-senhas/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "icon": "icon.svg",
+    "banner": "banner.svg",
+    "categories": ["ferramentas"],
+    "display": "panel",
+    "panelSize": 25,
+    "permissions": {
+        "required": [],
+        "optional": []
+    }
+}

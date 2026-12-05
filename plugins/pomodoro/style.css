@@ -1,0 +1,82 @@
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #ffffff;
+    color: #202124;
+}
+.pg-app { padding: 16px; }
+.pg-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+}
+.pg-tab {
+    border: 1px solid #dadce0;
+    background: #f8f9fa;
+    color: #5f6368;
+    border-radius: 8px;
+    padding: 8px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.pg-tab.active {
+    background: #fbe9e7;
+    border-color: #ffab91;
+    color: #bf360c;
+}
+.pg-clock-card {
+    padding: 24px 12px;
+    border-radius: 14px;
+    background: #fbe9e7;
+    text-align: center;
+    margin-bottom: 14px;
+}
+.pg-clock-card.break {
+    background: #e6f4ea;
+}
+.pg-time {
+    font-size: 44px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #bf360c;
+}
+.pg-clock-card.break .pg-time {
+    color: #01875f;
+}
+.pg-mode-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #5f6368;
+    margin-top: 4px;
+}
+.pg-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+.pg-btn {
+    border: 1px solid #dadce0;
+    background: #f8f9fa;
+    color: #202124;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.pg-btn-primary {
+    background: #d84315;
+    border-color: #d84315;
+    color: #ffffff;
+}
+.pg-sessions {
+    text-align: center;
+    font-size: 13px;
+    color: #5f6368;
+    padding: 10px;
+    border-radius: 8px;
+    background: #f8f9fa;
+}

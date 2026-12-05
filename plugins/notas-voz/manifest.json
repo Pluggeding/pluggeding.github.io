@@ -1,0 +1,29 @@
+{
+    "name": "Notas de Voz",
+    "version": "1.0.0",
+    "description": "Grave, salve localmente no navegador e ouça anotações de voz com controle real de permissões.",
+    "author": "Lauro Moraes",
+    "repository": "http://127.0.0.1:8080/plugins/notas-voz/",
+    "source": {
+        "host": "127.0.0.1:8080",
+        "protocol": "http",
+        "path": "/plugins/notas-voz/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "icon": "icon.svg",
+    "banner": "banner.svg",
+    "categories": ["produtividade", "ferramentas"],
+    "display": "panel",
+    "panelSize": 50,
+    "permissions": {
+        "required": [
+            "audio:record",
+            "storage:local"
+        ],
+        "optional": [
+            "audio:download"
+        ]
+    }
+}

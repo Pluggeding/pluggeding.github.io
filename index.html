@@ -1,65 +1,152 @@
 <!--
     @file index.html
-    @description Pluggeding store page: header, featured plugins, category filter, plugin grid and footer.
+    @description Pluggeding store page: Play-inspired web app storefront using Bootstrap 4.
     @license The MIT License (MIT) - [https://github.com/Pluggeding/pluggeding.github.io/blob/master/LICENSE]
     @copyright Copyright (c) 2026 Lauro Moraes - [https://github.com/subversivo58]
 -->
 <!DOCTYPE html>
-<html lang="en-US">
+<html lang="pt-BR">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Pluggeding</title>
+        <title>Pluggeding — Loja de Apps</title>
+        <meta name="description" content="Loja web de aplicativos e plugins locais Pluggeding.">
         <link rel="icon" href="favicon.ico">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         <link rel="stylesheet" href="assets/css/vendor/bootstrap_min.css">
         <link rel="stylesheet" href="assets/css/main.css">
     </head>
     <body data-page="index">
-        <header class="store-header d-flex align-items-center justify-content-between px-3 py-2">
-            <div class="d-flex align-items-center">
-                <img src="assets/image/icon.webp" alt="" width="32" height="32">
-                <span class="ml-2 store-brand">Pluggeding</span>
+        <header class="store-header sticky-top">
+            <div class="store-container d-flex align-items-center justify-content-between py-2">
+                <a href="index.html" class="store-brand-link d-flex align-items-center text-decoration-none shrink-0">
+                    <img src="assets/image/icon.webp" alt="Pluggeding" width="32" height="32" referrerpolicy="no-referrer">
+                    <span class="ml-2 store-brand">Pluggeding</span>
+                </a>
+
+                <div class="store-search-wrap mx-2 mx-md-4 flex-grow-1">
+                    <div class="store-search-box d-flex align-items-center">
+                        <span class="store-search-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        </span>
+                        <input id="store-search" type="search" class="form-control store-search-input" placeholder="Pesquisar apps e ferramentas..." aria-label="Pesquisar apps">
+                        <button id="store-search-clear" type="button" class="store-search-clear d-none" aria-label="Limpar pesquisa">&times;</button>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center shrink-0">
+                    <button id="installed-open" type="button" class="btn btn-play-outline btn-sm d-flex align-items-center text-nowrap" aria-label="Meus apps instalados">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-1 mr-sm-2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                        <span>Meus apps</span>
+                        <span id="installed-count" class="ml-1 store-count-text"></span>
+                    </button>
+                </div>
             </div>
-            <button id="installed-open" type="button" class="btn btn-light" aria-label="Plugins instalados">🗃️</button>
-        </header>
-        <main class="container-fluid px-3 py-3">
             <div id="progress" class="progress progress-slim">
-                <div id="progress-bar" class="progress-bar progress-bar-info" role="progressbar" style="width: 0%"></div>
+                <div id="progress-bar" class="progress-bar progress-bar-play" role="progressbar" style="width: 0%"></div>
             </div>
-            <p id="status" class="text-muted small d-none"></p>
-            <section class="mb-4">
-                <h2 class="store-title">Destaques</h2>
-                <div id="featured" class="store-grid"></div>
-            </section>
-            <section class="mb-3">
-                <h2 class="store-title">Todos os plugins</h2>
-                <div id="categories" class="mb-3"></div>
-                <div id="grid" class="store-grid"></div>
-            </section>
+        </header>
+
+        <main class="store-main flex-grow-1">
+            <div class="store-container py-3 py-md-4">
+                <div id="status" class="alert alert-light border d-none mb-4" role="status"></div>
+
+                <section id="featured-section" class="mb-4 mb-md-5">
+                    <div class="d-flex align-items-baseline justify-content-between mb-3">
+                        <div>
+                            <h1 class="store-section-title mb-0">Em destaque</h1>
+                            <p class="store-section-subtitle mb-0">Selecionado para rodar direto no seu navegador</p>
+                        </div>
+                    </div>
+                    <div id="featured" class="row"></div>
+                </section>
+
+                <section class="mb-4">
+                    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-3">
+                        <h2 class="store-section-title mb-2 mb-md-0">Explorar aplicativos</h2>
+                        <div id="categories" class="store-categories d-flex align-items-center" role="tablist" aria-label="Categorias"></div>
+                    </div>
+                    <div id="grid" class="row"></div>
+                    <div id="grid-empty" class="store-empty d-none text-center py-5">
+                        <p class="text-muted mb-3">Nenhum aplicativo encontrado para este filtro.</p>
+                        <button id="grid-reset" type="button" class="btn btn-sm btn-play-outline">Ver todos os apps</button>
+                    </div>
+                </section>
+            </div>
         </main>
-        <footer class="store-footer text-center small py-3">
-            <a href="https://github.com/Pluggeding/pluggeding.github.io">Pluggeding</a>
-            · MIT License · Copyright (c) 2026 Lauro Moraes
+
+        <footer class="store-footer py-4">
+            <div class="store-container d-flex flex-column flex-md-row align-items-center justify-content-between small">
+                <div class="mb-2 mb-md-0">
+                    <a href="https://github.com/Pluggeding/pluggeding.github.io" class="store-footer-link font-weight-medium">Pluggeding</a>
+                    <span class="mx-2" aria-hidden="true">·</span>
+                    <span>MIT License</span>
+                    <span class="mx-2" aria-hidden="true">·</span>
+                    <span>Copyright (c) 2026 Lauro Moraes</span>
+                </div>
+                <div class="text-muted">
+                    Apps salvos localmente neste navegador via IndexedDB
+                </div>
+            </div>
         </footer>
+
         <div id="installed-backdrop" class="modal-backdrop d-none"></div>
         <div id="installed-modal" class="modal d-none" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="installed-title">
-            <div class="modal-dialog modal-xl" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 id="installed-title" class="modal-title">Plugins instalados</h5>
+            <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+                <div class="modal-content store-modal-content">
+                    <div class="modal-header store-modal-header">
+                        <div>
+                            <h5 id="installed-title" class="modal-title mb-0">Meus apps instalados</h5>
+                            <small class="text-muted">Armazenados localmente no IndexedDB deste navegador</small>
+                        </div>
                         <button id="installed-close" type="button" class="close" aria-label="Fechar">&times;</button>
                     </div>
-                    <div class="modal-body">
-                        <div id="installed-list" class="store-grid store-grid-compact"></div>
-                        <p id="installed-empty" class="text-muted small d-none">Nenhum plugin instalado ainda.</p>
+                    <div class="modal-body p-0">
+                        <div id="installed-list" class="store-installed-list"></div>
+                        <div id="installed-empty" class="text-center py-5 px-3 d-none">
+                            <p class="text-muted mb-1">Nenhum aplicativo instalado ainda.</p>
+                            <small class="text-muted">Clique em Instalar em qualquer app da loja para adicioná-lo aqui.</small>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
+
+        <div id="detail-backdrop" class="modal-backdrop d-none"></div>
+        <div id="detail-modal" class="modal d-none" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+            <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+                <div class="modal-content store-modal-content">
+                    <div class="modal-header store-modal-header">
+                        <h5 id="detail-title" class="modal-title mb-0">Detalhes do aplicativo</h5>
+                        <button id="detail-close" type="button" class="close" aria-label="Fechar">&times;</button>
+                    </div>
+                    <div id="detail-body" class="modal-body p-3 p-md-4"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="perm-backdrop" class="modal-backdrop d-none"></div>
+        <div id="perm-modal" class="modal d-none" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="perm-title">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content store-modal-content">
+                    <div class="modal-header store-modal-header">
+                        <div>
+                            <h5 id="perm-title" class="modal-title mb-0">Permissões do aplicativo</h5>
+                            <small class="text-muted">Revise e conceda as permissões antes de instalar</small>
+                        </div>
+                        <button id="perm-close" type="button" class="close" aria-label="Fechar">&times;</button>
+                    </div>
+                    <div id="perm-body" class="modal-body p-3 p-md-4"></div>
+                </div>
+            </div>
+        </div>
+
         <aside id="plugin-panel" class="slide-right plugin-panel" role="dialog" aria-modal="true" aria-hidden="true">
             <header class="plugin-panel-header d-flex align-items-center justify-content-between px-3 py-2">
-                <span id="plugin-panel-title" class="store-brand"></span>
-                <button id="plugin-panel-close" type="button" class="btn btn-light" aria-label="Fechar">&times;</button>
+                <span id="plugin-panel-title" class="store-brand text-truncate pr-2"></span>
+                <button id="plugin-panel-close" type="button" class="btn btn-light btn-sm store-panel-close" aria-label="Fechar">&times;</button>
             </header>
             <div id="plugin-slot" class="plugin-slot"></div>
         </aside>

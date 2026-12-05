@@ -1,0 +1,29 @@
+{
+    "name": "Efeitos em Imagens",
+    "version": "1.0.0",
+    "description": "Escolha uma imagem, aplique filtros visuais simples, salve no navegador e baixe o resultado.",
+    "author": "Lauro Moraes",
+    "repository": "http://127.0.0.1:8080/plugins/efeitos-imagem/",
+    "source": {
+        "host": "127.0.0.1:8080",
+        "protocol": "http",
+        "path": "/plugins/efeitos-imagem/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "icon": "icon.svg",
+    "banner": "banner.svg",
+    "categories": ["ferramentas", "produtividade"],
+    "display": "panel",
+    "panelSize": 50,
+    "permissions": {
+        "required": [
+            "files:image",
+            "storage:local"
+        ],
+        "optional": [
+            "image:download"
+        ]
+    }
+}

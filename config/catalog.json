@@ -6,7 +6,8 @@
         "produtividade"
     ],
     "featured": [
-        "calculadora"
+        "calculadora",
+        "efeitos-imagem"
     ],
     "plugins": [
         {
@@ -17,6 +18,125 @@
             "description": "Calculadora simples com operações básicas.",
             "icon": "plugins/calculadora/icon.webp",
             "banner": "plugins/calculadora/banner.webp"
+        },
+        {
+            "source": "plugins/agua/manifest.json",
+            "categories": [
+                "saude"
+            ],
+            "description": "Acompanhe seu consumo diário de água com meta ajustável e atalhos rápidos.",
+            "icon": "plugins/agua/icon.svg",
+            "banner": "plugins/agua/banner.svg"
+        },
+        {
+            "source": "plugins/imc/manifest.json",
+            "categories": [
+                "saude"
+            ],
+            "description": "Calcule seu Índice de Massa Corporal e veja a faixa de peso ideal para sua altura.",
+            "icon": "plugins/imc/icon.svg",
+            "banner": "plugins/imc/banner.svg"
+        },
+        {
+            "source": "plugins/respiracao/manifest.json",
+            "categories": [
+                "saude"
+            ],
+            "description": "Guia visual de respiração para foco e relaxamento com ciclos temporizados.",
+            "icon": "plugins/respiracao/icon.svg",
+            "banner": "plugins/respiracao/banner.svg"
+        },
+        {
+            "source": "plugins/medidas-culinarias/manifest.json",
+            "categories": [
+                "comida"
+            ],
+            "description": "Converta xícaras, colheres, gramas e mililitros conforme o ingrediente da receita.",
+            "icon": "plugins/medidas-culinarias/icon.svg",
+            "banner": "plugins/medidas-culinarias/banner.svg"
+        },
+        {
+            "source": "plugins/timer-cozinha/manifest.json",
+            "categories": [
+                "comida"
+            ],
+            "description": "Cronômetro culinário com atalhos rápidos para preparo de receitas e alerta sonoro.",
+            "icon": "plugins/timer-cozinha/icon.svg",
+            "banner": "plugins/timer-cozinha/banner.svg"
+        },
+        {
+            "source": "plugins/divisor-conta/manifest.json",
+            "categories": [
+                "comida"
+            ],
+            "description": "Divida o valor de refeições e pedidos entre amigos com cálculo automático de taxa de serviço.",
+            "icon": "plugins/divisor-conta/icon.svg",
+            "banner": "plugins/divisor-conta/banner.svg"
+        },
+        {
+            "source": "plugins/pomodoro/manifest.json",
+            "categories": [
+                "produtividade"
+            ],
+            "description": "Gerencie sessões de foco e pausas curtas ou longas para manter a produtividade.",
+            "icon": "plugins/pomodoro/icon.svg",
+            "banner": "plugins/pomodoro/banner.svg"
+        },
+        {
+            "source": "plugins/tarefas/manifest.json",
+            "categories": [
+                "produtividade"
+            ],
+            "description": "Organize suas tarefas do dia com filtros de pendentes, concluídas e remoção rápida.",
+            "icon": "plugins/tarefas/icon.svg",
+            "banner": "plugins/tarefas/banner.svg"
+        },
+        {
+            "source": "plugins/notas/manifest.json",
+            "categories": [
+                "produtividade"
+            ],
+            "description": "Editor rápido de anotações com contagem de palavras, caracteres e cópia instantânea.",
+            "icon": "plugins/notas/icon.svg",
+            "banner": "plugins/notas/banner.svg"
+        },
+        {
+            "source": "plugins/gerador-senhas/manifest.json",
+            "categories": [
+                "ferramentas"
+            ],
+            "description": "Gere senhas aleatórias seguras localmente com controle de tamanho e tipos de caracteres.",
+            "icon": "plugins/gerador-senhas/icon.svg",
+            "banner": "plugins/gerador-senhas/banner.svg"
+        },
+        {
+            "source": "plugins/conversor-cores/manifest.json",
+            "categories": [
+                "ferramentas"
+            ],
+            "description": "Converta cores entre HEX, RGB e HSL com pré-visualização, escala de tons e cópia rápida.",
+            "icon": "plugins/conversor-cores/icon.svg",
+            "banner": "plugins/conversor-cores/banner.svg"
+        },
+        {
+            "source": "plugins/notas-voz/manifest.json",
+            "categories": [
+                "produtividade",
+                "ferramentas"
+            ],
+            "description": "Grave, salve localmente no navegador e ouça anotações de voz com controle real de permissões.",
+            "icon": "plugins/notas-voz/icon.svg",
+            "banner": "plugins/notas-voz/banner.svg"
+        },
+        {
+            "source": "plugins/efeitos-imagem/manifest.json",
+            "categories": [
+                "ferramentas",
+                "produtividade"
+            ],
+            "description": "Escolha uma imagem, aplique filtros visuais simples, salve no navegador e baixe o resultado.",
+            "icon": "plugins/efeitos-imagem/icon.svg",
+            "banner": "plugins/efeitos-imagem/banner.svg"
         }
     ]
 }

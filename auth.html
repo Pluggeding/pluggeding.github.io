@@ -5,30 +5,42 @@
     @copyright Copyright (c) 2026 Lauro Moraes - [https://github.com/subversivo58]
 -->
 <!DOCTYPE html>
-<html lang="en-US">
+<html lang="pt-BR">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Pluggeding - Auth</title>
+        <title>Pluggeding — Autorização</title>
         <link rel="icon" href="favicon.ico">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
         <link rel="stylesheet" href="assets/css/vendor/bootstrap_min.css">
         <link rel="stylesheet" href="assets/css/main.css">
     </head>
-    <body data-page="auth">
-        <header class="auth-banner d-flex align-items-center justify-content-center py-3">
-            <img src="assets/image/icon.webp" alt="" width="32" height="32">
-            <span class="ml-2 store-brand">Autorização</span>
-        </header>
-        <main class="container px-3 py-3">
-            <div id="progress" class="progress progress-slim">
-                <div id="progress-bar" class="progress-bar progress-bar-info" role="progressbar" style="width: 0%"></div>
+    <body data-page="auth" class="auth-page">
+        <header class="store-header">
+            <div class="store-container d-flex align-items-center justify-content-center py-3">
+                <img src="assets/image/icon.webp" alt="Pluggeding" width="30" height="30" referrerpolicy="no-referrer">
+                <span class="ml-2 store-brand">Pluggeding</span>
+                <span class="mx-2 text-muted" aria-hidden="true">·</span>
+                <span class="text-muted font-weight-medium">Autorização de acesso</span>
             </div>
-            <p id="status" class="text-muted small d-none"></p>
-            <h2 id="auth-subtitle" class="store-title"></h2>
-            <ul id="auth-list" class="auth-list list-unstyled"></ul>
-            <div class="auth-actions d-flex justify-content-center mt-3">
-                <button id="auth-allow" type="button" class="btn btn-primary mr-2">Autorizar</button>
-                <button id="auth-deny" type="button" class="btn btn-danger">Recusar</button>
+            <div id="progress" class="progress progress-slim">
+                <div id="progress-bar" class="progress-bar progress-bar-play" role="progressbar" style="width: 0%"></div>
+            </div>
+        </header>
+        <main class="container py-4 flex-grow-1 d-flex align-items-start justify-content-center">
+            <div class="card auth-card w-100">
+                <div class="card-body p-3 p-md-4">
+                    <p id="status" class="alert alert-light border small d-none mb-3"></p>
+                    <h1 id="auth-subtitle" class="store-section-title mb-1"></h1>
+                    <p class="small text-muted mb-3">Selecione os aplicativos locais deste navegador que você deseja compartilhar com o site solicitante.</p>
+                    <ul id="auth-list" class="auth-list list-unstyled mb-4"></ul>
+                    <div class="auth-actions d-flex justify-content-end">
+                        <button id="auth-deny" type="button" class="btn btn-outline-secondary mr-2">Recusar</button>
+                        <button id="auth-allow" type="button" class="btn btn-play">Autorizar selecionados</button>
+                    </div>
+                </div>
             </div>
         </main>
         <script type="module" src="assets/js/main.mjs"></script>

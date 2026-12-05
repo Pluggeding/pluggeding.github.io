@@ -42,13 +42,13 @@ function setOpenClass(open) {
 export function openPanel(detail) {
     const node = panel();
     if (!node) return;
-    const { key, manifest } = detail || {};
+    const { key, manifest, granted } = detail || {};
     document.getElementById('plugin-panel-title').textContent = manifest?.name || key || 'Plugin';
     node.style.width = `${widthFor(manifest)}%`;
     document.getElementById('plugin-slot').replaceChildren();
     if (!state.open) history.pushState({ [MARKER]: true }, '');
     setOpenClass(true);
-    document.dispatchEvent(new CustomEvent('pluggeding:panel-open', { detail: { key, manifest } }));
+    document.dispatchEvent(new CustomEvent('pluggeding:panel-open', { detail: { key, manifest, granted } }));
 }
 
 /**

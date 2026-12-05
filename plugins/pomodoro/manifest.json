@@ -1,0 +1,24 @@
+{
+    "name": "Timer Pomodoro",
+    "version": "1.0.0",
+    "description": "Gerencie sessões de foco e pausas curtas ou longas para manter a produtividade.",
+    "author": "Lauro Moraes",
+    "repository": "http://127.0.0.1:8080/plugins/pomodoro/",
+    "source": {
+        "host": "127.0.0.1:8080",
+        "protocol": "http",
+        "path": "/plugins/pomodoro/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "icon": "icon.svg",
+    "banner": "banner.svg",
+    "categories": ["produtividade"],
+    "display": "panel",
+    "panelSize": 25,
+    "permissions": {
+        "required": [],
+        "optional": []
+    }
+}

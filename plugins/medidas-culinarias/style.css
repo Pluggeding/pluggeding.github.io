@@ -1,0 +1,39 @@
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #ffffff;
+    color: #202124;
+}
+.pg-app { padding: 16px; }
+.pg-field { margin-bottom: 12px; }
+.pg-label { display: block; font-size: 12px; font-weight: 600; color: #5f6368; margin-bottom: 6px; }
+.pg-input, .pg-select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 10px;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    font-size: 14px;
+    background: #ffffff;
+}
+.pg-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.pg-list {
+    margin-top: 14px;
+    border: 1px solid #e8eaed;
+    border-radius: 10px;
+    overflow: hidden;
+}
+.pg-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-bottom: 1px solid #f1f3f5;
+    font-size: 14px;
+}
+.pg-row:last-child { border-bottom: 0; }
+.pg-row strong { color: #e65100; }

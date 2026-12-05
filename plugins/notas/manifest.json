@@ -1,0 +1,24 @@
+{
+    "name": "Bloco de Notas",
+    "version": "1.0.0",
+    "description": "Editor rápido de anotações com contagem de palavras, caracteres e cópia instantânea.",
+    "author": "Lauro Moraes",
+    "repository": "http://127.0.0.1:8080/plugins/notas/",
+    "source": {
+        "host": "127.0.0.1:8080",
+        "protocol": "http",
+        "path": "/plugins/notas/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "icon": "icon.svg",
+    "banner": "banner.svg",
+    "categories": ["produtividade"],
+    "display": "panel",
+    "panelSize": 50,
+    "permissions": {
+        "required": [],
+        "optional": []
+    }
+}

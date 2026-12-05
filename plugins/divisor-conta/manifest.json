@@ -1,0 +1,24 @@
+{
+    "name": "Divisor de Conta",
+    "version": "1.0.0",
+    "description": "Divida o valor de refeições e pedidos entre amigos com cálculo automático de taxa de serviço.",
+    "author": "Lauro Moraes",
+    "repository": "http://127.0.0.1:8080/plugins/divisor-conta/",
+    "source": {
+        "host": "127.0.0.1:8080",
+        "protocol": "http",
+        "path": "/plugins/divisor-conta/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "icon": "icon.svg",
+    "banner": "banner.svg",
+    "categories": ["comida"],
+    "display": "panel",
+    "panelSize": 25,
+    "permissions": {
+        "required": [],
+        "optional": []
+    }
+}

@@ -1,0 +1,68 @@
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #ffffff;
+    color: #202124;
+}
+.pg-app { padding: 16px; }
+.pg-clock {
+    padding: 20px 12px;
+    border-radius: 12px;
+    background: #ffebee;
+    color: #b71c1c;
+    text-align: center;
+    font-size: 40px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 12px;
+}
+.pg-clock.done {
+    background: #e6f4ea;
+    color: #01875f;
+}
+.pg-presets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.pg-custom {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.pg-input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    font-size: 14px;
+}
+.pg-btn {
+    border: 1px solid #dadce0;
+    background: #f8f9fa;
+    color: #202124;
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.pg-btn:hover { background: #e8eaed; }
+.pg-btn-primary {
+    background: #ef5350;
+    border-color: #ef5350;
+    color: #ffffff;
+}
+.pg-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+.pg-status {
+    text-align: center;
+    font-size: 13px;
+    color: #5f6368;
+    margin-top: 10px;
+}
