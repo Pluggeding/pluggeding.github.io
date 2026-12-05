@@ -1,0 +1,48 @@
+/**
+ * @file style.css
+ * @description Calculator plugin styles.
+ * @license The MIT License (MIT) - [https://github.com/Pluggeding/pluggeding.github.io/blob/master/LICENSE]
+ * @copyright Copyright (c) 2026 Lauro Moraes - [https://github.com/subversivo58]
+ */
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #ffffff;
+    color: #343a40;
+}
+.calc {
+    padding: 12px;
+}
+.calc-display {
+    min-height: 56px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    text-align: right;
+    font-size: 26px;
+    overflow: hidden;
+}
+.calc-keys {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+.calc-key {
+    height: 48px;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    background: #f8f9fa;
+    font-size: 18px;
+    cursor: pointer;
+}
+.calc-key:hover {
+    background: #e9ecef;
+}
+.calc-key.op {
+    background: #d6eefc;
+}
+.calc-key.eq {
+    background: #5bc0de;
+    color: #ffffff;
+}

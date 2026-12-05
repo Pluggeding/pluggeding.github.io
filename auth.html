@@ -1,0 +1,36 @@
+<!--
+    @file auth.html
+    @description Pluggeding authorization page: lets the user choose which plugins a host site may use.
+    @license The MIT License (MIT) - [https://github.com/Pluggeding/pluggeding.github.io/blob/master/LICENSE]
+    @copyright Copyright (c) 2026 Lauro Moraes - [https://github.com/subversivo58]
+-->
+<!DOCTYPE html>
+<html lang="en-US">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Pluggeding - Auth</title>
+        <link rel="icon" href="favicon.ico">
+        <link rel="stylesheet" href="assets/css/vendor/bootstrap_min.css">
+        <link rel="stylesheet" href="assets/css/main.css">
+    </head>
+    <body data-page="auth">
+        <header class="auth-banner d-flex align-items-center justify-content-center py-3">
+            <img src="assets/image/icon.webp" alt="" width="32" height="32">
+            <span class="ml-2 store-brand">Autorização</span>
+        </header>
+        <main class="container px-3 py-3">
+            <div id="progress" class="progress progress-slim">
+                <div id="progress-bar" class="progress-bar progress-bar-info" role="progressbar" style="width: 0%"></div>
+            </div>
+            <p id="status" class="text-muted small d-none"></p>
+            <h2 id="auth-subtitle" class="store-title"></h2>
+            <ul id="auth-list" class="auth-list list-unstyled"></ul>
+            <div class="auth-actions d-flex justify-content-center mt-3">
+                <button id="auth-allow" type="button" class="btn btn-primary mr-2">Autorizar</button>
+                <button id="auth-deny" type="button" class="btn btn-danger">Recusar</button>
+            </div>
+        </main>
+        <script type="module" src="assets/js/main.mjs"></script>
+    </body>
+</html>

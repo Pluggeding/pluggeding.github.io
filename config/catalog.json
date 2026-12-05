@@ -1,0 +1,22 @@
+{
+    "categories": [
+        "saude",
+        "comida",
+        "ferramentas",
+        "produtividade"
+    ],
+    "featured": [
+        "calculadora"
+    ],
+    "plugins": [
+        {
+            "source": "plugins/calculadora/manifest.json",
+            "categories": [
+                "ferramentas"
+            ],
+            "description": "Calculadora simples com operações básicas.",
+            "icon": "plugins/calculadora/icon.webp",
+            "banner": "plugins/calculadora/banner.webp"
+        }
+    ]
+}

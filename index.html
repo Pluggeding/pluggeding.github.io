@@ -1,0 +1,68 @@
+<!--
+    @file index.html
+    @description Pluggeding store page: header, featured plugins, category filter, plugin grid and footer.
+    @license The MIT License (MIT) - [https://github.com/Pluggeding/pluggeding.github.io/blob/master/LICENSE]
+    @copyright Copyright (c) 2026 Lauro Moraes - [https://github.com/subversivo58]
+-->
+<!DOCTYPE html>
+<html lang="en-US">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Pluggeding</title>
+        <link rel="icon" href="favicon.ico">
+        <link rel="stylesheet" href="assets/css/vendor/bootstrap_min.css">
+        <link rel="stylesheet" href="assets/css/main.css">
+    </head>
+    <body data-page="index">
+        <header class="store-header d-flex align-items-center justify-content-between px-3 py-2">
+            <div class="d-flex align-items-center">
+                <img src="assets/image/icon.webp" alt="" width="32" height="32">
+                <span class="ml-2 store-brand">Pluggeding</span>
+            </div>
+            <button id="installed-open" type="button" class="btn btn-light" aria-label="Plugins instalados">🗃️</button>
+        </header>
+        <main class="container-fluid px-3 py-3">
+            <div id="progress" class="progress progress-slim">
+                <div id="progress-bar" class="progress-bar progress-bar-info" role="progressbar" style="width: 0%"></div>
+            </div>
+            <p id="status" class="text-muted small d-none"></p>
+            <section class="mb-4">
+                <h2 class="store-title">Destaques</h2>
+                <div id="featured" class="store-grid"></div>
+            </section>
+            <section class="mb-3">
+                <h2 class="store-title">Todos os plugins</h2>
+                <div id="categories" class="mb-3"></div>
+                <div id="grid" class="store-grid"></div>
+            </section>
+        </main>
+        <footer class="store-footer text-center small py-3">
+            <a href="https://github.com/Pluggeding/pluggeding.github.io">Pluggeding</a>
+            · MIT License · Copyright (c) 2026 Lauro Moraes
+        </footer>
+        <div id="installed-backdrop" class="modal-backdrop d-none"></div>
+        <div id="installed-modal" class="modal d-none" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="installed-title">
+            <div class="modal-dialog modal-xl" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 id="installed-title" class="modal-title">Plugins instalados</h5>
+                        <button id="installed-close" type="button" class="close" aria-label="Fechar">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="installed-list" class="store-grid store-grid-compact"></div>
+                        <p id="installed-empty" class="text-muted small d-none">Nenhum plugin instalado ainda.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <aside id="plugin-panel" class="slide-right plugin-panel" role="dialog" aria-modal="true" aria-hidden="true">
+            <header class="plugin-panel-header d-flex align-items-center justify-content-between px-3 py-2">
+                <span id="plugin-panel-title" class="store-brand"></span>
+                <button id="plugin-panel-close" type="button" class="btn btn-light" aria-label="Fechar">&times;</button>
+            </header>
+            <div id="plugin-slot" class="plugin-slot"></div>
+        </aside>
+        <script type="module" src="assets/js/main.mjs"></script>
+    </body>
+</html>

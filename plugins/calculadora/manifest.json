@@ -1,0 +1,24 @@
+{
+    "name": "Calculadora",
+    "version": "0.1.0",
+    "description": "Calculadora simples com operações básicas (teste local).",
+    "author": "Lauro Moraes",
+    "repository": "http://127.0.0.1:8080/plugins/calculadora/",
+    "source": {
+        "host": "127.0.0.1:8080",
+        "protocol": "http",
+        "path": "/plugins/calculadora/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "icon": "icon.webp",
+    "banner": "banner.webp",
+    "categories": ["ferramentas"],
+    "display": "panel",
+    "panelSize": 25,
+    "permissions": {
+        "required": [],
+        "optional": []
+    }
+}
