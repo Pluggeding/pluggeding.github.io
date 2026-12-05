@@ -162,6 +162,24 @@ async function saveInstall(item, granted = []) {
     }]);
 }
 
+async function updatePermissions(item, optionalGranted) {
+    const conn = await db();
+    const current = await conn.read({ tbn: 'plugins', tbk: item.key, method: 'one' });
+    if (!current) return null;
+    const required = item.manifest?.permissions?.required || [];
+    const optional = item.manifest?.permissions?.optional || [];
+    const nextGranted = [...new Set([
+        ...required,
+        ...optionalGranted.filter(code => optional.includes(code))
+    ])];
+    const updated = {
+        ...current,
+        granted: nextGranted
+    };
+    await conn.update([{ tbn: 'plugins', tbk: item.key, tbv: updated }]);
+    return updated;
+}
+
 async function removeInstall(key) {
     const conn = await db();
     await conn.delete([{ tbn: 'plugins', tbk: key }]);
@@ -509,6 +527,43 @@ function openPermissionModal(item, openAfter) {
     togglePermModal(true);
 }
 
+function optionalPermissionsEditor(item, installedRecord, onUpdated) {
+    const optional = item.manifest?.permissions?.optional || [];
+    if (!optional.length || !installedRecord) return null;
+
+    const grantedSet = new Set(Array.isArray(installedRecord.granted) ? installedRecord.granted : []);
+    const wrap = el('div', {}, optional.map(code => {
+        const info = describePermission(code);
+        const cb = el('input', { type: 'checkbox' });
+        cb.checked = grantedSet.has(code);
+        const statusText = el('span', {
+            class: cb.checked ? 'text-success' : 'text-muted',
+            text: cb.checked ? ' · Concedida' : ' · Não concedida'
+        });
+
+        cb.addEventListener('change', async () => {
+            if (cb.checked) grantedSet.add(code);
+            else grantedSet.delete(code);
+            const updated = await updatePermissions(item, [...grantedSet]);
+            statusText.className = cb.checked ? 'text-success' : 'text-muted';
+            statusText.textContent = cb.checked ? ' · Concedida' : ' · Não concedida';
+            if (onUpdated && updated) onUpdated(updated);
+        });
+
+        return el('label', { class: 'perm-check-card' }, [
+            cb,
+            el('div', { style: 'min-width: 0;' }, [
+                el('div', { class: 'small font-weight-bold' }, [
+                    document.createTextNode(`${info.title} (${code})`),
+                    statusText
+                ]),
+                el('div', { class: 'small text-muted', text: info.description })
+            ])
+        ]);
+    }));
+    return wrap;
+}
+
 function permissionsList(items, emptyText, isRequired, installedRecord) {
     if (!items || !items.length) {
         return el('p', { class: 'small text-muted mb-0', text: emptyText });
@@ -561,6 +616,10 @@ function renderDetailModal(item, installedRecord) {
         el('p', { class: 'text-muted mb-0', text: description })
     ]);
 
+    const optionalEditor = installed
+        ? optionalPermissionsEditor(item, installedRecord)
+        : null;
+
     const permSection = el('div', { class: 'detail-perm-box mb-3' }, [
         el('h6', { class: 'detail-section-label mb-3', text: 'Segurança e permissões' }),
         el('div', { class: 'row' }, [
@@ -569,8 +628,8 @@ function renderDetailModal(item, installedRecord) {
                 permissionsList(permissions.required, 'Nenhuma permissão essencial solicitada.', true, installedRecord)
             ]),
             el('div', { class: 'col-md-6' }, [
-                el('div', { class: 'small font-weight-bold mb-2', text: 'Permissões opcionais' }),
-                permissionsList(permissions.optional, 'Nenhuma permissão opcional declarada.', false, installedRecord)
+                el('div', { class: 'small font-weight-bold mb-2', text: installed && optionalEditor ? 'Permissões opcionais (gerenciar)' : 'Permissões opcionais' }),
+                optionalEditor || permissionsList(permissions.optional, 'Nenhuma permissão opcional declarada.', false, installedRecord)
             ])
         ])
     ]);
@@ -590,6 +649,8 @@ async function openDetailModal(item) {
     toggleDetailModal(true);
 }
 
+const expandedInstalledPerms = new Set();
+
 async function renderInstalledModal() {
     const installed = await installedMap();
     const rows = state.items.filter(item => installed.has(item.key));
@@ -597,28 +658,86 @@ async function renderInstalledModal() {
     list.replaceChildren(...rows.map(item => {
         const name = item.manifest?.name || item.key;
         const record = installed.get(item.key);
+        const permissions = item.manifest?.permissions || { required: [], optional: [] };
+        const required = permissions.required || [];
+        const optional = permissions.optional || [];
+        const hasAnyPerms = required.length > 0 || optional.length > 0;
         const dateStr = record?.installedAt
             ? `Instalado em ${new Date(record.installedAt).toLocaleDateString('pt-BR')}`
             : formatCategories(item);
 
-        const open = el('button', { type: 'button', class: 'btn btn-sm btn-play mr-2', text: 'Abrir' });
+        const subLine = el('div', { class: 'small text-muted text-truncate' });
+        function refreshSubLine(rec) {
+            const grantedSet = new Set(Array.isArray(rec?.granted) ? rec.granted : []);
+            const optCount = optional.filter(code => grantedSet.has(code)).length;
+            const optPart = optional.length ? ` · ${optCount}/${optional.length} opcionais` : '';
+            subLine.textContent = `${formatCategories(item)} · ${dateStr}${optPart}`;
+        }
+        refreshSubLine(record);
+
+        const open = el('button', { type: 'button', class: 'btn btn-sm btn-play', text: 'Abrir' });
         const remove = el('button', { type: 'button', class: 'btn btn-sm btn-outline-danger', text: 'Remover' });
         open.addEventListener('click', () => { toggleInstalledModal(false); openPlugin(item); });
         remove.addEventListener('click', async () => {
+            expandedInstalledPerms.delete(item.key);
             await removeInstall(item.key);
             await renderInstalledModal();
             await renderStore();
         });
 
-        return el('div', { class: 'store-installed-row' }, [
+        const actionBtns = [open];
+        let permBox = null;
+        if (hasAnyPerms) {
+            const isOpen = expandedInstalledPerms.has(item.key);
+            const permBtn = el('button', {
+                type: 'button',
+                class: 'btn btn-sm btn-play-outline',
+                'aria-expanded': String(isOpen),
+                text: optional.length ? 'Permissões' : 'Ver permissões'
+            });
+
+            const optEditor = optionalPermissionsEditor(item, record, updated => {
+                refreshSubLine(updated);
+                if (currentDetailKey === item.key) renderDetailModal(item, updated);
+            });
+
+            permBox = el('div', { class: `store-installed-perms ${isOpen ? '' : 'd-none'}`.trim() }, [
+                ...(optional.length ? [
+                    el('div', { class: 'small font-weight-bold mb-2', text: 'Permissões opcionais (ative ou desative quando quiser)' }),
+                    optEditor
+                ] : []),
+                ...(required.length ? [
+                    el('div', { class: `small font-weight-bold ${optional.length ? 'mt-3 ' : ''}mb-2`, text: 'Permissões essenciais (obrigatórias)' }),
+                    permissionsList(required, '', true, record)
+                ] : [])
+            ]);
+
+            permBtn.addEventListener('click', () => {
+                const show = !expandedInstalledPerms.has(item.key);
+                if (show) expandedInstalledPerms.add(item.key);
+                else expandedInstalledPerms.delete(item.key);
+                permBox.classList.toggle('d-none', !show);
+                permBtn.setAttribute('aria-expanded', String(show));
+            });
+
+            actionBtns.push(permBtn);
+        }
+        actionBtns.push(remove);
+
+        const topRow = el('div', { class: 'store-installed-row' }, [
             el('div', { class: 'd-flex align-items-center', style: 'min-width: 0;' }, [
                 safeImage(item.entry.icon || '', 'store-installed-icon', name),
                 el('div', { class: 'ml-3', style: 'min-width: 0;' }, [
                     el('div', { class: 'store-installed-name text-truncate', text: name }),
-                    el('div', { class: 'small text-muted text-truncate', text: `${formatCategories(item)} · ${dateStr}` })
+                    subLine
                 ])
             ]),
-            el('div', { class: 'd-flex align-items-center shrink-0' }, [open, remove])
+            el('div', { class: 'store-installed-actions shrink-0' }, actionBtns)
+        ]);
+
+        return el('div', { class: 'store-installed-entry' }, [
+            topRow,
+            ...(permBox ? [permBox] : [])
         ]);
     }));
     document.getElementById('installed-empty').classList.toggle('d-none', rows.length > 0);

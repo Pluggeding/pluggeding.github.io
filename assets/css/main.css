@@ -646,17 +646,39 @@ body {
 }
 
 /* Installed Apps Rows */
-.store-installed-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+.store-installed-list {
+    max-height: 72vh;
+    overflow-y: auto;
+}
+
+.store-installed-entry {
     padding: 12px 16px;
     border-bottom: 1px solid var(--play-border);
+}
+
+.store-installed-entry:last-child {
+    border-bottom: 0;
+}
+
+.store-installed-row {
+    display: flex;
+    flex-direction: column;
     gap: 10px;
 }
 
-.store-installed-row:last-child {
-    border-bottom: 0;
+.store-installed-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.store-installed-perms {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background-color: var(--play-surface);
+    border: 1px solid var(--play-border);
+    border-radius: 10px;
 }
 
 .store-installed-icon {
@@ -689,8 +711,15 @@ body {
 }
 
 @media (min-width: 576px) {
-    .store-installed-row {
+    .store-installed-entry {
         padding: 14px 20px;
+    }
+
+    .store-installed-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
     }
 
     .store-installed-icon {
