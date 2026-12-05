@@ -1,0 +1,24 @@
+{
+    "name": "Foco e Produtividade",
+    "version": "1.0.0",
+    "description": "Temporizador Pomodoro configurável com histórico de sessões, estatísticas diárias e semanais e notificações visuais.",
+    "author": "Lauro Moraes",
+    "repository": "http://127.0.0.1:8080/plugins/foco-produtividade/",
+    "source": {
+        "host": "127.0.0.1:8080",
+        "protocol": "http",
+        "path": "/plugins/foco-produtividade/"
+    },
+    "sdk": ">=1.0.0",
+    "entry": "index.mjs",
+    "style": "style.css",
+    "icon": "icon.svg",
+    "banner": "banner.svg",
+    "categories": ["produtividade"],
+    "display": "panel",
+    "panelSize": 50,
+    "permissions": {
+        "required": ["storage:local"],
+        "optional": []
+    }
+}

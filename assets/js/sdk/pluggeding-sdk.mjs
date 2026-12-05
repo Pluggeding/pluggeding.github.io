@@ -203,6 +203,10 @@ const COMM_SCRIPT = `(() => {
                 window.pluggeding.granted = granted;
                 window.pluggeding.initialized = true;
                 document.dispatchEvent(new CustomEvent("pluggeding:init", { detail: { granted } }));
+            } else if (data.type === "permissions-updated") {
+                const granted = data.granted || [];
+                window.pluggeding.granted = granted;
+                document.dispatchEvent(new CustomEvent("pluggeding:permissions-updated", { detail: { granted } }));
             } else if (data.type === "rpc-result") {
                 const entry = pending.get(data.id);
                 if (!entry) return;
@@ -630,6 +634,7 @@ export function initSdk() {
         for (const instance of instances.values()) {
             if (instance.key === key && Array.isArray(granted)) {
                 instance.granted = [...granted];
+                instance.port?.postMessage({ type: 'permissions-updated', granted: instance.granted });
             }
         }
     });

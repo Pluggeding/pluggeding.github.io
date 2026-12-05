@@ -194,6 +194,73 @@
             "description": "Crie formulários personalizados com campos configuráveis, validações e gerenciamento de respostas.",
             "icon": "plugins/construtor-formularios/icon.svg",
             "banner": "plugins/construtor-formularios/banner.svg"
+        },
+        {
+            "source": "plugins/foco-produtividade/manifest.json",
+            "categories": [
+                "produtividade"
+            ],
+            "description": "Temporizador Pomodoro configurável com histórico de sessões, estatísticas diárias e semanais e notificações visuais.",
+            "icon": "plugins/foco-produtividade/icon.svg",
+            "banner": "plugins/foco-produtividade/banner.svg"
+        },
+        {
+            "source": "plugins/quadro-kanban/manifest.json",
+            "categories": [
+                "produtividade"
+            ],
+            "description": "Gerencie quadros, colunas e cartões com prioridades, etiquetas, prazos e arrastar e soltar.",
+            "icon": "plugins/quadro-kanban/icon.svg",
+            "banner": "plugins/quadro-kanban/banner.svg"
+        },
+        {
+            "source": "plugins/editor-imagens/manifest.json",
+            "categories": [
+                "ferramentas",
+                "produtividade"
+            ],
+            "description": "Edite imagens com camadas, recorte, redimensionamento, ajustes de luz e cor, textos, formas e exportação multi-formato.",
+            "icon": "plugins/editor-imagens/icon.svg",
+            "banner": "plugins/editor-imagens/banner.svg"
+        },
+        {
+            "source": "plugins/editor-markdown/manifest.json",
+            "categories": [
+                "produtividade",
+                "ferramentas"
+            ],
+            "description": "Editor completo de Markdown com preview em tempo real, realce de sintaxe, tabelas, localizar e exportar.",
+            "icon": "plugins/editor-markdown/icon.svg",
+            "banner": "plugins/editor-markdown/banner.svg"
+        },
+        {
+            "source": "plugins/laboratorio-regex/manifest.json",
+            "categories": [
+                "ferramentas"
+            ],
+            "description": "Desenvolva, teste e compreenda expressões regulares em tempo real com destaque de correspondências, grupos, flags e explicação.",
+            "icon": "plugins/laboratorio-regex/icon.svg",
+            "banner": "plugins/laboratorio-regex/banner.svg"
+        },
+        {
+            "source": "plugins/gerador-qrcode/manifest.json",
+            "categories": [
+                "ferramentas",
+                "produtividade"
+            ],
+            "description": "Gere QR Codes personalizáveis para URLs, texto, Wi-Fi e contatos com cores, estilos de módulos, emblema central e exportação PNG/SVG.",
+            "icon": "plugins/gerador-qrcode/icon.svg",
+            "banner": "plugins/gerador-qrcode/banner.svg"
+        },
+        {
+            "source": "plugins/comparador-diff/manifest.json",
+            "categories": [
+                "ferramentas",
+                "produtividade"
+            ],
+            "description": "Compare dois textos ou arquivos linha a linha e caractere por caractere, com visão lado a lado, unificada, estatísticas e favoritos.",
+            "icon": "plugins/comparador-diff/icon.svg",
+            "banner": "plugins/comparador-diff/banner.svg"
         }
     ]
 }
