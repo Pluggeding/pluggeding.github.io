@@ -443,6 +443,12 @@ body {
     }
 }
 
+@media (min-width: 1024px) {
+    .store-featured-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
 /* ==== PLAY STORE APP LIST (MOBILE) & BORDERLESS TILES (DESKTOP) ==== */
 .store-app-grid {
     display: flex;
