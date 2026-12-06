@@ -38,6 +38,50 @@ const storage = MISH(DB_NAME, 1, false);
 let dbConn = null;
 /** Current authorization popup session, if one is active. */
 let authorizationSession = null;
+/** Subscribers notified after the host's installed plugin records change. */
+const pluginChangeSubscribers = new Set();
+
+/**
+ * Notifies SDK consumers after a plugin installation record has been changed.
+ * Subscriber failures do not roll back a completed storage operation.
+ * @param {{action: string, keys: string[], plugins?: Array<object>}} detail Change information.
+ * @returns {Promise<void>}
+ */
+async function notifyPluginsChanged(detail) {
+    const eventDetail = {
+        action: detail.action,
+        keys: [...new Set(detail.keys || [])],
+        plugins: Array.isArray(detail.plugins) ? detail.plugins : []
+    };
+
+    const notifications = [...pluginChangeSubscribers].map(async callback => {
+        try {
+            await callback(eventDetail);
+        } catch (error) {
+            console.error('Pluggeding plugin-change subscriber failed:', error);
+        }
+    });
+
+    await Promise.allSettled(notifications);
+    document.dispatchEvent(new CustomEvent('pluggeding:plugins-changed', {
+        detail: eventDetail
+    }));
+}
+
+/**
+ * Subscribes to plugin installation, removal and permission changes.
+ * The callback receives { action, keys, plugins } after the IndexedDB write completes.
+ * @param {(detail: {action: string, keys: string[], plugins: Array<object>}) => void|Promise<void>} callback Change handler.
+ * @returns {() => void} Function that removes the subscription.
+ */
+export function onPluginsChanged(callback) {
+    if (typeof callback !== 'function') {
+        throw new TypeError('Plugin-change callback must be a function.');
+    }
+
+    pluginChangeSubscribers.add(callback);
+    return () => pluginChangeSubscribers.delete(callback);
+}
 
 /**
  * Returns the shared database connection, opening it on first use.
@@ -101,6 +145,11 @@ export async function uninstallPlugin(key) {
         { tbn: 'plugins', tbk: key },
         ...relatedPreferences
     ]);
+
+    await notifyPluginsChanged({
+        action: 'uninstalled',
+        keys: [key]
+    });
 }
 
 
@@ -277,6 +326,10 @@ export async function editPluginPermissions(key) {
                 document.dispatchEvent(new CustomEvent('pluggeding:permissions-updated', {
                     detail: { key, granted: nextGranted }
                 }));
+                await notifyPluginsChanged({
+                    action: 'permissions-updated',
+                    keys: [key]
+                });
                 close(nextGranted);
             } catch (error) {
                 saveButton.disabled = false;
@@ -1191,6 +1244,11 @@ async function completeAuthorization(session, plugins) {
             }
 
             await conn.update(updates);
+            await notifyPluginsChanged({
+                action: 'authorized',
+                keys: entries.map(item => item.installation.key),
+                plugins: entries
+            });
         }
 
         clearTimeout(session.timer);
