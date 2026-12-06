@@ -10,6 +10,12 @@ import MISH from '../lib/AwesomeIndexedDB.mjs';
  * Time, in milliseconds, the host waits for the plugin's `ready` message before it ends the instance.
  */
 const HANDSHAKE_TIMEOUT_MS = 10000;
+/** Maximum time allowed for authorization in the portal. */
+const AUTH_TIMEOUT_MS = 10 * 60 * 1000;
+/** Official Pluggeding portal origin. */
+const PORTAL_ORIGIN = 'https://pluggeding.github.io';
+/** Authorization page opened by host applications. */
+const PORTAL_AUTH_URL = PORTAL_ORIGIN + '/auth.html';
 /**
  * Name of the IndexedDB database used by the portal.
  */
@@ -30,6 +36,8 @@ const storage = MISH(DB_NAME, 1, false);
  * Cached database connection, opened on first use.
  */
 let dbConn = null;
+/** Current authorization popup session, if one is active. */
+let authorizationSession = null;
 
 /**
  * Returns the shared database connection, opening it on first use.
@@ -683,8 +691,108 @@ function onPluginMessage(id, message) {
  * @param {MessageEvent} event Window message event.
  * @returns {void}
  */
+/**
+ * Completes authorization and stores each manifest alongside its original installation record.
+ * @param {object} session Active authorization session.
+ * @param {Array<object>} plugins Authorized plugin entries from the portal.
+ * @returns {Promise<void>}
+ */
+async function completeAuthorization(session, plugins) {
+    try {
+        if (!Array.isArray(plugins)) {
+            throw new Error('Invalid authorization response from Pluggeding.');
+        }
+
+        const unique = new Map();
+
+        for (const item of plugins) {
+            const manifest = item?.manifest;
+            const installation = item?.installation;
+
+            if (
+                !manifest ||
+                typeof manifest !== 'object' ||
+                Array.isArray(manifest) ||
+                !installation ||
+                typeof installation !== 'object' ||
+                Array.isArray(installation) ||
+                typeof installation.key !== 'string' ||
+                !installation.key.trim()
+            ) {
+                throw new Error('The portal returned an invalid plugin installation record.');
+            }
+
+            unique.set(installation.key, {
+                manifest,
+                installation: { ...installation }
+            });
+        }
+
+        const entries = [...unique.values()];
+        const conn = await getDb();
+
+        if (entries.length) {
+            await conn.update(entries.map(item => ({
+                tbn: 'plugins',
+                tbk: item.installation.key,
+                tbv: {
+                    ...item.installation,
+                    manifest: item.manifest
+                }
+            })));
+        }
+
+        clearTimeout(session.timer);
+        authorizationSession = null;
+        session.resolve(entries);
+    } catch (error) {
+        clearTimeout(session.timer);
+        authorizationSession = null;
+        session.popup?.close();
+        session.reject(error);
+    }
+}
+
+/**
+ * Handles authorization popup messages.
+ * @param {MessageEvent} event Window message event.
+ * @returns {boolean} True when the message belongs to the authorization popup.
+ */
+function handleAuthorizationMessage(event) {
+    const session = authorizationSession;
+
+    if (!session || event.source !== session.popup || event.origin !== PORTAL_ORIGIN) {
+        return false;
+    }
+
+    const data = event.data || {};
+
+    if (data.type === 'pluggeding:ready') {
+        session.popup.postMessage({
+            type: 'pluggeding:nonce',
+            nonce: session.nonce
+        }, PORTAL_ORIGIN);
+        return true;
+    }
+
+    if (data.type === 'pluggeding:result') {
+        if (data.nonce !== session.nonce || session.processing) return true;
+
+        session.processing = true;
+        completeAuthorization(session, data.plugins);
+        return true;
+    }
+
+    return false;
+}
+
+/**
+ * Handles plugin handshake messages.
+ * @param {MessageEvent} event Window message event.
+ * @returns {void}
+ */
 function onWindowMessage(event) {
-    if (!event.data || event.data.type !== 'pluggeding:hello') return;
+    if (handleAuthorizationMessage(event)) return;
     for (const [id, instance] of instances) {
         if (event.source !== instance.iframe.contentWindow) continue;
         if (instance.nonce === null || event.data.nonce !== instance.nonce) return;
@@ -757,6 +865,58 @@ export async function mountPlugin(detail) {
 export function destroyAll() {
     for (const id of [...instances.keys()]) endInstance(id, null);
     slot()?.replaceChildren();
+}
+
+/**
+ * Opens the Pluggeding authorization page, receives selected plugins and
+ * stores each complete installation record plus its manifest in the host DB.
+ * Call directly from a user interaction so the browser allows the popup.
+ * @returns {Promise<Array<{manifest: object, installation: object}>>}
+ */
+export function authorizePlugins() {
+    if (authorizationSession) {
+        authorizationSession.popup?.focus();
+        return authorizationSession.promise;
+    }
+
+    const popup = window.open(
+        PORTAL_AUTH_URL,
+        'pluggeding-authorization',
+        'popup=yes,width=520,height=720,resizable=yes,scrollbars=yes'
+    );
+
+    if (!popup) {
+        return Promise.reject(new Error('The Pluggeding authorization window was blocked.'));
+    }
+
+    const nonce = randomToken(24);
+    let resolvePromise;
+    let rejectPromise;
+
+    const promise = new Promise((resolve, reject) => {
+        resolvePromise = resolve;
+        rejectPromise = reject;
+    });
+
+    const session = {
+        popup,
+        nonce,
+        promise,
+        resolve: resolvePromise,
+        reject: rejectPromise,
+        processing: false,
+        timer: null
+    };
+
+    session.timer = setTimeout(() => {
+        if (authorizationSession !== session) return;
+        authorizationSession = null;
+        popup.close();
+        session.reject(new Error('Pluggeding authorization timed out.'));
+    }, AUTH_TIMEOUT_MS);
+
+    authorizationSession = session;
+    return promise;
 }
 
 /**
