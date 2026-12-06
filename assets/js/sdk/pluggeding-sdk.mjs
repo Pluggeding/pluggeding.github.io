@@ -300,8 +300,7 @@ function ensurePanel() {
                 font-family: system-ui, sans-serif;
                 contain: layout style paint;
             }
-            :host(.is-open) { transform: translateX(0) !important; }
-            .panel {
+             .panel {
                 width: 100%;
                 height: 100%;
                 display: flex;
@@ -391,6 +390,7 @@ function showPanel(detail) {
     if (panelTitle) panelTitle.textContent = manifest.name || key || 'Plugin';
     if (!panelOpen) history.pushState({ ...(history.state || {}), [PANEL_MARKER]: true }, '');
     node.classList.add('is-open');
+    node.style.transform = 'translateX(0)';
     node.setAttribute('aria-hidden', 'false');
     panelOpen = true;
     return true;
@@ -400,6 +400,7 @@ export function closePluginPanel({ fromHistory = false } = {}) {
     const node = ensurePanel();
     if (!node || !panelOpen) return;
     node.classList.remove('is-open');
+    node.style.transform = 'translateX(105%)';
     node.setAttribute('aria-hidden', 'true');
     panelOpen = false;
     destroyAll();
