@@ -37,7 +37,7 @@ const state = {
     loadingMore: false
 };
 
-const auth = { nonce: null, replyOrigin: null, selected: new Set() };
+const auth = { nonce: null, replyOrigin: null, originPromise: null, resolveOrigin: null, selected: new Set(), grants: new Map(), authorizations: new Map() };
 
 async function db() {
     if (!connection) connection = await storage.open(STORES);
@@ -133,7 +133,9 @@ async function loadManifest(item) {
         return state.manifestTasks.get(item.key);
     }
 
-    const task = fetchJson(item.entry.source)
+    const manifestUrl = new URL(item.entry.source, window.location.href);
+    manifestUrl.searchParams.set('_pluggeding_refresh', String(Date.now()));
+    const task = fetchJson(manifestUrl.href)
         .then(manifest => {
             item.manifest = manifest;
             state.manifestErrors.delete(item.key);
@@ -172,7 +174,64 @@ async function loadAllManifests() {
 async function installedMap() {
     const conn = await db();
     const rows = await conn.read({ tbn: 'plugins', method: 'all' });
-    return new Map(rows.map(row => [row.key, row]));
+    return new Map((Array.isArray(rows) ? rows : []).map(row => [row.key, row]));
+}
+
+function hostAuthorizationKey(origin, key) {
+    return `host-authorization:${encodeURIComponent(origin)}:${key}`;
+}
+
+async function hostAuthorizationMap(origin) {
+    if (!origin) return new Map();
+    const conn = await db();
+    const rows = await conn.read({ tbn: 'preferences', method: 'all' });
+    const prefix = `host-authorization:${encodeURIComponent(origin)}:`;
+    return new Map((Array.isArray(rows) ? rows : [])
+        .filter(row => row && typeof row.key === 'string' && row.key.startsWith(prefix))
+        .map(row => [row.pluginKey, row])
+        .filter(([key]) => typeof key === 'string'));
+}
+
+async function saveHostAuthorization(origin, item, granted) {
+    if (!origin) return;
+    const conn = await db();
+    const required = [...new Set(item.manifest?.permissions?.required || [])];
+    const optional = [...new Set(item.manifest?.permissions?.optional || [])]
+        .filter(code => !required.includes(code));
+    const key = hostAuthorizationKey(origin, item.key);
+    const record = {
+        key,
+        hostOrigin: origin,
+        pluginKey: item.key,
+        granted: [...new Set(granted)],
+        permissions: { required, optional },
+        version: item.manifest?.version || null,
+        manifestSource: item.entry.source,
+        updatedAt: Date.now()
+    };
+    await conn.update([{ tbn: 'preferences', tbk: key, tbv: record }]);
+    auth.authorizations.set(item.key, record);
+}
+
+function permissionChanges(previous, manifest) {
+    const required = [...new Set(manifest?.permissions?.required || [])];
+    const optional = [...new Set(manifest?.permissions?.optional || [])]
+        .filter(code => !required.includes(code));
+    const oldRequired = Array.isArray(previous?.permissions?.required) ? previous.permissions.required : [];
+    const oldOptional = Array.isArray(previous?.permissions?.optional) ? previous.permissions.optional : [];
+    return {
+        required,
+        optional,
+        addedRequired: required.filter(code => !oldRequired.includes(code)),
+        addedOptional: optional.filter(code => !oldOptional.includes(code))
+    };
+}
+
+function normalizeHostGrants(previous, changes) {
+    const allowed = new Set([...changes.required, ...changes.optional]);
+    return [...new Set([
+        ...(Array.isArray(previous?.granted) ? previous.granted : []).filter(code => allowed.has(code))
+    ])];
 }
 
 const PERMISSION_INFO = {
@@ -705,7 +764,7 @@ function togglePermModal(show) {
     toggleModal('perm-modal', 'perm-backdrop', show);
 }
 
-function openPermissionModal(item, openAfter) {
+function openPermissionModal(item, openAfter, options = {}) {
     return new Promise(resolve => {
         const body = document.getElementById('perm-body');
         if (!body) {
@@ -735,8 +794,10 @@ function openPermissionModal(item, openAfter) {
     const required = permissions.required || [];
     const optional = permissions.optional || [];
 
-    const selectedRequired = new Set();
-    const selectedOptional = new Set();
+    const initialGranted = new Set(Array.isArray(options.initialGranted) ? options.initialGranted : []);
+    const saveInstallation = options.saveInstallation !== false;
+    const selectedRequired = new Set(required.filter(code => initialGranted.has(code)));
+    const selectedOptional = new Set(optional.filter(code => initialGranted.has(code)));
 
     const header = el('div', {
         class: 'd-flex align-items-center mb-3'
@@ -783,6 +844,8 @@ function openPermissionModal(item, openAfter) {
         const cards = list.map(code => {
             const info = describePermission(code);
             const cb = el('input', { type: 'checkbox' });
+            cb.checked = targetSet.has(code);
+            cb.disabled = isRequired && initialGranted.has(code);
 
             cb.addEventListener('change', () => {
                 if (cb.checked) targetSet.add(code);
@@ -843,7 +906,7 @@ function openPermissionModal(item, openAfter) {
             cancelBtn.disabled = true;
 
             try {
-                await finishInstall(item, granted);
+                if (saveInstallation) await finishInstall(item, granted);
                 togglePermModal(false);
                 settle(granted);
 
@@ -1381,42 +1444,55 @@ async function startIndex() {
     }
 }
 
-function authRow(item, selected) {
+function authRow(item) {
     const name = item.manifest?.name || item.key;
+    const previous = auth.authorizations.get(item.key) || null;
+    const changes = permissionChanges(previous, item.manifest);
+    const hasNewPermissions = changes.addedRequired.length > 0 || changes.addedOptional.length > 0;
+    const alreadyAuthorized = Boolean(previous);
+    const initialGranted = previous ? normalizeHostGrants(previous, changes) : [];
+
+    if (alreadyAuthorized && !hasNewPermissions) {
+        auth.selected.add(item.key);
+        auth.grants.set(item.key, initialGranted);
+    }
 
     const check = el('button', {
         type: 'button',
-        class: `auth-check ${selected ? 'selected' : ''}`,
-        'aria-pressed': String(selected),
-        'aria-label': `Allow ${name}`
+        class: `auth-check ${alreadyAuthorized && !hasNewPermissions ? 'selected' : ''}`,
+        'aria-pressed': String(alreadyAuthorized && !hasNewPermissions),
+        'aria-label': alreadyAuthorized && !hasNewPermissions ? `${name} already authorized` :
+            (hasNewPermissions ? `Review permissions for ${name}` : `Allow ${name}`),
+        title: alreadyAuthorized && !hasNewPermissions ? 'Already authorized for this site' :
+            (hasNewPermissions ? 'New permissions require review' : 'Authorize app')
     });
+    if (alreadyAuthorized && !hasNewPermissions) check.disabled = true;
 
-    const row = el('li', {
-        class: 'auth-row'
-    }, [
+    const status = alreadyAuthorized
+        ? (hasNewPermissions ? 'Permission update requires review' : 'Already authorized')
+        : 'Not yet authorized';
+
+    const row = el('li', { class: 'auth-row' }, [
         safeImage(item.entry.icon || '', 'auth-row-icon', name),
-        el('div', {
-            class: 'auth-row-name'
-        }, [
+        el('div', { class: 'auth-row-name' }, [
             el('div', { text: name }),
-            el('div', {
-                class: 'small text-muted',
-                text: formatCategories(item)
-            })
+            el('div', { class: 'small text-muted', text: formatCategories(item) }),
+            el('div', { class: 'small text-muted', text: status })
         ]),
         check
     ]);
 
     check.addEventListener('click', async () => {
+        if (check.disabled) return;
         if (auth.selected.has(item.key)) {
             auth.selected.delete(item.key);
+            auth.grants.delete(item.key);
             check.classList.remove('selected');
             check.setAttribute('aria-pressed', 'false');
             return;
         }
 
         check.disabled = true;
-
         try {
             await loadManifest(item);
             if (!item.manifest) {
@@ -1424,31 +1500,30 @@ function authRow(item, selected) {
                 return;
             }
 
-            const installed = await installedMap();
-            const record = installed.get(item.key);
-            const required = item.manifest.permissions?.required || [];
-            const currentGranted = Array.isArray(record?.granted) ? record.granted : [];
-            const missingRequired = required.some(permission => !currentGranted.includes(permission));
+            const latestChanges = permissionChanges(previous, item.manifest);
+            const needsReview = Boolean(previous) &&
+                (latestChanges.addedRequired.length > 0 || latestChanges.addedOptional.length > 0);
+            const permissions = item.manifest.permissions || {};
+            const hasPermissions = (permissions.required || []).length > 0 ||
+                (permissions.optional || []).length > 0;
+            let granted = [];
 
-            if (record && !missingRequired) {
-                auth.selected.add(item.key);
-            } else {
-                const permissions = item.manifest.permissions || {};
-                const hasPermissions = (permissions.required || []).length > 0 ||
-                    (permissions.optional || []).length > 0;
-
-                if (hasPermissions) {
-                    const granted = await openPermissionModal(item, false);
-                    if (granted === null) return;
-                } else {
-                    await finishInstall(item, []);
-                }
-
-                auth.selected.add(item.key);
+            if (needsReview || (!previous && hasPermissions)) {
+                granted = await openPermissionModal(item, false, {
+                    initialGranted: previous ? normalizeHostGrants(previous, latestChanges) : [],
+                    saveInstallation: false
+                });
+                if (granted === null) return;
+            } else if (previous) {
+                granted = normalizeHostGrants(previous, latestChanges);
             }
 
+            auth.grants.set(item.key, granted);
+            auth.selected.add(item.key);
             check.classList.add('selected');
             check.setAttribute('aria-pressed', 'true');
+            row.querySelector('.auth-row-name .text-muted:last-child').textContent =
+                previous ? 'Permissions reviewed' : 'Selected for authorization';
         } catch (error) {
             showStatus(error?.message || 'Could not authorize this app.');
         } finally {
@@ -1458,7 +1533,6 @@ function authRow(item, selected) {
 
     return row;
 }
-
 function reply(plugins) {
     if (window.opener && auth.nonce && auth.replyOrigin) {
         window.opener.postMessage({
@@ -1486,19 +1560,22 @@ async function onAuthorize() {
     const plugins = [];
 
     for (const item of chosen) {
-        const installation = current.get(item.key);
         const required = item.manifest?.permissions?.required || [];
-        const granted = Array.isArray(installation?.granted) ? installation.granted : [];
-
-        if (!item.manifest || !installation || !required.every(permission => granted.includes(permission))) {
+        const granted = auth.grants.get(item.key) || [];
+        if (!item.manifest || !required.every(permission => granted.includes(permission))) {
             showStatus('The essential permissions for ' + (item.manifest?.name || item.key) + ' have not been granted.');
             return;
         }
 
-        plugins.push({
-            manifest: item.manifest,
-            installation
-        });
+        const installation = {
+            ...(current.get(item.key) || {}),
+            key: item.key,
+            source: item.entry.source,
+            categories: item.entry.categories || [],
+            granted
+        };
+        if (auth.replyOrigin) await saveHostAuthorization(auth.replyOrigin, item, granted);
+        plugins.push({ manifest: item.manifest, installation });
     }
 
     reply(plugins);
@@ -1517,6 +1594,8 @@ function onAuthMessage(event) {
 
     auth.nonce = data.nonce;
     auth.replyOrigin = event.origin;
+    auth.resolveOrigin?.(event.origin);
+    auth.resolveOrigin = null;
 }
 
 async function startAuth() {
@@ -1539,12 +1618,22 @@ async function startAuth() {
     });
 
     window.addEventListener('message', onAuthMessage);
+    if (window.opener) {
+        auth.originPromise = new Promise(resolve => {
+            auth.resolveOrigin = resolve;
+        });
+    }
 
     window.opener?.postMessage({
         type: 'pluggeding:ready'
     }, '*');
 
     try {
+        if (auth.originPromise) {
+            await auth.originPromise;
+            auth.authorizations = await hostAuthorizationMap(auth.replyOrigin);
+        }
+
         const { catalog, items } = await loadCatalog();
 
         state.catalog = catalog;
@@ -1565,7 +1654,7 @@ async function startAuth() {
             : 'Aplicativos em destaque';
 
         document.getElementById('auth-list').replaceChildren(
-            ...source.map(item => authRow(item, false))
+            ...source.map(item => authRow(item))
         );
 
         if (!source.length) {
