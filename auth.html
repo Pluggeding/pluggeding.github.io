@@ -43,6 +43,21 @@
                 </div>
             </div>
         </main>
+        <div id="perm-backdrop" class="modal-backdrop d-none"></div>
+        <div id="perm-modal" class="modal d-none" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="perm-title">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content store-modal-content">
+                    <div class="modal-header store-modal-header">
+                        <div>
+                            <h5 id="perm-title" class="modal-title mb-0">App permissions</h5>
+                            <small class="text-muted">Review and grant the permissions before installing</small>
+                        </div>
+                        <button id="perm-close" type="button" class="close" aria-label="Fechar">&times;</button>
+                    </div>
+                    <div id="perm-body" class="modal-body p-3 p-md-4"></div>
+                </div>
+            </div>
+        </div>
         <script type="module" src="assets/js/main.mjs"></script>
     </body>
 </html>
