@@ -1225,11 +1225,21 @@ function handleAuthorizationMessage(event) {
                 nonce: session.nonce
             };
 
-            try {
-                const installed = await getInstalledPlugins();
-                response.installedPluginKeys = installed.map(plugin => plugin.key);
-            } catch (_) {
-                // Without a reliable installation snapshot, do not delete saved authorizations.
+            if (Array.isArray(session.installedPluginKeys)) {
+                // Use the exact installation snapshot supplied by the host UI.
+                // An empty array is intentional and means no plugins remain installed.
+                response.installedPluginKeys = [...session.installedPluginKeys];
+            } else {
+                try {
+                    const installed = await getInstalledPlugins();
+                    response.installedPluginKeys = installed.map(plugin => plugin.key);
+                } catch (error) {
+                    clearTimeout(session.timer);
+                    authorizationSession = null;
+                    session.popup?.close();
+                    session.reject(new Error('Could not synchronize the host plugin installations.'));
+                    return;
+                }
             }
 
             if (authorizationSession === session && !session.popup.closed) {
@@ -1338,7 +1348,11 @@ export function destroyAll() {
  * Call directly from a user interaction so the browser allows the popup.
  * @returns {Promise<Array<{manifest: object, installation: object}>>}
  */
-export function authorizePlugins() {
+export function authorizePlugins(installedPluginKeys = null) {
+    if (installedPluginKeys !== null && !Array.isArray(installedPluginKeys)) {
+        return Promise.reject(new TypeError('Installed plugin keys must be an array.'));
+    }
+
     if (authorizationSession) {
         authorizationSession.popup?.focus();
         return authorizationSession.promise;
@@ -1370,7 +1384,10 @@ export function authorizePlugins() {
         resolve: resolvePromise,
         reject: rejectPromise,
         processing: false,
-        timer: null
+        timer: null,
+        installedPluginKeys: Array.isArray(installedPluginKeys)
+            ? [...new Set(installedPluginKeys.filter(key => typeof key === 'string' && key.trim()))]
+            : null
     };
 
     session.timer = setTimeout(() => {
