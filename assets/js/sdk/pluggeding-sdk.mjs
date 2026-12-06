@@ -920,14 +920,34 @@ async function completeAuthorization(session, plugins) {
         const conn = await getDb();
 
         if (entries.length) {
-            await conn.update(entries.map(item => ({
-                tbn: 'plugins',
-                tbk: item.installation.key,
-                tbv: {
-                    ...item.installation,
-                    manifest: item.manifest
-                }
-            })));
+            const updates = [];
+
+            for (const item of entries) {
+                const key = item.installation.key;
+                const existing = await conn.read({
+                    tbn: 'plugins',
+                    tbk: key,
+                    method: 'one'
+                });
+
+                const granted = [...new Set([
+                    ...(Array.isArray(existing?.granted) ? existing.granted : []),
+                    ...(Array.isArray(item.installation.granted) ? item.installation.granted : [])
+                ])];
+
+                updates.push({
+                    tbn: 'plugins',
+                    tbk: key,
+                    tbv: {
+                        ...existing,
+                        ...item.installation,
+                        granted,
+                        manifest: item.manifest
+                    }
+                });
+            }
+
+            await conn.update(updates);
         }
 
         clearTimeout(session.timer);
