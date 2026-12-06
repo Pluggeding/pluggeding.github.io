@@ -1161,10 +1161,21 @@ async function completeAuthorization(session, plugins) {
                     method: 'one'
                 });
 
-                const granted = [...new Set([
-                    ...(Array.isArray(existing?.granted) ? existing.granted : []),
-                    ...(Array.isArray(item.installation.granted) ? item.installation.granted : [])
-                ])];
+                const required = Array.isArray(item.manifest.permissions?.required)
+                    ? item.manifest.permissions.required
+                    : [];
+                const optional = Array.isArray(item.manifest.permissions?.optional)
+                    ? item.manifest.permissions.optional
+                    : [];
+                const allowed = new Set([...required, ...optional]);
+                const granted = [...new Set(
+                    (Array.isArray(item.installation.granted) ? item.installation.granted : [])
+                        .filter(permission => allowed.has(permission))
+                )];
+
+                if (!required.every(permission => granted.includes(permission))) {
+                    throw new Error(`Required permissions are missing for plugin "${key}".`);
+                }
 
                 updates.push({
                     tbn: 'plugins',
@@ -1173,7 +1184,8 @@ async function completeAuthorization(session, plugins) {
                         ...existing,
                         ...item.installation,
                         granted,
-                        manifest: item.manifest
+                        manifest: item.manifest,
+                        manifestUpdatedAt: Date.now()
                     }
                 });
             }
