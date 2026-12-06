@@ -20,6 +20,8 @@ const PORTAL_AUTH_URL = PORTAL_ORIGIN + '/auth.html';
  * Name of the IndexedDB database used by the portal.
  */
 const DB_NAME = 'pluggeding';
+/** Prefix for host-local plugin removal records. */
+const HOST_UNINSTALLED_PREFIX = 'authchain:host-uninstalled:';
 /**
  * Object stores created on first open: `plugins` (installed plugins) and `preferences` (user settings).
  */
@@ -112,24 +114,17 @@ export async function getInstalledPlugins() {
 }
 
 /**
- * Removes a plugin installation and its local data from the host IndexedDB.
- * Any running instance of that plugin is closed before its records are deleted.
- * @param {string} key Installation key returned by getInstalledPlugins().
+ * Removes a plugin from this host and records the local removal independently
+ * from the wallet authorization. The plugin can be added again from the host.
+ * @param {string} key Plugin key.
  * @returns {Promise<void>}
  */
 export async function uninstallPlugin(key) {
-    if (typeof key !== 'string' || !key.trim()) {
+    if (typeof key !== 'string' || !/^[A-Za-z0-9._:@/-]{1,160}$/.test(key)) {
         throw new TypeError('Invalid plugin installation key.');
     }
 
     const conn = await getDb();
-    const installation = await conn.read({
-        tbn: 'plugins',
-        tbk: key,
-        method: 'one'
-    });
-
-    if (!installation) return;
 
     for (const [id, instance] of [...instances]) {
         if (instance.key === key) endInstance(id, null);
@@ -146,10 +141,45 @@ export async function uninstallPlugin(key) {
         ...relatedPreferences
     ]);
 
+    const removalKey = `${HOST_UNINSTALLED_PREFIX}${key}`;
+    await conn.update([{
+        tbn: 'preferences',
+        tbk: removalKey,
+        tbv: { key: removalKey, value: true }
+    }]);
+
     await notifyPluginsChanged({
         action: 'uninstalled',
         keys: [key]
     });
+}
+
+/**
+ * Returns plugin keys removed locally from this host.
+ * @returns {Promise<string[]>} Locally removed plugin keys.
+ */
+export async function getUninstalledPluginKeys() {
+    const conn = await getDb();
+    const rows = await conn.read({ tbn: 'preferences', method: 'all' });
+    const prefix = HOST_UNINSTALLED_PREFIX;
+    return (Array.isArray(rows) ? rows : [])
+        .filter(row => row && typeof row.key === 'string' && row.key.startsWith(prefix) && row.value === true)
+        .map(row => row.key.slice(prefix.length));
+}
+
+/**
+ * Restores a plugin previously removed from this host.
+ * @param {string} key Plugin key.
+ * @returns {Promise<void>}
+ */
+export async function restorePlugin(key) {
+    if (typeof key !== 'string' || !/^[A-Za-z0-9._:@/-]{1,160}$/.test(key)) {
+        throw new TypeError('Invalid plugin installation key.');
+    }
+
+    const conn = await getDb();
+    const removalKey = `${HOST_UNINSTALLED_PREFIX}${key}`;
+    await conn.delete([{ tbn: 'preferences', tbk: removalKey }]);
 }
 
 
