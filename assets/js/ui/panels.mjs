@@ -11,6 +11,10 @@ const MOBILE_QUERY = '(max-width: 767.98px)';
 
 const state = { open: false };
 
+/**
+ * Panel.
+ * @returns {*} Return value.
+ */
 function panel() {
     return document.getElementById(PANEL_ID);
 }
@@ -19,6 +23,8 @@ function panel() {
  * Width in percent of the viewport.
  * desktop: 25, 50 or 75 declared by the plugin (panelSize); anything above 75 or display "fullscreen" uses the full screen.
  * mobile: fixed, leaves a strip of the page visible.
+ * @param {*} manifest - Parameter value.
+ * @returns {*} Return value.
  */
 function widthFor(manifest) {
     if (window.matchMedia(MOBILE_QUERY).matches) return manifest?.display === 'fullscreen' ? 100 : 88;
@@ -28,6 +34,11 @@ function widthFor(manifest) {
     return size > 75 ? 100 : size;
 }
 
+/**
+ * Set open class.
+ * @param {*} open - Parameter value.
+ * @returns {*} Return value.
+ */
 function setOpenClass(open) {
     const node = panel();
     node.classList.toggle('slide-margin-right0', open);
@@ -38,6 +49,7 @@ function setOpenClass(open) {
 /**
  * Opens the panel for a plugin. The SDK mounts the plugin inside #plugin-slot.
  * @param {{ key: string, manifest: object|null }} detail
+ * @returns {*} Return value.
  */
 export function openPanel(detail) {
     const node = panel();
@@ -54,6 +66,9 @@ export function openPanel(detail) {
 /**
  * Closes the panel. When the close came from the UI, the history entry added on open is removed too.
  * @param {{ fromHistory?: boolean }} [options]
+ * @param {*} options.fromHistory - fromHistory option.
+ * @param {*} options.false - false option.
+ * @returns {*} Return value.
  */
 export function closePanel({ fromHistory = false } = {}) {
     if (!state.open) return;
@@ -62,6 +77,10 @@ export function closePanel({ fromHistory = false } = {}) {
     if (!fromHistory && history.state?.[MARKER]) history.back();
 }
 
+/**
+ * Init panels.
+ * @returns {*} Return value.
+ */
 export function initPanels() {
     const node = panel();
     if (!node) return;

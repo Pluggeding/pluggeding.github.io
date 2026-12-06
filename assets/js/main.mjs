@@ -14,10 +14,10 @@ const STORES = [{ tbn: 'plugins' }, { tbn: 'preferences' }];
 const GENERIC_ERROR = 'Could not load the apps. Try again.';
 
 const CATEGORY_LABELS = {
-    saude: 'Health',
-    comida: 'Comida',
-    ferramentas: 'Ferramentas',
-    produtividade: 'Produtividade'
+    health: 'Health',
+    food: 'Food',
+    tools: 'Tools',
+    productivity: 'Productivity'
 };
 
 const storage = MISH(DB_NAME, 1, false);
@@ -39,11 +39,22 @@ const state = {
 
 const auth = { nonce: null, replyOrigin: null, originPromise: null, resolveOrigin: null, installedPluginKeys: null, selected: new Set(), grants: new Map(), authorizations: new Map() };
 
+/**
+ * Db.
+ * @returns {Promise<*>} Return value.
+ */
 async function db() {
     if (!connection) connection = await storage.open(STORES);
     return connection;
 }
 
+/**
+ * El.
+ * @param {*} tag - Parameter value.
+ * @param {object} attributes - Parameter value.
+ * @param {Array} children - Parameter value.
+ * @returns {*} Return value.
+ */
 function el(tag, attributes = {}, children = []) {
     const node = document.createElement(tag);
     for (const [name, value] of Object.entries(attributes)) {
@@ -56,40 +67,76 @@ function el(tag, attributes = {}, children = []) {
     return node;
 }
 
+/**
+ * Svg el.
+ * @param {*} markup - Parameter value.
+ * @returns {*} Return value.
+ */
 function svgEl(markup) {
     const template = document.createElement('template');
     template.innerHTML = markup.trim();
     return template.content.firstChild;
 }
 
+/**
+ * Category label.
+ * @param {*} id - Parameter value.
+ * @returns {*} Return value.
+ */
 function categoryLabel(id) {
     if (!id) return 'All';
     return CATEGORY_LABELS[id] || id.charAt(0).toUpperCase() + id.slice(1);
 }
 
+/**
+ * Format categories.
+ * @param {*} item - Parameter value.
+ * @returns {*} Return value.
+ */
 function formatCategories(item) {
     const list = item.entry?.categories || item.manifest?.categories || [];
-    return list.map(categoryLabel).join(', ') || 'Aplicativo';
+    return list.map(categoryLabel).join(', ') || 'App';
 }
 
+/**
+ * Display label.
+ * @param {*} manifest - Parameter value.
+ * @returns {*} Return value.
+ */
 function displayLabel(manifest) {
-    if (!manifest) return 'Painel';
-    if (manifest.display === 'fullscreen') return 'Tela cheia';
+    if (!manifest) return 'Panel';
+    if (manifest.display === 'fullscreen') return 'Fullscreen';
     const size = Number(manifest.panelSize);
-    return Number.isFinite(size) && size > 0 ? `Painel ${size}%` : 'Painel';
+    return Number.isFinite(size) && size > 0 ? `Painel ${size}%` : 'Panel';
 }
 
+/**
+ * Repo key.
+ * @param {*} source - Parameter value.
+ * @returns {*} Return value.
+ */
 function repoKey(source) {
     const match = /(?:^|\/)([^/]+)\/manifest\.json$/.exec(source || '');
     return match ? match[1] : null;
 }
 
+/**
+ * Fetch json.
+ * @param {*} url - Parameter value.
+ * @returns {Promise<*>} Return value.
+ */
 async function fetchJson(url) {
     const response = await fetch(url, { cache: 'default' });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.json();
 }
 
+/**
+ * Set progress.
+ * @param {*} done - Parameter value.
+ * @param {*} total - Parameter value.
+ * @returns {*} Return value.
+ */
 function setProgress(done, total) {
     const bar = document.getElementById('progress-bar');
     if (!bar) return;
@@ -99,6 +146,11 @@ function setProgress(done, total) {
     document.getElementById('progress')?.classList.toggle('d-none', done >= total && total > 0);
 }
 
+/**
+ * Show status.
+ * @param {*} message - Parameter value.
+ * @returns {*} Return value.
+ */
 function showStatus(message) {
     const status = document.getElementById('status');
     if (!status) return;
@@ -106,9 +158,10 @@ function showStatus(message) {
     status.classList.toggle('d-none', !message);
 }
 
-/*
+/**
  * The catalog contains the data needed to draw the cards.
  * Individual manifests are loaded separately.
+ * @returns {Promise<*>} Return value.
  */
 async function loadCatalog() {
     const catalog = await fetchJson(CATALOG_URL);
@@ -121,9 +174,11 @@ async function loadCatalog() {
     return { catalog, items };
 }
 
-/*
+/**
  * Loads a manifest only when needed.
  * The promise is shared to avoid duplicate requests.
+ * @param {*} item - Parameter value.
+ * @returns {Promise<*>} Return value.
  */
 async function loadManifest(item) {
     if (!item) return null;
@@ -153,9 +208,11 @@ async function loadManifest(item) {
     return task;
 }
 
-/*
+/**
  * Loads several manifests in parallel.
  * Duplicate items are removed before the requests.
+ * @param {*} items - Parameter value.
+ * @returns {Promise<*>} Return value.
  */
 async function loadManifests(items) {
     const unique = [
@@ -167,20 +224,40 @@ async function loadManifests(items) {
     return Promise.all(unique.map(loadManifest));
 }
 
+/**
+ * Load all manifests.
+ * @returns {Promise<*>} Return value.
+ */
 async function loadAllManifests() {
     await loadManifests(state.items);
 }
 
+/**
+ * Installed map.
+ * @returns {Promise<*>} Return value.
+ */
 async function installedMap() {
     const conn = await db();
     const rows = await conn.read({ tbn: 'plugins', method: 'all' });
     return new Map((Array.isArray(rows) ? rows : []).map(row => [row.key, row]));
 }
 
+/**
+ * Host authorization key.
+ * @param {*} origin - Parameter value.
+ * @param {*} key - Parameter value.
+ * @returns {*} Return value.
+ */
 function hostAuthorizationKey(origin, key) {
     return `host-authorization:${encodeURIComponent(origin)}:${key}`;
 }
 
+/**
+ * Host authorization map.
+ * @param {*} origin - Parameter value.
+ * @param {*} installedKeys - Parameter value.
+ * @returns {Promise<*>} Return value.
+ */
 async function hostAuthorizationMap(origin, installedKeys) {
     if (!origin) return new Map();
 
@@ -209,6 +286,13 @@ async function hostAuthorizationMap(origin, installedKeys) {
         .filter(([key]) => typeof key === 'string'));
 }
 
+/**
+ * Save host authorization.
+ * @param {*} origin - Parameter value.
+ * @param {*} item - Parameter value.
+ * @param {*} granted - Parameter value.
+ * @returns {Promise<*>} Return value.
+ */
 async function saveHostAuthorization(origin, item, granted) {
     if (!origin) return;
     const conn = await db();
@@ -230,6 +314,12 @@ async function saveHostAuthorization(origin, item, granted) {
     auth.authorizations.set(item.key, record);
 }
 
+/**
+ * Permission changes.
+ * @param {*} previous - Parameter value.
+ * @param {*} manifest - Parameter value.
+ * @returns {*} Return value.
+ */
 function permissionChanges(previous, manifest) {
     const required = [...new Set(manifest?.permissions?.required || [])];
     const optional = [...new Set(manifest?.permissions?.optional || [])]
@@ -246,6 +336,12 @@ function permissionChanges(previous, manifest) {
     };
 }
 
+/**
+ * Normalize host grants.
+ * @param {*} previous - Parameter value.
+ * @param {*} changes - Parameter value.
+ * @returns {*} Return value.
+ */
 function normalizeHostGrants(previous, changes) {
     const allowed = new Set([...changes.required, ...changes.optional]);
     return [...new Set([
@@ -259,8 +355,8 @@ const PERMISSION_INFO = {
         description: 'Allows capturing audio from the microphone to record voice notes.'
     },
     'storage:local': {
-        title: 'Armazenamento local (IndexedDB)',
-        description: 'Permite salvar, listar e excluir arquivos e dados deste app neste navegador.'
+        title: 'Local storage (IndexedDB)',
+        description: 'Allows this app to save, list, and delete its files and data in this browser.'
     },
     'audio:download': {
         title: 'Export recordings',
@@ -284,6 +380,11 @@ const PERMISSION_INFO = {
     }
 };
 
+/**
+ * Describe permission.
+ * @param {*} code - Parameter value.
+ * @returns {*} Return value.
+ */
 function describePermission(code) {
     return PERMISSION_INFO[code] || {
         title: code,
@@ -291,6 +392,12 @@ function describePermission(code) {
     };
 }
 
+/**
+ * Save install.
+ * @param {*} item - Parameter value.
+ * @param {Array} granted - Parameter value.
+ * @returns {Promise<*>} Return value.
+ */
 async function saveInstall(item, granted = []) {
     const conn = await db();
     await conn.update([{
@@ -306,6 +413,12 @@ async function saveInstall(item, granted = []) {
     }]);
 }
 
+/**
+ * Update permissions.
+ * @param {*} item - Parameter value.
+ * @param {*} optionalGranted - Parameter value.
+ * @returns {Promise<*>} Return value.
+ */
 async function updatePermissions(item, optionalGranted) {
     const conn = await db();
     const current = await conn.read({ tbn: 'plugins', tbk: item.key, method: 'one' });
@@ -333,6 +446,11 @@ async function updatePermissions(item, optionalGranted) {
     return updated;
 }
 
+/**
+ * Remove install.
+ * @param {*} key - Parameter value.
+ * @returns {Promise<*>} Return value.
+ */
 async function removeInstall(key) {
     const conn = await db();
     await conn.delete([{ tbn: 'plugins', tbk: key }]);
@@ -351,6 +469,11 @@ async function removeInstall(key) {
     }
 }
 
+/**
+ * Open plugin.
+ * @param {*} item - Parameter value.
+ * @returns {Promise<*>} Return value.
+ */
 async function openPlugin(item) {
     await loadManifest(item);
 
@@ -374,6 +497,13 @@ async function openPlugin(item) {
     }));
 }
 
+/**
+ * Safe image.
+ * @param {*} src - Parameter value.
+ * @param {*} className - Parameter value.
+ * @param {string} alt - Parameter value.
+ * @returns {*} Return value.
+ */
 function safeImage(src, className, alt = '') {
     const img = el('img', {
         class: className,
@@ -389,6 +519,14 @@ function safeImage(src, className, alt = '') {
     return img;
 }
 
+/**
+ * Action buttons.
+ * @param {*} item - Parameter value.
+ * @param {*} installed - Parameter value.
+ * @param {*} sizeClass - Parameter value.
+ * @param {string} secondaryClass - Parameter value.
+ * @returns {*} Return value.
+ */
 function actionButtons(item, installed, sizeClass = 'btn-sm', secondaryClass = '') {
     if (!installed) {
         const installBtn = el('button', {
@@ -430,6 +568,12 @@ function actionButtons(item, installed, sizeClass = 'btn-sm', secondaryClass = '
     return [openBtn, removeBtn];
 }
 
+/**
+ * Info button.
+ * @param {*} item - Parameter value.
+ * @param {string} extraClass - Parameter value.
+ * @returns {*} Return value.
+ */
 function infoButton(item, extraClass = '') {
     const btn = el('button', {
         type: 'button',
@@ -448,8 +592,14 @@ function infoButton(item, extraClass = '') {
     return btn;
 }
 
+/**
+ * Featured card.
+ * @param {*} item - Parameter value.
+ * @param {*} installed - Parameter value.
+ * @returns {*} Return value.
+ */
 function featuredCard(item, installed) {
-    const name = item.manifest?.name || item.key || 'Aplicativo';
+    const name = item.manifest?.name || item.key || 'App';
     const description = item.manifest?.description || item.entry.description || '';
     const author = item.manifest?.author || 'Pluggeding';
     const version = item.manifest?.version ? `v${item.manifest.version}` : '';
@@ -499,8 +649,14 @@ function featuredCard(item, installed) {
     return article;
 }
 
+/**
+ * Card.
+ * @param {*} item - Parameter value.
+ * @param {*} installed - Parameter value.
+ * @returns {*} Return value.
+ */
 function card(item, installed) {
-    const name = item.manifest?.name || item.key || 'Aplicativo';
+    const name = item.manifest?.name || item.key || 'App';
     const description = item.entry.description || item.manifest?.description || '';
     const author = item.manifest?.author || 'Pluggeding';
     const version = item.manifest?.version ? `v${item.manifest.version}` : 'Local';
@@ -539,6 +695,12 @@ function card(item, installed) {
     return article;
 }
 
+/**
+ * Finish install.
+ * @param {*} item - Parameter value.
+ * @param {*} granted - Parameter value.
+ * @returns {Promise<*>} Return value.
+ */
 async function finishInstall(item, granted) {
     await saveInstall(item, granted);
     await renderStore();
@@ -549,6 +711,11 @@ async function finishInstall(item, granted) {
     }
 }
 
+/**
+ * On install.
+ * @param {*} item - Parameter value.
+ * @returns {Promise<*>} Return value.
+ */
 async function onInstall(item) {
     await loadManifest(item);
 
@@ -568,6 +735,11 @@ async function onInstall(item) {
     openPermissionModal(item, false);
 }
 
+/**
+ * On remove.
+ * @param {*} item - Parameter value.
+ * @returns {Promise<*>} Return value.
+ */
 async function onRemove(item) {
     await removeInstall(item.key);
     await renderStore();
@@ -577,12 +749,22 @@ async function onRemove(item) {
     }
 }
 
+/**
+ * Render categories.
+ * @returns {*} Return value.
+ */
 function renderCategories() {
     const root = document.getElementById('categories');
     if (!root) return;
 
     const categories = state.catalog?.categories || [];
 
+/**
+ * Tab.
+ * @param {*} id - Parameter value.
+ * @param {*} label - Parameter value.
+ * @returns {*} Return value.
+ */
     const tab = (id, label) => {
         const active = state.category === id;
 
@@ -611,6 +793,12 @@ function renderCategories() {
     );
 }
 
+/**
+ * Matches search.
+ * @param {*} item - Parameter value.
+ * @param {*} query - Parameter value.
+ * @returns {*} Return value.
+ */
 function matchesSearch(item, query) {
     if (!query) return true;
 
@@ -628,6 +816,10 @@ function matchesSearch(item, query) {
     return fields.some(val => val && String(val).toLowerCase().includes(q));
 }
 
+/**
+ * Filtered items.
+ * @returns {*} Return value.
+ */
 function filteredItems() {
     return state.items.filter(item => {
         const catOk = !state.category ||
@@ -637,9 +829,10 @@ function filteredItems() {
     });
 }
 
-/*
+/**
  * Observa o elemento no final da listagem.
  * When it gets close to the visible area, loads the next page.
+ * @returns {*} Return value.
  */
 function observeNextPage() {
     const sentinel = document.getElementById('grid-sentinel');
@@ -657,6 +850,10 @@ function observeNextPage() {
         sentinel.setAttribute('role', 'button');
         sentinel.tabIndex = 0;
 
+/**
+ * Load.
+ * @returns {*} Return value.
+ */
         const load = () => loadNextPage();
 
         sentinel.onclick = load;
@@ -684,6 +881,10 @@ function observeNextPage() {
     state.intersectionObserver.observe(sentinel);
 }
 
+/**
+ * Load next page.
+ * @returns {Promise<*>} Return value.
+ */
 async function loadNextPage() {
     if (state.loadingMore) return;
 
@@ -706,6 +907,10 @@ async function loadNextPage() {
     });
 }
 
+/**
+ * Render store.
+ * @returns {Promise<*>} Return value.
+ */
 async function renderStore() {
     const installed = await installedMap();
 
@@ -756,6 +961,13 @@ async function renderStore() {
     observeNextPage();
 }
 
+/**
+ * Toggle modal.
+ * @param {*} modalId - Parameter value.
+ * @param {*} backdropId - Parameter value.
+ * @param {*} show - Parameter value.
+ * @returns {*} Return value.
+ */
 function toggleModal(modalId, backdropId, show) {
     const modal = document.getElementById(modalId);
     const backdrop = document.getElementById(backdropId);
@@ -767,6 +979,11 @@ function toggleModal(modalId, backdropId, show) {
     backdrop.classList.toggle('d-none', !show);
 }
 
+/**
+ * Toggle installed modal.
+ * @param {*} show - Parameter value.
+ * @returns {*} Return value.
+ */
 function toggleInstalledModal(show) {
     toggleModal('installed-modal', 'installed-backdrop', show);
 }
@@ -774,15 +991,32 @@ function toggleInstalledModal(show) {
 let currentDetailKey = null;
 let cancelPermissionPrompt = null;
 
+/**
+ * Toggle detail modal.
+ * @param {*} show - Parameter value.
+ * @returns {*} Return value.
+ */
 function toggleDetailModal(show) {
     if (!show) currentDetailKey = null;
     toggleModal('detail-modal', 'detail-backdrop', show);
 }
 
+/**
+ * Toggle perm modal.
+ * @param {*} show - Parameter value.
+ * @returns {*} Return value.
+ */
 function togglePermModal(show) {
     toggleModal('perm-modal', 'perm-backdrop', show);
 }
 
+/**
+ * Open permission modal.
+ * @param {*} item - Parameter value.
+ * @param {*} openAfter - Parameter value.
+ * @param {object} options - Parameter value.
+ * @returns {*} Return value.
+ */
 function openPermissionModal(item, openAfter, options = {}) {
     return new Promise(resolve => {
         const body = document.getElementById('perm-body');
@@ -792,6 +1026,11 @@ function openPermissionModal(item, openAfter, options = {}) {
         }
 
         let settled = false;
+/**
+ * Settle.
+ * @param {*} value - Parameter value.
+ * @returns {*} Return value.
+ */
         const settle = value => {
             if (settled) return;
             settled = true;
@@ -804,7 +1043,7 @@ function openPermissionModal(item, openAfter, options = {}) {
             settle(null);
         };
 
-    const name = item.manifest?.name || item.key || 'Aplicativo';
+    const name = item.manifest?.name || item.key || 'App';
     const permissions = item.manifest?.permissions || {
         required: [],
         optional: []
@@ -850,6 +1089,10 @@ function openPermissionModal(item, openAfter, options = {}) {
         text: 'Deny'
     });
 
+/**
+ * Sync state.
+ * @returns {*} Return value.
+ */
     function syncState() {
         const allReq = required.every(p => selectedRequired.has(p));
 
@@ -857,6 +1100,14 @@ function openPermissionModal(item, openAfter, options = {}) {
         warning.classList.toggle('d-none', allReq || required.length === 0);
     }
 
+/**
+ * Build group.
+ * @param {*} title - Parameter value.
+ * @param {*} list - Parameter value.
+ * @param {*} targetSet - Parameter value.
+ * @param {*} isRequired - Parameter value.
+ * @returns {*} Return value.
+ */
     function buildGroup(title, list, targetSet, isRequired) {
         if (!list.length) return null;
 
@@ -954,6 +1205,13 @@ function openPermissionModal(item, openAfter, options = {}) {
     });
 }
 
+/**
+ * Optional permissions editor.
+ * @param {*} item - Parameter value.
+ * @param {*} installedRecord - Parameter value.
+ * @param {*} onUpdated - Parameter value.
+ * @returns {*} Return value.
+ */
 function optionalPermissionsEditor(item, installedRecord, onUpdated) {
     const optional = item.manifest?.permissions?.optional || [];
 
@@ -1004,6 +1262,14 @@ function optionalPermissionsEditor(item, installedRecord, onUpdated) {
     return wrap;
 }
 
+/**
+ * Permissions list.
+ * @param {*} items - Parameter value.
+ * @param {*} emptyText - Parameter value.
+ * @param {*} isRequired - Parameter value.
+ * @param {*} installedRecord - Parameter value.
+ * @returns {*} Return value.
+ */
 function permissionsList(items, emptyText, isRequired, installedRecord) {
     if (!items || !items.length) {
         return el('p', {
@@ -1042,12 +1308,18 @@ function permissionsList(items, emptyText, isRequired, installedRecord) {
     }));
 }
 
+/**
+ * Render detail modal.
+ * @param {*} item - Parameter value.
+ * @param {*} installedRecord - Parameter value.
+ * @returns {*} Return value.
+ */
 function renderDetailModal(item, installedRecord) {
     const body = document.getElementById('detail-body');
     if (!body) return;
 
     const installed = Boolean(installedRecord);
-    const name = item.manifest?.name || item.key || 'Aplicativo';
+    const name = item.manifest?.name || item.key || 'App';
     const description = item.manifest?.description || item.entry.description || 'No description.';
     const author = item.manifest?.author || 'Pluggeding';
     const version = item.manifest?.version
@@ -1162,7 +1434,7 @@ function renderDetailModal(item, installedRecord) {
             text: `Compatible SDK: ${item.manifest?.sdk || '>=1.0.0'}`
         }),
         el('span', {
-            text: 'Armazenamento local neste navegador (IndexedDB)'
+            text: 'Local storage in this browser (IndexedDB)'
         })
     ]);
 
@@ -1175,6 +1447,11 @@ function renderDetailModal(item, installedRecord) {
     );
 }
 
+/**
+ * Open detail modal.
+ * @param {*} item - Parameter value.
+ * @returns {Promise<*>} Return value.
+ */
 async function openDetailModal(item) {
     currentDetailKey = item.key;
 
@@ -1188,6 +1465,10 @@ async function openDetailModal(item) {
 
 const expandedInstalledPerms = new Set();
 
+/**
+ * Render installed modal.
+ * @returns {Promise<*>} Return value.
+ */
 async function renderInstalledModal() {
     const installed = await installedMap();
     const rows = state.items.filter(item => installed.has(item.key));
@@ -1217,6 +1498,11 @@ async function renderInstalledModal() {
             class: 'small text-muted text-truncate'
         });
 
+/**
+ * Refresh sub line.
+ * @param {*} rec - Parameter value.
+ * @returns {*} Return value.
+ */
         function refreshSubLine(rec) {
             const grantedSet = new Set(
                 Array.isArray(rec?.granted) ? rec.granted : []
@@ -1344,6 +1630,10 @@ async function renderInstalledModal() {
     document.getElementById('installed-empty').classList.toggle('d-none', rows.length > 0);
 }
 
+/**
+ * Start index.
+ * @returns {Promise<*>} Return value.
+ */
 async function startIndex() {
     initSdk();
 
@@ -1449,7 +1739,7 @@ async function startIndex() {
         // Primeiro: manifestos dos cinco destaques.
         await loadManifests(featured);
 
-        // Atualiza os destaques com os dados completos.
+        // Refresh featured items with the complete data.
         await renderStore();
 
         // Then: manifests for the first page, without blocking the interface.
@@ -1463,6 +1753,11 @@ async function startIndex() {
     }
 }
 
+/**
+ * Auth row.
+ * @param {*} item - Parameter value.
+ * @returns {*} Return value.
+ */
 function authRow(item) {
     const name = item.manifest?.name || item.key;
     const previous = auth.authorizations.get(item.key) || null;
@@ -1555,6 +1850,11 @@ function authRow(item) {
 
     return row;
 }
+/**
+ * Reply.
+ * @param {*} plugins - Parameter value.
+ * @returns {*} Return value.
+ */
 function reply(plugins) {
     if (window.opener && auth.nonce && auth.replyOrigin) {
         window.opener.postMessage({
@@ -1568,6 +1868,10 @@ function reply(plugins) {
     window.close();
 }
 
+/**
+ * On authorize.
+ * @returns {Promise<*>} Return value.
+ */
 async function onAuthorize() {
     const chosen = state.items.filter(item => auth.selected.has(item.key));
 
@@ -1608,6 +1912,11 @@ async function onAuthorize() {
     reply(plugins);
 }
 
+/**
+ * On auth message.
+ * @param {*} event - Parameter value.
+ * @returns {*} Return value.
+ */
 function onAuthMessage(event) {
     if (event.source !== window.opener) return;
 
@@ -1628,6 +1937,10 @@ function onAuthMessage(event) {
     auth.resolveOrigin = null;
 }
 
+/**
+ * Start auth.
+ * @returns {Promise<*>} Return value.
+ */
 async function startAuth() {
     document.getElementById('auth-allow').addEventListener('click', onAuthorize);
 

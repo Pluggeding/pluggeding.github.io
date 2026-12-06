@@ -11,6 +11,10 @@ const CRUD_ERROR = 'No database connection is available for this operation.';
 const CHANNEL_PROTOCOL = 'AwesomeIndexedDB';
 const CHANNEL_PROTOCOL_VERSION = 1;
 
+/**
+ * Create instance id.
+ * @returns {*} Return value.
+ */
 function createInstanceId() {
     try {
         if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
@@ -36,12 +40,23 @@ const isObject = value => value !== null && typeof value === 'object' && !Array.
  */
 const unique = values => [...new Set(values)];
 
+/**
+ * Make error.
+ * @param {*} message - Parameter value.
+ * @param {*} cause - Parameter value.
+ * @returns {*} Return value.
+ */
 function makeError(message, cause) {
     const error = new Error(message);
     if (cause !== undefined) error.cause = cause;
     return error;
 }
 
+/**
+ * Request result.
+ * @param {*} request - Parameter value.
+ * @returns {*} Return value.
+ */
 function requestResult(request) {
     return new Promise((resolve, reject) => {
         request.onsuccess = () => resolve(request.result);
@@ -49,6 +64,11 @@ function requestResult(request) {
     });
 }
 
+/**
+ * Transaction result.
+ * @param {*} transaction - Parameter value.
+ * @returns {*} Return value.
+ */
 function transactionResult(transaction) {
     return new Promise((resolve, reject) => {
         transaction.oncomplete = () => resolve(true);
@@ -57,6 +77,11 @@ function transactionResult(transaction) {
     });
 }
 
+/**
+ * Normalize schema.
+ * @param {*} schema - Parameter value.
+ * @returns {*} Return value.
+ */
 function normalizeSchema(schema) {
     if (schema === false || schema == null) return [];
     if (!Array.isArray(schema)) throw new TypeError('The schema must be an array of Object Store definitions.');
@@ -77,6 +102,7 @@ class IDBStorage {
      * @throws {TypeError} If the name is empty.
      * @throws {Error} If IndexedDB is not available.
      * @description Each instance opens its own connection. A BroadcastChannel, when available, only shares state and change notifications between instances of the same database.
+ * @returns {*} Return value.
      */
     constructor(name, version = 1, logging = false) {
         if (typeof name !== 'string' || !name.trim()) {
@@ -293,6 +319,7 @@ class IDBStorage {
      * @private
      * @param {string} method - Name of the calling method, used in the error message.
      * @throws {Error} If there is no open connection.
+ * @returns {*} Return value.
      */
     _assertOpen(method) {
         if (!this.db) throw makeError(`[IDBStorage.${method}]: ${CRUD_ERROR}`);
@@ -304,6 +331,7 @@ class IDBStorage {
      * @param {string} name - Object Store name.
      * @throws {TypeError} If the name is empty.
      * @throws {Error} If the store does not exist; it must be included in the schema and the version increased.
+ * @returns {*} Return value.
      */
     _assertStore(name) {
         if (typeof name !== 'string' || !name.trim()) throw new TypeError('A non-empty "tbn" Object Store name is required.');
@@ -390,6 +418,10 @@ class IDBStorage {
                     // Preserve the original open(schema) behavior: entries that
                     // contain `tbk` also seed records after the stores exist.
                     const seedData = definitions.filter(item => Object.prototype.hasOwnProperty.call(item, 'tbk'));
+/**
+ * Finish open.
+ * @returns {*} Return value.
+ */
                     const finishOpen = () => {
                         if (settled) return;
                         settled = true;
@@ -438,12 +470,48 @@ class IDBStorage {
     _connection() {
         const handler = this;
         return {
+/**
+ * Close.
+ * @returns {*} Return value.
+ */
             close() { return handler.close(); },
+/**
+ * Create.
+ * @param {*} data - Parameter value.
+ * @returns {*} Return value.
+ */
             create(data) { return handler.create(data); },
+/**
+ * Read.
+ * @param {*} data - Parameter value.
+ * @returns {*} Return value.
+ */
             read(data) { return handler.read(data); },
+/**
+ * Update.
+ * @param {*} data - Parameter value.
+ * @param {*} method - Parameter value.
+ * @returns {*} Return value.
+ */
             update(data, method) { return handler.update(data, method); },
+/**
+ * Delete.
+ * @param {*} data - Parameter value.
+ * @returns {*} Return value.
+ */
             delete(data) { return handler.delete(data); },
+/**
+ * Modify.
+ * @param {*} data - Parameter value.
+ * @param {*} mutate - Parameter value.
+ * @returns {*} Return value.
+ */
             modify(data, mutate) { return handler.modify(data, mutate); },
+/**
+ * On change.
+ * @param {*} callback - Parameter value.
+ * @returns {*} Return value.
+ */
             onChange(callback) { return handler.onChange(callback); },
             get objects() { return handler.db ? handler.db.objectStoreNames : []; },
             get opened() { return handler.opened; }
@@ -770,14 +838,52 @@ export default function MISH(one, two, tree) {
     if (!(this instanceof MISH)) return new MISH(one, two, tree);
     const handler = new IDBStorage(one, two, tree);
     return {
+/**
+ * Open.
+ * @param {*} schema - Parameter value.
+ * @returns {*} Return value.
+ */
         open(schema) { return handler.open(schema); },
+/**
+ * Close.
+ * @returns {*} Return value.
+ */
         close() { return handler.close(); },
+/**
+ * Erase.
+ * @param {*} list - Parameter value.
+ * @returns {*} Return value.
+ */
         erase(list) { return handler.erase(list); },
+/**
+ * Erase all.
+ * @returns {*} Return value.
+ */
         eraseAll() { return handler.eraseAll(); },
+/**
+ * Exists.
+ * @param {*} name - Parameter value.
+ * @returns {*} Return value.
+ */
         exists(name) { return handler.exists(name); },
+/**
+ * On change.
+ * @param {*} callback - Parameter value.
+ * @returns {*} Return value.
+ */
         onChange(callback) { return handler.onChange(callback); },
+/**
+ * Modify.
+ * @param {*} data - Parameter value.
+ * @param {*} mutate - Parameter value.
+ * @returns {*} Return value.
+ */
         modify(data, mutate) { return handler.modify(data, mutate); },
         // Explicit cleanup for listeners and BroadcastChannel resources.
+/**
+ * Dispose.
+ * @returns {*} Return value.
+ */
         dispose() { return handler.dispose(); }
     };
 }

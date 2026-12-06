@@ -185,16 +185,27 @@ export async function editPluginPermissions(key) {
     const name = manifest.name || key;
 
     const descriptions = {
-        'audio:record': ['Gravação de áudio (microfone)', 'Permite capturar áudio do microfone para gravar notas de voz.'],
-        'storage:local': ['Armazenamento local (IndexedDB)', 'Permite salvar, listar e excluir arquivos e dados deste plugin neste navegador.'],
-        'audio:download': ['Exportar gravações', 'Permite baixar arquivos de áudio gravados para o dispositivo.'],
-        'files:image': ['Selecionar imagens', 'Permite escolher uma imagem (PNG, JPEG ou WebP) filtrada pelo SDK.'],
-        'image:download': ['Baixar imagens', 'Permite exportar imagens modificadas para o dispositivo.'],
-        'files:text': ['Selecionar e ler arquivos de texto', 'Permite escolher arquivos TXT, MD, JSON, CSV, XML, HTML, CSS ou JS no dispositivo.'],
-        'files:download': ['Exportar arquivos', 'Permite gerar e baixar arquivos de texto ou dados criados pelo plugin.']
+        'audio:record': ['Audio recording (microphone)', 'Allows microphone audio capture for recording voice notes.'],
+        'storage:local': ['Local storage (IndexedDB)', 'Allows this plugin to save, list, and delete its files and data in this browser.'],
+        'audio:download': ['Export recordings', 'Allows recorded audio files to be downloaded to the device.'],
+        'files:image': ['Select images', 'Allows the user to select an image (PNG, JPEG, or WebP) filtered by the SDK.'],
+        'image:download': ['Download images', 'Allows modified images to be exported to the device.'],
+        'files:text': ['Select and read text files', 'Allows the user to select TXT, MD, JSON, CSV, XML, HTML, CSS, or JS files from the device.'],
+        'files:download': ['Export files', 'Allows the plugin to generate and download text or data files.']
     };
 
-    const describe = code => descriptions[code] || [code, 'Permissão declarada pelo plugin.'];
+/**
+ * Describe.
+ * @param {*} code - Parameter value.
+ * @returns {*} Return value.
+ */
+    const describe = code => descriptions[code] || [code, 'Permission declared by the plugin.'];
+/**
+ * List.
+ * @param {*} items - Parameter value.
+ * @param {*} isRequired - Parameter value.
+ * @returns {*} Return value.
+ */
     const list = (items, isRequired) => items.map(code => {
         const [title, description] = describe(code);
         const checked = isRequired || currentGranted.has(code);
@@ -204,9 +215,9 @@ export async function editPluginPermissions(key) {
                 <span class="copy">
                     <strong>${escapeHtml(title)}</strong>
                     <small>${escapeHtml(description)}</small>
-                    <small class="code">${escapeHtml(code)} · ${isRequired ? 'Essencial' : (checked ? 'Ativada' : 'Desativada')}</small>
+                    <small class="code">${escapeHtml(code)} · ${isRequired ? 'Required' : (checked ? 'Enabled' : 'Disabled')}</small>
                 </span>
-                ${isRequired ? '<span class="lock" aria-label="Obrigatória">Obrigatória</span>' : ''}
+                ${isRequired ? '<span class="lock" aria-label="Required">Required</span>' : ''}
             </label>`;
     }).join('');
 
@@ -258,24 +269,24 @@ export async function editPluginPermissions(key) {
             <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="permission-title">
                 <header>
                     <div>
-                        <h2 id="permission-title">Permissões de ${escapeHtml(name)}</h2>
-                        <p>As permissões essenciais não podem ser desativadas.</p>
+                        <h2 id="permission-title">Permissions for ${escapeHtml(name)}</h2>
+                        <p>Required permissions cannot be disabled.</p>
                     </div>
-                    <button class="close" type="button" aria-label="Fechar">&times;</button>
+                    <button class="close" type="button" aria-label="Close">&times;</button>
                 </header>
                 <main>
                     <section class="group">
-                        <h3>Permissões essenciais</h3>
-                        ${required.length ? list(required, true) : '<p class="empty">Este plugin não solicita permissões essenciais.</p>'}
+                        <h3>Required permissions</h3>
+                        ${required.length ? list(required, true) : '<p class="empty">This plugin does not request any required permissions.</p>'}
                     </section>
                     <section class="group">
-                        <h3>Permissões opcionais</h3>
-                        ${optional.length ? list(optional, false) : '<p class="empty">Este plugin não declara permissões opcionais.</p>'}
+                        <h3>Optional permissions</h3>
+                        ${optional.length ? list(optional, false) : '<p class="empty">This plugin does not declare any optional permissions.</p>'}
                     </section>
                 </main>
                 <footer>
-                    <button type="button" class="cancel">Cancelar</button>
-                    <button type="button" class="save">Salvar alterações</button>
+                    <button type="button" class="cancel">Cancel</button>
+                    <button type="button" class="save">Save changes</button>
                 </footer>
             </section>
         </div>`;
@@ -284,6 +295,11 @@ export async function editPluginPermissions(key) {
 
     return new Promise((resolve, reject) => {
         let finished = false;
+/**
+ * Close.
+ * @param {*} value - Parameter value.
+ * @returns {*} Return value.
+ */
         const close = value => {
             if (finished) return;
             finished = true;
@@ -291,6 +307,11 @@ export async function editPluginPermissions(key) {
             host.remove();
             resolve(value);
         };
+/**
+ * On keydown.
+ * @param {*} event - Parameter value.
+ * @returns {*} Return value.
+ */
         const onKeydown = event => {
             if (event.key === 'Escape') close(null);
         };
@@ -336,11 +357,11 @@ export async function editPluginPermissions(key) {
                 cancelButton.disabled = false;
                 closeButton.disabled = false;
                 const message = root.querySelector('.save-error');
-                if (message) message.textContent = error.message || 'Não foi possível salvar as permissões.';
+                if (message) message.textContent = error.message || 'Could not save permissions.';
                 else {
                     const notice = document.createElement('p');
                     notice.className = 'empty save-error';
-                    notice.textContent = error.message || 'Não foi possível salvar as permissões.';
+                    notice.textContent = error.message || 'Could not save permissions.';
                     root.querySelector('main').prepend(notice);
                 }
             }
@@ -429,7 +450,7 @@ function blobToText(blob) {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onloadend = () => resolve(String(reader.result ?? ''));
-        reader.onerror = () => reject(new Error('Falha ao ler o arquivo de texto.'));
+        reader.onerror = () => reject(new Error('Failed to read the text file.'));
         reader.readAsText(blob, 'UTF-8');
     });
 }
@@ -519,10 +540,10 @@ function isAllowedTextFile(file) {
 /**
  * Keeps only safe characters in a file name, so a plugin cannot choose a path.
  * @param {string} name Requested file name.
- * @param {string} fallback Name used when the requested one is empty. Default `arquivo.txt`.
+ * @param {string} fallback Name used when the requested one is empty. Default `file.txt`.
  * @returns {string} Safe file name.
  */
-function sanitizeFilename(name, fallback = 'arquivo.txt') {
+function sanitizeFilename(name, fallback = 'file.txt') {
     const base = String(name || fallback).split(/[\\/]/).pop() || fallback;
     const cleaned = base.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/^\.+/, '');
     return cleaned || fallback;
@@ -539,6 +560,10 @@ let panelTitle = null;
 let panelSlot = null;
 let panelClose = null;
 
+/**
+ * Ensure panel.
+ * @returns {*} Return value.
+ */
 function ensurePanel() {
     if (panelHost && panelRoot && panelSlot) return panelHost;
 
@@ -643,7 +668,7 @@ function ensurePanel() {
         <section class="panel">
             <header class="header">
                 <span id="plugin-panel-title" class="title"></span>
-                <button id="plugin-panel-close" type="button" class="close" aria-label="Fechar plugin">&times;</button>
+                <button id="plugin-panel-close" type="button" class="close" aria-label="Close plugin">&times;</button>
             </header>
             <div id="plugin-slot" class="slot"></div>
         </section>
@@ -656,6 +681,11 @@ function ensurePanel() {
     return panelHost;
 }
 
+/**
+ * Panel width for.
+ * @param {*} manifest - Parameter value.
+ * @returns {*} Return value.
+ */
 function panelWidthFor(manifest) {
     if (manifest?.display === 'fullscreen') return 100;
     const size = Number(manifest?.panelSize);
@@ -663,6 +693,11 @@ function panelWidthFor(manifest) {
     return size;
 }
 
+/**
+ * Show panel.
+ * @param {*} detail - Parameter value.
+ * @returns {*} Return value.
+ */
 function showPanel(detail) {
     const node = ensurePanel();
     const { key, manifest } = detail || {};
@@ -680,6 +715,13 @@ function showPanel(detail) {
     return true;
 }
 
+/**
+ * Close plugin panel.
+ * @param {object} options - Destructured options object.
+ * @param {*} options.fromHistory - fromHistory option.
+ * @param {*} options.false - false option.
+ * @returns {*} Return value.
+ */
 export function closePluginPanel({ fromHistory = false } = {}) {
     const node = ensurePanel();
     if (!node || !panelOpen) return;
@@ -691,6 +733,11 @@ export function closePluginPanel({ fromHistory = false } = {}) {
     if (!fromHistory && history.state?.[PANEL_MARKER]) history.back();
 }
 
+/**
+ * Open plugin.
+ * @param {*} detail - Parameter value.
+ * @returns {Promise<*>} Return value.
+ */
 export async function openPlugin(detail) {
     if (!showPanel(detail)) return;
     await mountPlugin(detail);
@@ -729,6 +776,12 @@ const COMM_SCRIPT = `(() => {
     const pending = new Map();
     let activePort = null;
 
+/**
+ * Call rpc.
+ * @param {*} action - Parameter value.
+ * @param {object} payload - Parameter value.
+ * @returns {*} Return value.
+ */
     function callRpc(action, payload = {}) {
         return new Promise((resolve, reject) => {
             if (!activePort) {
@@ -991,6 +1044,10 @@ async function handleRpc(instance, action, payload = {}) {
             input.accept = 'image/png,image/jpeg,image/webp';
             input.style.display = 'none';
             let settled = false;
+/**
+ * Cleanup.
+ * @returns {*} Return value.
+ */
             const cleanup = () => input.remove();
 
             input.addEventListener('cancel', () => {
@@ -1054,6 +1111,10 @@ async function handleRpc(instance, action, payload = {}) {
             input.accept = '.txt,.md,.markdown,.json,.csv,.xml,.html,.htm,.css,.js,.mjs,text/plain,text/markdown,application/json,text/csv,application/xml,text/xml,text/html,text/css,text/javascript,application/javascript';
             input.style.display = 'none';
             let settled = false;
+/**
+ * Cleanup.
+ * @returns {*} Return value.
+ */
             const cleanup = () => input.remove();
 
             input.addEventListener('cancel', () => {
@@ -1078,7 +1139,7 @@ async function handleRpc(instance, action, payload = {}) {
                     return;
                 }
                 if (file.size > MAX_TEXT_FILE_BYTES) {
-                    reject(new Error('Arquivo excede o limite de 10 MB do SDK.'));
+                    reject(new Error('File exceeds the SDK's 10 MB limit.'));
                     return;
                 }
                 try {
@@ -1110,7 +1171,7 @@ async function handleRpc(instance, action, payload = {}) {
         if (blob.size > MAX_DOWNLOAD_BYTES) {
             throw new Error('File exceeds the SDK export size limit.');
         }
-        const filename = sanitizeFilename(payload.filename, 'arquivo.txt');
+        const filename = sanitizeFilename(payload.filename, 'file.txt');
         const objectUrl = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = objectUrl;
@@ -1405,6 +1466,7 @@ export function destroyAll() {
  * stores each complete installation record plus its manifest in the host DB.
  * Call directly from a user interaction so the browser allows the popup.
  * @returns {Promise<Array<{manifest: object, installation: object}>>}
+ * @param {*} installedPluginKeys - Parameter value.
  */
 export function authorizePlugins(installedPluginKeys = null) {
     if (installedPluginKeys !== null && !Array.isArray(installedPluginKeys)) {

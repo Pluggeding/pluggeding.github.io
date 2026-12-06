@@ -82,7 +82,7 @@ A plugin is a folder with these files. All of them are required.
     "style": "style.css",
     "icon": "icon.webp",
     "banner": "banner.webp",
-    "categories": ["saude"],
+    "categories": ["health"],
     "display": "panel",
     "panelSize": 25,
     "permissions": {

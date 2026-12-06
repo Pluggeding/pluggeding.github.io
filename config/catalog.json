@@ -1,9 +1,9 @@
 {
     "categories": [
-        "saude",
-        "comida",
-        "ferramentas",
-        "produtividade"
+        "health",
+        "food",
+        "tools",
+        "productivity"
     ],
     "featured": [
         "kanban-board",
@@ -16,7 +16,7 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/smart-calendar/manifest.json",
             "categories": [
-                "produtividade"
+                "productivity"
             ],
             "description": "Organize appointments, events and tasks in a complete, customizable calendar.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/smart-calendar/icon.webp",
@@ -25,7 +25,7 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/hydration/manifest.json",
             "categories": [
-                "saude"
+                "health"
             ],
             "description": "Track your daily water intake with an adjustable goal and quick shortcuts.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/hydration/icon.webp",
@@ -34,8 +34,8 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/code-library/manifest.json",
             "categories": [
-                "ferramentas",
-                "produtividade"
+                "tools",
+                "productivity"
             ],
             "description": "Organize, edit and search code snippets in a searchable personal library.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/code-library/icon.webp",
@@ -44,7 +44,7 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/calculator/manifest.json",
             "categories": [
-                "ferramentas"
+                "tools"
             ],
             "description": "Simple calculator with basic operations (local test).",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/calculator/icon.webp",
@@ -53,8 +53,8 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/text-diff/manifest.json",
             "categories": [
-                "ferramentas",
-                "produtividade"
+                "tools",
+                "productivity"
             ],
             "description": "Compare two texts or files line by line and character by character, with side-by-side and unified views, statistics and favorites.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/text-diff/icon.webp",
@@ -63,8 +63,8 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/form-builder/manifest.json",
             "categories": [
-                "produtividade",
-                "ferramentas"
+                "productivity",
+                "tools"
             ],
             "description": "Create custom forms with configurable fields, validation and response management.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/form-builder/icon.webp",
@@ -73,7 +73,7 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/color-converter/manifest.json",
             "categories": [
-                "ferramentas"
+                "tools"
             ],
             "description": "Convert colors between HEX, RGB and HSL with preview, tone scale and quick copy.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/color-converter/icon.webp",
@@ -82,7 +82,7 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/bill-splitter/manifest.json",
             "categories": [
-                "comida"
+                "food"
             ],
             "description": "Split meals and orders among friends with automatic service charge calculation.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/bill-splitter/icon.webp",
@@ -91,8 +91,8 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/advanced-image-editor/manifest.json",
             "categories": [
-                "ferramentas",
-                "produtividade"
+                "tools",
+                "productivity"
             ],
             "description": "Edit images with layers, cropping, resizing, light and color adjustments, text, shapes and multi-format export.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/advanced-image-editor/icon.webp",
@@ -101,7 +101,7 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/json-editor/manifest.json",
             "categories": [
-                "ferramentas"
+                "tools"
             ],
             "description": "Edit, format, validate and compare JSON documents with organization and analysis tools.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/json-editor/icon.webp",
@@ -110,8 +110,8 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/advanced-markdown-editor/manifest.json",
             "categories": [
-                "produtividade",
-                "ferramentas"
+                "productivity",
+                "tools"
             ],
             "description": "Full Markdown editor with live preview, syntax highlighting, tables, find and export.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/advanced-markdown-editor/icon.webp",
@@ -120,8 +120,8 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/image-effects/manifest.json",
             "categories": [
-                "ferramentas",
-                "produtividade"
+                "tools",
+                "productivity"
             ],
             "description": "Pick an image, apply simple visual filters, save in the browser and download the result.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/image-effects/icon.webp",
@@ -130,8 +130,8 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/personal-finance/manifest.json",
             "categories": [
-                "produtividade",
-                "ferramentas"
+                "productivity",
+                "tools"
             ],
             "description": "Track income, expenses, budgets and transactions with reports and charts.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/personal-finance/icon.webp",
@@ -140,7 +140,7 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/focus-productivity/manifest.json",
             "categories": [
-                "produtividade"
+                "productivity"
             ],
             "description": "Configurable Pomodoro timer with session history, daily and weekly statistics and visual notifications.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/focus-productivity/icon.webp",
@@ -149,8 +149,8 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/qr-code-generator/manifest.json",
             "categories": [
-                "ferramentas",
-                "produtividade"
+                "tools",
+                "productivity"
             ],
             "description": "Generate customizable QR codes for URLs, text, Wi-Fi and contacts with colors, module styles, center logo and PNG/SVG export.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/qr-code-generator/icon.webp",
@@ -159,7 +159,7 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/password-generator/manifest.json",
             "categories": [
-                "ferramentas"
+                "tools"
             ],
             "description": "Generate secure random passwords locally with length and character type controls.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/password-generator/icon.webp",
@@ -168,7 +168,7 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/project-manager/manifest.json",
             "categories": [
-                "produtividade"
+                "productivity"
             ],
             "description": "Manage projects, tasks and subtasks in an organized workspace with progress and deadline tracking.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/project-manager/icon.webp",
@@ -177,7 +177,7 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/bmi-calculator/manifest.json",
             "categories": [
-                "saude"
+                "health"
             ],
             "description": "Calculate your Body Mass Index and see the ideal weight range for your height.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/bmi-calculator/icon.webp",
@@ -186,7 +186,7 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/regex-lab/manifest.json",
             "categories": [
-                "ferramentas"
+                "tools"
             ],
             "description": "Build, test and understand regular expressions in real time with match highlighting, groups, flags and explanations.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/regex-lab/icon.webp",
@@ -195,7 +195,7 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/cooking-measures/manifest.json",
             "categories": [
-                "comida"
+                "food"
             ],
             "description": "Convert cups, spoons, grams and milliliters according to the ingredient in your recipe.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/cooking-measures/icon.webp",
@@ -204,8 +204,8 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/voice-notes/manifest.json",
             "categories": [
-                "produtividade",
-                "ferramentas"
+                "productivity",
+                "tools"
             ],
             "description": "Record, save locally in the browser and listen to voice notes with real permission control.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/voice-notes/icon.webp",
@@ -214,7 +214,7 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/notes/manifest.json",
             "categories": [
-                "produtividade"
+                "productivity"
             ],
             "description": "Quick note editor with word and character count and instant copy.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/notes/icon.webp",
@@ -223,7 +223,7 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/pomodoro-timer/manifest.json",
             "categories": [
-                "produtividade"
+                "productivity"
             ],
             "description": "Manage focus sessions and short or long breaks to stay productive.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/pomodoro-timer/icon.webp",
@@ -232,7 +232,7 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/kanban-board/manifest.json",
             "categories": [
-                "produtividade"
+                "productivity"
             ],
             "description": "Manage boards, columns and cards with priorities, labels, deadlines and drag and drop.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/kanban-board/icon.webp",
@@ -241,7 +241,7 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/guided-breathing/manifest.json",
             "categories": [
-                "saude"
+                "health"
             ],
             "description": "Visual breathing guide for focus and relaxation with timed cycles.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/guided-breathing/icon.webp",
@@ -250,7 +250,7 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/task-list/manifest.json",
             "categories": [
-                "produtividade"
+                "productivity"
             ],
             "description": "Organize your daily tasks with filters for pending and completed items and quick removal.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/task-list/icon.webp",
@@ -259,7 +259,7 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/kitchen-timer/manifest.json",
             "categories": [
-                "comida"
+                "food"
             ],
             "description": "Cooking timer with quick shortcuts for recipe preparation and sound alert.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/kitchen-timer/icon.webp",

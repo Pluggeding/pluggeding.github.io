@@ -31,15 +31,15 @@
                         <span class="store-search-icon" aria-hidden="true">
                             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                         </span>
-                        <input id="store-search" type="search" class="form-control store-search-input" placeholder="Pesquisar apps e ferramentas" aria-label="Pesquisar apps">
+                        <input id="store-search" type="search" class="form-control store-search-input" placeholder="Search apps and tools" aria-label="Search apps">
                         <button id="store-search-clear" type="button" class="store-search-clear d-none" aria-label="Limpar pesquisa">&times;</button>
                     </div>
                 </div>
 
                 <div class="d-flex align-items-center shrink-0 order-2 order-md-3">
-                    <button id="installed-open" type="button" class="btn btn-play-outline btn-sm d-flex align-items-center text-nowrap" aria-label="Meus apps instalados">
+                    <button id="installed-open" type="button" class="btn btn-play-outline btn-sm d-flex align-items-center text-nowrap" aria-label="My installed apps">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-1 mr-sm-2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-                        <span>Meus apps</span>
+                        <span>My apps</span>
                         <span id="installed-count" class="ml-1 store-count-text"></span>
                     </button>
                 </div>
@@ -57,7 +57,7 @@
                     <div class="d-flex align-items-baseline justify-content-between mb-2 mb-md-3">
                         <div>
                             <h1 class="store-section-title mb-0">Em destaque</h1>
-                            <p class="store-section-subtitle mb-0 d-none d-sm-block">Selecionados para rodar direto no seu navegador</p>
+                            <p class="store-section-subtitle mb-0 d-none d-sm-block">Selected to run directly in your browser</p>
                         </div>
                     </div>
                     <div id="featured" class="store-featured-grid"></div>
@@ -87,7 +87,7 @@
                     <span>Copyright (c) 2026 Lauro Moraes</span>
                 </div>
                 <div class="text-muted">
-                    Apps salvos localmente neste navegador via IndexedDB
+                    Apps stored locally in this browser using IndexedDB
                 </div>
             </div>
         </footer>
@@ -98,10 +98,10 @@
                 <div class="modal-content store-modal-content">
                     <div class="modal-header store-modal-header">
                         <div>
-                            <h5 id="installed-title" class="modal-title mb-0">Meus apps instalados</h5>
-                            <small class="text-muted">Armazenados localmente no IndexedDB deste navegador</small>
+                            <h5 id="installed-title" class="modal-title mb-0">My installed apps</h5>
+                            <small class="text-muted">Stored locally in this browser's IndexedDB</small>
                         </div>
-                        <button id="installed-close" type="button" class="close" aria-label="Fechar">&times;</button>
+                        <button id="installed-close" type="button" class="close" aria-label="Close">&times;</button>
                     </div>
                     <div class="modal-body p-0">
                         <div id="installed-list" class="store-installed-list"></div>
@@ -120,7 +120,7 @@
                 <div class="modal-content store-modal-content">
                     <div class="modal-header store-modal-header">
                         <h5 id="detail-title" class="modal-title mb-0">App details</h5>
-                        <button id="detail-close" type="button" class="close" aria-label="Fechar">&times;</button>
+                        <button id="detail-close" type="button" class="close" aria-label="Close">&times;</button>
                     </div>
                     <div id="detail-body" class="modal-body p-3 p-md-4"></div>
                 </div>
@@ -136,7 +136,7 @@
                             <h5 id="perm-title" class="modal-title mb-0">App permissions</h5>
                             <small class="text-muted">Review and grant the permissions before installing</small>
                         </div>
-                        <button id="perm-close" type="button" class="close" aria-label="Fechar">&times;</button>
+                        <button id="perm-close" type="button" class="close" aria-label="Close">&times;</button>
                     </div>
                     <div id="perm-body" class="modal-body p-3 p-md-4"></div>
                 </div>
@@ -146,7 +146,7 @@
         <aside id="plugin-panel" class="slide-right plugin-panel" role="dialog" aria-modal="true" aria-hidden="true">
             <header class="plugin-panel-header d-flex align-items-center justify-content-between px-3 py-2">
                 <span id="plugin-panel-title" class="store-brand text-truncate pr-2"></span>
-                <button id="plugin-panel-close" type="button" class="btn btn-light btn-sm store-panel-close" aria-label="Fechar">&times;</button>
+                <button id="plugin-panel-close" type="button" class="btn btn-light btn-sm store-panel-close" aria-label="Close">&times;</button>
             </header>
             <div id="plugin-slot" class="plugin-slot"></div>
         </aside>
