@@ -81,7 +81,7 @@ function displayLabel(manifest) {
 }
 
 function repoKey(source) {
-    const match = /\/gh\/([^/]+\/[^/]+)\//.exec(source || '') || /(?:^|\/)plugins\/([^/]+)\//.exec(source || '');
+    const match = /(?:^|\/)([^/]+)\/manifest\.json$/.exec(source || '');
     return match ? match[1] : null;
 }
 

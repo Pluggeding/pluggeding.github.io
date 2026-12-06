@@ -222,7 +222,7 @@ const COMM_SCRIPT = `(() => {
 function buildSrcdoc(manifest, instanceId, nonce, inlineAssets = null) {
     const base = baseUrl(manifest);
     const title = escapeHtml(manifest?.name || 'Plugin');
-    const csp = `default-src 'none'; script-src 'nonce-${nonce}' ${base}; style-src 'nonce-${nonce}' ${base}; img-src ${base} data: blob:; font-src ${base}; media-src ${base} data: blob:; connect-src 'none'`;
+    const csp = `default-src 'none'; script-src 'nonce-${nonce}' ${base}; style-src 'nonce-${nonce}' ${base}; img-src ${base}; font-src ${base}; media-src ${base}; connect-src 'none'`;
     const styleTag = inlineAssets?.css !== undefined
         ? (inlineAssets.css ? `<style nonce="${nonce}">${inlineAssets.css.replace(/<\/style/gi, '<\\/style')}</style>` : '')
         : (manifest?.style ? `<link rel="stylesheet" href="${escapeHtml(base + manifest.style)}">` : '');
@@ -591,22 +591,8 @@ export async function mountPlugin(detail) {
     const instance = { key, iframe, nonce, port: null, granted, state: 'starting', timer: null, recording: null };
     instances.set(id, instance);
 
-    let inlineAssets = null;
-    const base = baseUrl(manifest);
-    if (isSameOriginBase(base)) {
-        try {
-            const [js, css] = await Promise.all([
-                fetchText(base + (manifest.entry || 'index.mjs')),
-                manifest.style ? fetchText(base + manifest.style) : Promise.resolve('')
-            ]);
-            if (!instances.has(id)) return;
-            inlineAssets = { js, css };
-        } catch (error) {
-            endInstance(id, 'Não foi possível carregar os arquivos do aplicativo.');
-            return;
-        }
-    }
-
+    // O plugin é carregado por URL do próprio repositório (jsDelivr); nada é embutido nem convertido em blob.
+    const inlineAssets = null;
     iframe.srcdoc = buildSrcdoc(manifest, id, nonce, inlineAssets);
     instance.timer = setTimeout(() => {
         if (instance.state === 'starting') endInstance(id, 'O aplicativo demorou demais para iniciar.');
