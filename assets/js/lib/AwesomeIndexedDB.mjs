@@ -363,6 +363,10 @@ class IDBStorage {
                     if (!settled) { settled = true; reject(new Error('This AwesomeIndexedDB instance has been disposed.')); }
                     return;
                 }
+                if (settled) {
+                    db.close();
+                    return;
+                }
 
                 this.db = db;
                 this.opened = true;
@@ -383,11 +387,6 @@ class IDBStorage {
 
                 try {
                     for (const item of definitions) this._assertStore(item.tbn);
-                    if (settled) {
-                        db.close();
-                        return;
-                    }
-
                     // Preserve the original open(schema) behavior: entries that
                     // contain `tbk` also seed records after the stores exist.
                     const seedData = definitions.filter(item => Object.prototype.hasOwnProperty.call(item, 'tbk'));
@@ -418,7 +417,14 @@ class IDBStorage {
                     reject(request.error || makeError(`Could not open database "${this.name}".`));
                 }
             };
-            request.onblocked = () => this._report('open', `Opening "${this.name}" is blocked by another connection. Close old-version connections in other pages.`);
+            request.onblocked = () => {
+                const message = `Opening "${this.name}" is blocked by another connection. Close old-version connections in other pages.`;
+                this._report('open', message);
+                if (!settled) {
+                    settled = true;
+                    reject(makeError(message));
+                }
+            };
         }).finally(() => { this._opening = null; });
 
         return this._opening;
