@@ -219,11 +219,13 @@ function permissionChanges(previous, manifest) {
         .filter(code => !required.includes(code));
     const oldRequired = Array.isArray(previous?.permissions?.required) ? previous.permissions.required : [];
     const oldOptional = Array.isArray(previous?.permissions?.optional) ? previous.permissions.optional : [];
+    const oldDeclared = new Set([...oldRequired, ...oldOptional]);
+    const oldGranted = new Set(Array.isArray(previous?.granted) ? previous.granted : []);
     return {
         required,
         optional,
-        addedRequired: required.filter(code => !oldRequired.includes(code)),
-        addedOptional: optional.filter(code => !oldOptional.includes(code))
+        addedRequired: required.filter(code => !oldGranted.has(code)),
+        addedOptional: optional.filter(code => !oldDeclared.has(code))
     };
 }
 
@@ -1574,8 +1576,13 @@ async function onAuthorize() {
             categories: item.entry.categories || [],
             granted
         };
-        if (auth.replyOrigin) await saveHostAuthorization(auth.replyOrigin, item, granted);
         plugins.push({ manifest: item.manifest, installation });
+    }
+
+    if (auth.replyOrigin) {
+        for (const item of chosen) {
+            await saveHostAuthorization(auth.replyOrigin, item, auth.grants.get(item.key) || []);
+        }
     }
 
     reply(plugins);
