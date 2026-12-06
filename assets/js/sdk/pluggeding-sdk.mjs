@@ -68,6 +68,43 @@ export async function getInstalledPlugins() {
 }
 
 /**
+ * Removes a plugin installation and its local data from the host IndexedDB.
+ * Any running instance of that plugin is closed before its records are deleted.
+ * @param {string} key Installation key returned by getInstalledPlugins().
+ * @returns {Promise<void>}
+ */
+export async function uninstallPlugin(key) {
+    if (typeof key !== 'string' || !key.trim()) {
+        throw new TypeError('Invalid plugin installation key.');
+    }
+
+    const conn = await getDb();
+    const installation = await conn.read({
+        tbn: 'plugins',
+        tbk: key,
+        method: 'one'
+    });
+
+    if (!installation) return;
+
+    for (const [id, instance] of [...instances]) {
+        if (instance.key === key) endInstance(id, null);
+    }
+
+    const preferences = await conn.read({ tbn: 'preferences', method: 'all' });
+    const prefix = `plugin:${key}:`;
+    const relatedPreferences = (Array.isArray(preferences) ? preferences : [])
+        .filter(row => row && typeof row.key === 'string' && row.key.startsWith(prefix))
+        .map(row => ({ tbn: 'preferences', tbk: row.key }));
+
+    await conn.delete([
+        { tbn: 'plugins', tbk: key },
+        ...relatedPreferences
+    ]);
+}
+
+
+/**
  * Generates a URL-safe random token from the Web Crypto API.
  * @param {number} bytes Number of random bytes. Default 24.
  * @returns {string} Base64url token.
