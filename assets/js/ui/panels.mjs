@@ -66,8 +66,7 @@ export function openPanel(detail) {
 /**
  * Closes the panel. When the close came from the UI, the history entry added on open is removed too.
  * @param {{ fromHistory?: boolean }} [options]
- * @param {*} options.fromHistory - fromHistory option.
- * @param {*} options.false - false option.
+ * @param {boolean} options.fromHistory - Whether the close was triggered by browser history navigation.
  * @returns {*} Return value.
  */
 export function closePanel({ fromHistory = false } = {}) {

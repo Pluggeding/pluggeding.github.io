@@ -1071,7 +1071,7 @@ async function handleRpc(instance, action, payload = {}) {
                     return;
                 }
                 if (file.size > 10 * 1024 * 1024) {
-                    reject(new Error('Image exceeds the SDK's 10 MB limit.'));
+                    reject(new Error('Image exceeds the 10 MB SDK limit.'));
                     return;
                 }
                 try {

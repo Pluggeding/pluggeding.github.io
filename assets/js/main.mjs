@@ -107,7 +107,7 @@ function displayLabel(manifest) {
     if (!manifest) return 'Panel';
     if (manifest.display === 'fullscreen') return 'Fullscreen';
     const size = Number(manifest.panelSize);
-    return Number.isFinite(size) && size > 0 ? `Painel ${size}%` : 'Panel';
+    return Number.isFinite(size) && size > 0 ? `Panel ${size}%` : 'Panel';
 }
 
 /**
@@ -830,7 +830,7 @@ function filteredItems() {
 }
 
 /**
- * Observa o elemento no final da listagem.
+ * Observes the element at the end of the list.
  * When it gets close to the visible area, loads the next page.
  * @returns {*} Return value.
  */
