@@ -249,84 +249,128 @@ function sanitizeFilename(name, fallback = 'arquivo.txt') {
 const PANEL_MARKER = 'pluggeding-panel';
 let panelOpen = false;
 let sdkInitialized = false;
+let panelHost = null;
+let panelRoot = null;
+let panelTitle = null;
+let panelSlot = null;
+let panelClose = null;
 
 function ensurePanel() {
-    let node = document.getElementById('plugin-panel');
-    node?.classList.add('pluggeding-panel');
-    if (!node) {
-        node = document.createElement('aside');
-        node.id = 'plugin-panel';
-        node.className = 'pluggeding-panel';
-        node.setAttribute('role', 'dialog');
-        node.setAttribute('aria-modal', 'true');
-        node.setAttribute('aria-hidden', 'true');
-        node.innerHTML = '<header class="pluggeding-panel-header"><span id="plugin-panel-title" class="pluggeding-panel-title"></span><button id="plugin-panel-close" type="button" class="pluggeding-panel-close" aria-label="Fechar plugin">&times;</button></header><div id="plugin-slot" class="pluggeding-panel-slot"></div>';
-        document.body.append(node);
+    if (panelHost && panelRoot && panelSlot) return panelHost;
+
+    panelHost = document.getElementById('pluggeding-panel-host') ||
+        document.getElementById('plugin-panel');
+
+    if (!panelHost) {
+        panelHost = document.createElement('div');
+        panelHost.id = 'pluggeding-panel-host';
+        document.body.append(panelHost);
+    } else {
+        panelHost.id = 'pluggeding-panel-host';
     }
-    if (!document.getElementById('plugin-slot')) {
-        const content = document.createElement('div');
-        content.id = 'plugin-slot';
-        content.className = 'pluggeding-panel-slot';
-        node.append(content);
-    }
-    if (!document.getElementById('plugin-panel-title')) {
-        const title = document.createElement('span');
-        title.id = 'plugin-panel-title';
-        title.className = 'pluggeding-panel-title';
-        node.querySelector('header')?.prepend(title);
-    }
-    if (!document.getElementById('plugin-panel-close')) {
-        const close = document.createElement('button');
-        close.id = 'plugin-panel-close';
-        close.type = 'button';
-        close.className = 'pluggeding-panel-close';
-        close.setAttribute('aria-label', 'Fechar plugin');
-        close.textContent = '×';
-        node.querySelector('header')?.append(close);
-    }
-    if (!document.getElementById('pluggeding-panel-style')) {
-        const style = document.createElement('style');
-        style.id = 'pluggeding-panel-style';
-        style.textContent = `
-            .pluggeding-panel {
-                position: fixed; z-index: 2147483000; top: 0; right: 0; bottom: 0;
-                width: 50%; max-width: 100%; display: flex; flex-direction: column;
-                overflow: hidden; background: #fff; color: #202124;
+
+    panelHost.setAttribute('role', 'dialog');
+    panelHost.setAttribute('aria-modal', 'true');
+    panelHost.setAttribute('aria-hidden', 'true');
+    panelHost.dataset.fullscreen = 'false';
+
+    Object.assign(panelHost.style, {
+        position: 'fixed',
+        zIndex: '2147483000',
+        top: '0',
+        right: '0',
+        bottom: '0',
+        width: '50%',
+        maxWidth: '100%',
+        display: 'block',
+        overflow: 'hidden',
+        background: '#fff',
+        transform: 'translateX(105%)',
+        transition: 'transform .28s cubic-bezier(.16,1,.3,1)',
+        boxSizing: 'border-box'
+    });
+
+    panelRoot = panelHost.shadowRoot || panelHost.attachShadow({ mode: 'open' });
+    panelRoot.innerHTML = `
+        <style>
+            :host {
+                color: #202124;
                 border-left: 1px solid rgba(0,0,0,.12);
                 box-shadow: -6px 0 24px rgba(32,33,36,.16);
-                transform: translateX(105%);
-                transition: transform .28s cubic-bezier(.16,1,.3,1);
+                font-family: system-ui, sans-serif;
+                contain: layout style paint;
+            }
+            :host(.is-open) { transform: translateX(0) !important; }
+            .panel {
+                width: 100%;
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+                background: #fff;
+                color: #202124;
                 box-sizing: border-box;
             }
-            .pluggeding-panel.is-open { transform: translateX(0); }
-            .pluggeding-panel-header {
-                flex: 0 0 auto; min-height: 52px; display: flex; align-items: center;
-                justify-content: space-between; gap: 12px; padding: 8px 16px;
-                border-bottom: 1px solid #e3e7ec; background: #fff; box-sizing: border-box;
+            .header {
+                flex: 0 0 auto;
+                min-height: 52px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 8px 16px;
+                border-bottom: 1px solid #e3e7ec;
+                background: #fff;
+                box-sizing: border-box;
             }
-            .pluggeding-panel-title {
-                min-width: 0; overflow: hidden; font: 600 15px/1.4 system-ui,sans-serif;
-                text-overflow: ellipsis; white-space: nowrap;
+            .title {
+                min-width: 0;
+                overflow: hidden;
+                font: 600 15px/1.4 system-ui, sans-serif;
+                text-overflow: ellipsis;
+                white-space: nowrap;
             }
-            .pluggeding-panel-close {
-                flex: 0 0 auto; padding: 4px 10px; border: 1px solid #e3e7ec;
-                border-radius: 8px; background: #fff; color: #202124;
-                font: 22px/1 system-ui,sans-serif; cursor: pointer;
+            .close {
+                flex: 0 0 auto;
+                padding: 4px 10px;
+                border: 1px solid #e3e7ec;
+                border-radius: 8px;
+                background: #fff;
+                color: #202124;
+                font: 22px/1 system-ui, sans-serif;
+                cursor: pointer;
             }
-            .pluggeding-panel-slot {
-                flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
-                overflow: auto; background: #fff;
+            .slot {
+                flex: 1 1 auto;
+                min-height: 0;
+                display: flex;
+                flex-direction: column;
+                overflow: auto;
+                background: #fff;
             }
             @media (max-width: 767.98px) {
-                .pluggeding-panel:not([data-fullscreen="true"]) { width: 88% !important; }
+                :host(:not([data-fullscreen="true"])) {
+                    width: 88% !important;
+                }
             }
             @media (prefers-reduced-motion: reduce) {
-                .pluggeding-panel { transition-duration: .01ms !important; }
+                :host { transition-duration: .01ms !important; }
             }
-        `;
-        document.head.append(style);
-    }
-    return node;
+        </style>
+        <section class="panel">
+            <header class="header">
+                <span id="plugin-panel-title" class="title"></span>
+                <button id="plugin-panel-close" type="button" class="close" aria-label="Fechar plugin">&times;</button>
+            </header>
+            <div id="plugin-slot" class="slot"></div>
+        </section>
+    `;
+
+    panelTitle = panelRoot.getElementById('plugin-panel-title');
+    panelSlot = panelRoot.getElementById('plugin-slot');
+    panelClose = panelRoot.getElementById('plugin-panel-close');
+
+    return panelHost;
 }
 
 function panelWidthFor(manifest) {
@@ -344,8 +388,7 @@ function showPanel(detail) {
     const fullscreen = manifest.display === 'fullscreen';
     node.style.width = `${width}%`;
     node.dataset.fullscreen = String(fullscreen);
-    const title = document.getElementById('plugin-panel-title');
-    if (title) title.textContent = manifest.name || key || 'Plugin';
+    if (panelTitle) panelTitle.textContent = manifest.name || key || 'Plugin';
     if (!panelOpen) history.pushState({ ...(history.state || {}), [PANEL_MARKER]: true }, '');
     node.classList.add('is-open');
     node.setAttribute('aria-hidden', 'false');
@@ -354,7 +397,7 @@ function showPanel(detail) {
 }
 
 export function closePluginPanel({ fromHistory = false } = {}) {
-    const node = document.getElementById('plugin-panel');
+    const node = ensurePanel();
     if (!node || !panelOpen) return;
     node.classList.remove('is-open');
     node.setAttribute('aria-hidden', 'true');
@@ -374,7 +417,7 @@ export async function openPlugin(detail) {
  */
 function slot() {
     ensurePanel();
-    return document.getElementById('plugin-slot');
+    return panelSlot;
 }
 
 /**
@@ -1009,7 +1052,7 @@ export async function mountPlugin(detail) {
  */
 export function destroyAll() {
     for (const id of [...instances.keys()]) endInstance(id, null);
-    document.getElementById('plugin-slot')?.replaceChildren();
+    panelSlot?.replaceChildren();
 }
 
 /**
@@ -1076,7 +1119,7 @@ export function initSdk() {
     document.addEventListener('pluggeding:open', event => openPlugin(event.detail));
     document.addEventListener('pluggeding:panel-open', event => mountPlugin(event.detail));
     document.addEventListener('pluggeding:panel-close', () => closePluginPanel());
-    document.getElementById('plugin-panel-close')?.addEventListener('click', () => closePluginPanel());
+    panelClose?.addEventListener('click', () => closePluginPanel());
     document.addEventListener('keydown', event => {
         if (event.key === 'Escape') closePluginPanel();
     });
