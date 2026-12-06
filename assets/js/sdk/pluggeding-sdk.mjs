@@ -222,7 +222,7 @@ const COMM_SCRIPT = `(() => {
 function buildSrcdoc(manifest, instanceId, nonce, inlineAssets = null) {
     const base = baseUrl(manifest);
     const title = escapeHtml(manifest?.name || 'Plugin');
-    const csp = `default-src 'none'; script-src 'nonce-${nonce}' ${base}; style-src 'nonce-${nonce}' ${base}; img-src ${base}; font-src ${base}; media-src ${base}; connect-src 'none'`;
+    const csp = `default-src 'none'; script-src 'nonce-${nonce}' ${base}; style-src 'nonce-${nonce}' ${base}; img-src ${base} data:; font-src ${base}; media-src ${base} data:; connect-src 'none'`;
     const styleTag = inlineAssets?.css !== undefined
         ? (inlineAssets.css ? `<style nonce="${nonce}">${inlineAssets.css.replace(/<\/style/gi, '<\\/style')}</style>` : '')
         : (manifest?.style ? `<link rel="stylesheet" href="${escapeHtml(base + manifest.style)}">` : '');
