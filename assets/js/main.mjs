@@ -1474,7 +1474,9 @@ function authRow(item) {
         ? (hasNewPermissions ? 'Permission update requires review' : 'Already authorized')
         : 'Not yet authorized';
 
-    const row = el('li', { class: 'auth-row' }, [
+    const row = el('li', {
+        class: `auth-row ${alreadyAuthorized && !hasNewPermissions ? 'is-authorized' : ''}`.trim()
+    }, [
         safeImage(item.entry.icon || '', 'auth-row-icon', name),
         el('div', { class: 'auth-row-name' }, [
             el('div', { text: name }),
