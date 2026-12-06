@@ -2,13 +2,13 @@
 
 ## Overview
 
-Pluggeding is a plugin system for the web. The portal (\`pluggeding.github.io\`) is the store where users browse, install and open plugins. It also provides the SDK that host websites use to authorize, store and run plugins.
+Pluggeding is a plugin system for the web. The portal (`pluggeding.github.io`) is the store where users browse, install and open plugins. It also provides the SDK that host websites use to authorize, store and run plugins.
 
 The portal manages the plugin catalog and the user's authorization choices. The host-side SDK handles communication with the portal, persists the authorized installations in the host's own IndexedDB database, and mounts plugins in a sandboxed panel.
 
 ## Project structure
 
-\`\`\`
+```
 pluggeding.github.io/
 ├── index.html                  Store: featured plugins, category filter, grid, installed modal
 ├── auth.html                   Authorization page opened by host sites
@@ -35,21 +35,21 @@ pluggeding.github.io/
         │   └── panels.mjs      Slide panel (one at a time)
         └── vendor/
             └── bootstrap-native.mjs
-\`\`\`
+```
 
 ## How plugins open
 
-1. A store card dispatches \`pluggeding:open\`.
-2. \`ui/panels.mjs\` opens the panel: 25, 50 or 75% of the width on desktop (as declared by the plugin), full screen for \`fullscreen\`, and 88% on mobile.
-3. \`sdk/pluggeding-sdk.mjs\` mounts the plugin in an \`iframe\` with \`sandbox="allow-scripts"\` (opaque origin) and a \`srcdoc\` document. The plugin's entry and style load from its own repository on jsDelivr. The CSP allows only that path, plus \`data:\` for images and audio.
-4. The handshake (\`hello\`, \`port\`, \`ready\`, \`init\`) opens a private channel. The startup timeout is 10 seconds.
+1. A store card dispatches `pluggeding:open`.
+2. `ui/panels.mjs` opens the panel: 25, 50 or 75% of the width on desktop (as declared by the plugin), full screen for `fullscreen`, and 88% on mobile.
+3. `sdk/pluggeding-sdk.mjs` mounts the plugin in an `iframe` with `sandbox="allow-scripts"` (opaque origin) and a `srcdoc` document. The plugin's entry and style load from its own repository on jsDelivr. The CSP allows only that path, plus `data:` for images and audio.
+4. The handshake (`hello`, `port`, `ready`, `init`) opens a private channel. The startup timeout is 10 seconds.
 5. Closing the panel, navigating the iframe or removing its container ends the instance.
 
 Only one plugin instance is mounted at a time. Mounting another plugin ends the previous instance.
 
 ## Plugin repository
 
-Plugins live in a separate repository: [subversivo58/pluggeding-plugins](https://github.com/subversivo58/pluggeding-plugins). Each plugin is a folder with \`manifest.json\`, an entry module, a stylesheet, an icon (256×256 WebP) and a banner (1200×400 WebP). Only the \`main\` branch is published.
+Plugins live in a separate repository: [subversivo58/pluggeding-plugins](https://github.com/subversivo58/pluggeding-plugins). Each plugin is a folder with `manifest.json`, an entry module, a stylesheet, an icon (256×256 WebP) and a banner (1200×400 WebP). Only the `main` branch is published.
 
 Anyone can build a plugin, publish it in their own repository and submit it for curation. To request inclusion, contact the curators through the project's channel. The curators review the plugin, check that it works and that it follows the rules, and then add it to the catalog.
 
@@ -57,15 +57,15 @@ Anyone can build a plugin, publish it in their own repository and submit it for 
 
 A plugin is a folder with these files. All of them are required.
 
-- \`manifest.json\`: plugin metadata.
-- The entry module, declared in \`entry\` (for example, \`index.mjs\`). It must be an ES module.
-- The stylesheet, declared in \`style\` (for example, \`style.css\`).
-- The icon, declared in \`icon\`: 256×256 WebP.
-- The banner, declared in \`banner\`: 1200×400 WebP.
+- `manifest.json`: plugin metadata.
+- The entry module, declared in `entry` (for example, `index.mjs`). It must be an ES module.
+- The stylesheet, declared in `style` (for example, `style.css`).
+- The icon, declared in `icon`: 256×256 WebP.
+- The banner, declared in `banner`: 1200×400 WebP.
 
 ### Manifest
 
-\`\`\`json
+```json
 {
     "name": "Hydration",
     "version": "1.0.0",
@@ -90,68 +90,68 @@ A plugin is a folder with these files. All of them are required.
         "optional": ["storage:local"]
     }
 }
-\`\`\`
+```
 
-- \`categories\` must use only the categories defined by the curators.
-- \`display\` is \`panel\` or \`fullscreen\`. With \`panel\`, \`panelSize\` is 25, 50 or 75.
-- \`permissions.required\` lists what the plugin cannot work without. If the user denies one of them, the plugin does not start.
-- \`permissions.optional\` lists what the plugin can use if the user allows it. The user can change these later in the plugin's settings.
-- The \`source\` path must match the folder in the repository, and the repository must be published on the \`main\` branch.
+- `categories` must use only the categories defined by the curators.
+- `display` is `panel` or `fullscreen`. With `panel`, `panelSize` is 25, 50 or 75.
+- `permissions.required` lists what the plugin cannot work without. If the user denies one of them, the plugin does not start.
+- `permissions.optional` lists what the plugin can use if the user allows it. The user can change these later in the plugin's settings.
+- The `source` path must match the folder in the repository, and the repository must be published on the `main` branch.
 
 ### Permissions
 
 | Permission | What it allows |
 |---|---|
-| \`storage:local\` | Save and read the plugin's own data, through \`window.pluggeding.storage\`. |
-| \`audio:record\` | Record audio from the microphone, through \`window.pluggeding.audio\`. |
-| \`audio:download\` | Download an audio file. |
-| \`files:image\` | Let the user pick an image file. |
-| \`files:text\` | Let the user pick a text file. |
-| \`files:download\` | Download a text file. |
-| \`image:download\` | Download an image. |
+| `storage:local` | Save and read the plugin's own data, through `window.pluggeding.storage`. |
+| `audio:record` | Record audio from the microphone, through `window.pluggeding.audio`. |
+| `audio:download` | Download an audio file. |
+| `files:image` | Let the user pick an image file. |
+| `files:text` | Let the user pick a text file. |
+| `files:download` | Download a text file. |
+| `image:download` | Download an image. |
 
 ### What the plugin runs in
 
-The plugin runs in a sandboxed iframe with an opaque origin. It cannot read cookies, \`localStorage\`, \`sessionStorage\` or the portal's DOM. The only way to store data is \`window.pluggeding.storage\`.
+The plugin runs in a sandboxed iframe with an opaque origin. It cannot read cookies, `localStorage`, `sessionStorage` or the portal's DOM. The only way to store data is `window.pluggeding.storage`.
 
-The plugin's content security policy allows loading scripts, styles and fonts only from its own repository path on jsDelivr. The plugin cannot make network requests, so it must not call external APIs. Images and audio can be generated inside the plugin as \`data:\` URLs.
+The plugin's content security policy allows loading scripts, styles and fonts only from its own repository path on jsDelivr. The plugin cannot make network requests, so it must not call external APIs. Images and audio can be generated inside the plugin as `data:` URLs.
 
 Because of this:
 
 - Do not use inline scripts or inline styles in the HTML.
-- Do not use \`eval\`.
-- Do not use \`blob:\` URLs for content the plugin needs to show.
+- Do not use `eval`.
+- Do not use `blob:` URLs for content the plugin needs to show.
 - Import other modules with absolute URLs on the plugin's jsDelivr path, not relative paths.
 
 ### The API
 
-After the handshake, the plugin receives \`pluggeding:init\` with the list of granted permissions, and removes the loading mask. The plugin uses \`window.pluggeding\`:
+After the handshake, the plugin receives `pluggeding:init` with the list of granted permissions, and removes the loading mask. The plugin uses `window.pluggeding`:
 
-- \`storage.get(key)\`, \`storage.set(key, value)\`, \`storage.remove(key)\`
-- \`audio.start()\`, \`audio.stop()\`, \`audio.cancel()\`
-- \`files.pickImage()\`, \`files.pickText()\`
-- \`files.downloadImage(filename, dataUrl)\`, \`files.download(filename, content, mimeType)\`
-- \`download(filename, dataUrl)\`
-- \`post(data)\`: send a message to the portal.
+- `storage.get(key)`, `storage.set(key, value)`, `storage.remove(key)`
+- `audio.start()`, `audio.stop()`, `audio.cancel()`
+- `files.pickImage()`, `files.pickText()`
+- `files.downloadImage(filename, dataUrl)`, `files.download(filename, content, mimeType)`
+- `download(filename, dataUrl)`
+- `post(data)`: send a message to the portal.
 
 Every call checks the plugin's permissions first. A call for a permission that was not granted returns an error.
 
 ## Using the SDK on a host site
 
-The host-side SDK is implemented in \`assets/js/sdk/pluggeding-sdk.mjs\`. It provides the authorization flow and the plugin runtime.
+The host-side SDK is implemented in `assets/js/sdk/pluggeding-sdk.mjs`. It provides the authorization flow and the plugin runtime.
 
 ### SDK exports
 
-- \`initSdk()\`: initializes the SDK message listener and panel event handlers. Call it once after loading the module.
-- \`authorizePlugins()\`: opens the portal authorization page, receives the plugins selected by the user and stores their installation records in the host's IndexedDB database. Call it directly from a user interaction so the browser allows the popup.
-- \`mountPlugin(detail)\`: mounts a plugin in the host page's \`#plugin-slot\` element. The detail object contains \`key\`, \`manifest\` and the granted permissions in \`granted\`.
-- \`destroyAll()\`: ends the active plugin instance and clears the plugin slot.
+- `initSdk()`: initializes the SDK message listener and panel event handlers. Call it once after loading the module.
+- `authorizePlugins()`: opens the portal authorization page, receives the plugins selected by the user and stores their installation records in the host's IndexedDB database. Call it directly from a user interaction so the browser allows the popup.
+- `mountPlugin(detail)`: mounts a plugin in the host page's `#plugin-slot` element. The detail object contains `key`, `manifest` and the granted permissions in `granted`.
+- `destroyAll()`: ends the active plugin instance and clears the plugin slot.
 
 ### Authorization and mounting example
 
-The host page must provide a button and an element with the ID \`plugin-slot\`. The SDK opens \`auth.html\` in a popup and manages the \`pluggeding:ready\`, \`pluggeding:nonce\` and \`pluggeding:result\` handshake internally. Host pages do not need to implement the message protocol or access the portal's IndexedDB.
+The host page must provide a button and an element with the ID `plugin-slot`. The SDK opens `auth.html` in a popup and manages the `pluggeding:ready`, `pluggeding:nonce` and `pluggeding:result` handshake internally. Host pages do not need to implement the message protocol or access the portal's IndexedDB.
 
-\`\`\`html
+```html
 <button id="authorize-plugins" type="button">Authorize plugins</button>
 <div id="plugin-slot"></div>
 
@@ -186,13 +186,13 @@ The host page must provide a button and an element with the ID \`plugin-slot\`. 
         }
     });
 </script>
-\`\`\`
+```
 
-The call to \`authorizePlugins()\` must happen as part of the button interaction. The SDK opens the popup synchronously before waiting for the authorization result, avoiding the browser's popup blocker.
+The call to `authorizePlugins()` must happen as part of the button interaction. The SDK opens the popup synchronously before waiting for the authorization result, avoiding the browser's popup blocker.
 
 When authorization succeeds, the promise resolves to an array of entries with this structure:
 
-\`\`\`js
+```js
 {
     manifest: { /* complete plugin manifest */ },
     installation: {
@@ -201,9 +201,9 @@ When authorization succeeds, the promise resolves to an array of entries with th
         // Other fields are preserved as received, including granted when present.
     }
 }
-\`\`\`
+```
 
-The SDK stores each installation record in the host's \`pluggeding\` IndexedDB database, in the \`plugins\` store, with its complete manifest available as the \`manifest\` property. Existing installation fields are preserved. The portal's \`preferences\` store and plugin-generated data are not transferred.
+The SDK stores each installation record in the host's `pluggeding` IndexedDB database, in the `plugins` store, with its complete manifest available as the `manifest` property. Existing installation fields are preserved. The portal's `preferences` store and plugin-generated data are not transferred.
 
 The authorization page remains responsible for presenting the portal's installed and featured plugins and collecting the user's choices. The SDK handles the communication and host-side persistence; the host application only needs to initiate authorization and decide when to mount an authorized plugin.
 
