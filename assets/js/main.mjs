@@ -1439,8 +1439,8 @@ function renderDetailModal(item, installedRecord) {
     ]);
 
     body.replaceChildren(
-        topRow,
         bannerSection,
+        topRow,
         aboutSection,
         permSection,
         infoLine
