@@ -244,11 +244,135 @@ function sanitizeFilename(name, fallback = 'arquivo.txt') {
     return cleaned || fallback;
 }
 
+
+/** Shared plugin panel managed entirely by the SDK. */
+const PANEL_MARKER = 'pluggeding-panel';
+let panelOpen = false;
+let sdkInitialized = false;
+
+function ensurePanel() {
+    let node = document.getElementById('plugin-panel');
+    if (!node) {
+        node = document.createElement('aside');
+        node.id = 'plugin-panel';
+        node.className = 'pluggeding-panel';
+        node.setAttribute('role', 'dialog');
+        node.setAttribute('aria-modal', 'true');
+        node.setAttribute('aria-hidden', 'true');
+        node.innerHTML = '<header class="pluggeding-panel-header"><span id="plugin-panel-title" class="pluggeding-panel-title"></span><button id="plugin-panel-close" type="button" class="pluggeding-panel-close" aria-label="Fechar plugin">&times;</button></header><div id="plugin-slot" class="pluggeding-panel-slot"></div>';
+        document.body.append(node);
+    }
+    if (!document.getElementById('plugin-slot')) {
+        const content = document.createElement('div');
+        content.id = 'plugin-slot';
+        content.className = 'pluggeding-panel-slot';
+        node.append(content);
+    }
+    if (!document.getElementById('plugin-panel-title')) {
+        const title = document.createElement('span');
+        title.id = 'plugin-panel-title';
+        title.className = 'pluggeding-panel-title';
+        node.querySelector('header')?.prepend(title);
+    }
+    if (!document.getElementById('plugin-panel-close')) {
+        const close = document.createElement('button');
+        close.id = 'plugin-panel-close';
+        close.type = 'button';
+        close.className = 'pluggeding-panel-close';
+        close.setAttribute('aria-label', 'Fechar plugin');
+        close.textContent = '×';
+        node.querySelector('header')?.append(close);
+    }
+    if (!document.getElementById('pluggeding-panel-style')) {
+        const style = document.createElement('style');
+        style.id = 'pluggeding-panel-style';
+        style.textContent = `
+            .pluggeding-panel {
+                position: fixed; z-index: 2147483000; top: 0; right: 0; bottom: 0;
+                width: 50%; max-width: 100%; display: flex; flex-direction: column;
+                overflow: hidden; background: #fff; color: #202124;
+                border-left: 1px solid rgba(0,0,0,.12);
+                box-shadow: -6px 0 24px rgba(32,33,36,.16);
+                transform: translateX(105%);
+                transition: transform .28s cubic-bezier(.16,1,.3,1);
+                box-sizing: border-box;
+            }
+            .pluggeding-panel.is-open { transform: translateX(0); }
+            .pluggeding-panel-header {
+                flex: 0 0 auto; min-height: 52px; display: flex; align-items: center;
+                justify-content: space-between; gap: 12px; padding: 8px 16px;
+                border-bottom: 1px solid #e3e7ec; background: #fff; box-sizing: border-box;
+            }
+            .pluggeding-panel-title {
+                min-width: 0; overflow: hidden; font: 600 15px/1.4 system-ui,sans-serif;
+                text-overflow: ellipsis; white-space: nowrap;
+            }
+            .pluggeding-panel-close {
+                flex: 0 0 auto; padding: 4px 10px; border: 1px solid #e3e7ec;
+                border-radius: 8px; background: #fff; color: #202124;
+                font: 22px/1 system-ui,sans-serif; cursor: pointer;
+            }
+            .pluggeding-panel-slot {
+                flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+                overflow: auto; background: #fff;
+            }
+            @media (max-width: 767.98px) {
+                .pluggeding-panel:not([data-fullscreen="true"]) { width: 88% !important; }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .pluggeding-panel { transition-duration: .01ms !important; }
+            }
+        `;
+        document.head.append(style);
+    }
+    return node;
+}
+
+function panelWidthFor(manifest) {
+    if (manifest?.display === 'fullscreen') return 100;
+    const size = Number(manifest?.panelSize);
+    if (![25, 50, 75].includes(size)) return 50;
+    return size;
+}
+
+function showPanel(detail) {
+    const node = ensurePanel();
+    const { key, manifest } = detail || {};
+    if (!manifest) return false;
+    const width = panelWidthFor(manifest);
+    const fullscreen = manifest.display === 'fullscreen';
+    node.style.width = `${width}%`;
+    node.dataset.fullscreen = String(fullscreen);
+    const title = document.getElementById('plugin-panel-title');
+    if (title) title.textContent = manifest.name || key || 'Plugin';
+    if (!panelOpen) history.pushState({ ...(history.state || {}), [PANEL_MARKER]: true }, '');
+    node.classList.add('is-open');
+    node.setAttribute('aria-hidden', 'false');
+    panelOpen = true;
+    return true;
+}
+
+export function closePluginPanel({ fromHistory = false } = {}) {
+    const node = document.getElementById('plugin-panel');
+    if (!node || !panelOpen) return;
+    node.classList.remove('is-open');
+    node.setAttribute('aria-hidden', 'true');
+    panelOpen = false;
+    destroyAll();
+    if (!fromHistory && history.state?.[PANEL_MARKER]) history.back();
+}
+
+export async function openPlugin(detail) {
+    if (!showPanel(detail)) return;
+    await mountPlugin(detail);
+}
+
 /**
  * Returns the panel element that holds the mounted plugin.
  * @returns {HTMLElement|null} The `#plugin-slot` element.
  */
 function slot() {
+    ensurePanel();
     return document.getElementById('plugin-slot');
 }
 
@@ -831,12 +955,13 @@ function onWindowMessage(event) {
  */
 export async function mountPlugin(detail) {
     const { key, manifest, granted: requestedGranted } = detail || {};
-    destroyAll();
     if (!manifest) {
         showMessage('Could not start the app.');
         return;
     }
 
+    showPanel(detail);
+    destroyAll();
     const granted = Array.isArray(requestedGranted) ? [...requestedGranted] : [];
     const required = manifest.permissions?.required || [];
     const missingRequired = required.filter(perm => !granted.includes(perm));
@@ -883,7 +1008,7 @@ export async function mountPlugin(detail) {
  */
 export function destroyAll() {
     for (const id of [...instances.keys()]) endInstance(id, null);
-    slot()?.replaceChildren();
+    document.getElementById('plugin-slot')?.replaceChildren();
 }
 
 /**
@@ -943,9 +1068,20 @@ export function authorizePlugins() {
  * @returns {void}
  */
 export function initSdk() {
+    if (sdkInitialized) return;
+    sdkInitialized = true;
+    ensurePanel();
     window.addEventListener('message', onWindowMessage);
+    document.addEventListener('pluggeding:open', event => openPlugin(event.detail));
     document.addEventListener('pluggeding:panel-open', event => mountPlugin(event.detail));
-    document.addEventListener('pluggeding:panel-close', () => destroyAll());
+    document.addEventListener('pluggeding:panel-close', () => closePluginPanel());
+    document.getElementById('plugin-panel-close')?.addEventListener('click', () => closePluginPanel());
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') closePluginPanel();
+    });
+    window.addEventListener('popstate', () => {
+        if (panelOpen && !history.state?.[PANEL_MARKER]) closePluginPanel({ fromHistory: true });
+    });
     document.addEventListener('pluggeding:permissions-updated', event => {
         const { key, granted } = event.detail || {};
         for (const instance of instances.values()) {
