@@ -6,7 +6,6 @@
  * @copyright Copyright (c) 2026 Lauro Moraes - [https://github.com/subversivo58]
  */
 import MISH from './lib/AwesomeIndexedDB.mjs';
-import { initPanels } from './ui/panels.mjs';
 import { initSdk } from './sdk/pluggeding-sdk.mjs';
 
 const CATALOG_URL = 'config/catalog.json';
@@ -1233,7 +1232,6 @@ async function renderInstalledModal() {
 }
 
 async function startIndex() {
-    initPanels();
     initSdk();
 
     document.getElementById('installed-open').addEventListener('click', async () => {
