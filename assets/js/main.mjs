@@ -705,8 +705,19 @@ function togglePermModal(show) {
 }
 
 function openPermissionModal(item, openAfter) {
-    const body = document.getElementById('perm-body');
-    if (!body) return;
+    return new Promise(resolve => {
+        const body = document.getElementById('perm-body');
+        if (!body) {
+            resolve(null);
+            return;
+        }
+
+        let settled = false;
+        const settle = value => {
+            if (settled) return;
+            settled = true;
+            resolve(value);
+        };
 
     const name = item.manifest?.name || item.key || 'Aplicativo';
     const permissions = item.manifest?.permissions || {
@@ -811,19 +822,31 @@ function openPermissionModal(item, openAfter) {
         false
     );
 
-    cancelBtn.addEventListener('click', () => togglePermModal(false));
+        cancelBtn.addEventListener('click', () => {
+            togglePermModal(false);
+            settle(null);
+        });
 
-    confirmBtn.addEventListener('click', async () => {
-        if (!required.every(p => selectedRequired.has(p))) return;
+        confirmBtn.addEventListener('click', async () => {
+            if (!required.every(p => selectedRequired.has(p))) return;
 
-        const granted = [...selectedRequired, ...selectedOptional];
+            const granted = [...selectedRequired, ...selectedOptional];
 
-        togglePermModal(false);
+            confirmBtn.disabled = true;
+            cancelBtn.disabled = true;
 
-        await finishInstall(item, granted);
+            try {
+                await finishInstall(item, granted);
+                togglePermModal(false);
+                settle(granted);
 
-        if (openAfter) await openPlugin(item);
-    });
+                if (openAfter) await openPlugin(item);
+            } catch (error) {
+                confirmBtn.disabled = false;
+                cancelBtn.disabled = false;
+                showStatus(error?.message || 'Could not install the app.');
+            }
+        });
 
     const actions = el('div', {
         class: 'd-flex justify-content-end pt-2'
@@ -837,8 +860,9 @@ function openPermissionModal(item, openAfter) {
         actions
     );
 
-    syncState();
-    togglePermModal(true);
+        syncState();
+        togglePermModal(true);
+    });
 }
 
 function optionalPermissionsEditor(item, installedRecord, onUpdated) {
@@ -1376,14 +1400,53 @@ function authRow(item, selected) {
         check
     ]);
 
-    check.addEventListener('click', () => {
-        const on = !auth.selected.has(item.key);
+    check.addEventListener('click', async () => {
+        if (auth.selected.has(item.key)) {
+            auth.selected.delete(item.key);
+            check.classList.remove('selected');
+            check.setAttribute('aria-pressed', 'false');
+            return;
+        }
 
-        if (on) auth.selected.add(item.key);
-        else auth.selected.delete(item.key);
+        check.disabled = true;
 
-        check.classList.toggle('selected', on);
-        check.setAttribute('aria-pressed', String(on));
+        try {
+            await loadManifest(item);
+            if (!item.manifest) {
+                showStatus('Could not load this app manifest.');
+                return;
+            }
+
+            const installed = await installedMap();
+            const record = installed.get(item.key);
+            const required = item.manifest.permissions?.required || [];
+            const currentGranted = Array.isArray(record?.granted) ? record.granted : [];
+            const missingRequired = required.some(permission => !currentGranted.includes(permission));
+
+            if (record && !missingRequired) {
+                auth.selected.add(item.key);
+            } else {
+                const permissions = item.manifest.permissions || {};
+                const hasPermissions = (permissions.required || []).length > 0 ||
+                    (permissions.optional || []).length > 0;
+
+                if (hasPermissions) {
+                    const granted = await openPermissionModal(item, false);
+                    if (granted === null) return;
+                } else {
+                    await finishInstall(item, []);
+                }
+
+                auth.selected.add(item.key);
+            }
+
+            check.classList.add('selected');
+            check.setAttribute('aria-pressed', 'true');
+        } catch (error) {
+            showStatus(error?.message || 'Could not authorize this app.');
+        } finally {
+            check.disabled = false;
+        }
     });
 
     return row;
@@ -1403,35 +1466,33 @@ function reply(plugins) {
 }
 
 async function onAuthorize() {
-    const conn = await db();
-
     const chosen = state.items.filter(item => auth.selected.has(item.key));
+
+    if (!chosen.length) {
+        showStatus('Select and authorize at least one app to continue.');
+        return;
+    }
 
     await loadManifests(chosen);
 
-    const installed = await installedMap();
-    const missing = chosen.filter(item => !installed.has(item.key));
-
-    if (missing.length) {
-        await conn.update(missing.map(item => ({
-            tbn: 'plugins',
-            tbk: item.key,
-            tbv: {
-                key: item.key,
-                source: item.entry.source,
-                categories: item.entry.categories || [],
-                installedAt: Date.now()
-            }
-        })));
-    }
-
     const current = await installedMap();
-    const plugins = chosen
-        .filter(item => item.manifest && current.has(item.key))
-        .map(item => ({
+    const plugins = [];
+
+    for (const item of chosen) {
+        const installation = current.get(item.key);
+        const required = item.manifest?.permissions?.required || [];
+        const granted = Array.isArray(installation?.granted) ? installation.granted : [];
+
+        if (!item.manifest || !installation || !required.every(permission => granted.includes(permission))) {
+            showStatus('The essential permissions for ' + (item.manifest?.name || item.key) + ' have not been granted.');
+            return;
+        }
+
+        plugins.push({
             manifest: item.manifest,
-            installation: current.get(item.key)
-        }));
+            installation
+        });
+    }
 
     reply(plugins);
 }
