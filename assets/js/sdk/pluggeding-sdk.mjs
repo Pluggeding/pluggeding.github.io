@@ -49,6 +49,25 @@ async function getDb() {
 }
 
 /**
+ * Returns the plugin installations already stored by this host application.
+ * Each record includes the installation key, manifest and granted permissions
+ * required by `mountPlugin()`. Reading installations never opens the portal.
+ * @returns {Promise<Array<{key: string, manifest: object, granted: string[], installation: object}>>}
+ */
+export async function getInstalledPlugins() {
+    const conn = await getDb();
+    const rows = await conn.read({ tbn: 'plugins', method: 'all' });
+    return (Array.isArray(rows) ? rows : [])
+        .filter(row => row && typeof row.key === 'string' && row.manifest && typeof row.manifest === 'object')
+        .map(row => ({
+            key: row.key,
+            manifest: row.manifest,
+            granted: Array.isArray(row.granted) ? [...row.granted] : [],
+            installation: { ...row }
+        }));
+}
+
+/**
  * Generates a URL-safe random token from the Web Crypto API.
  * @param {number} bytes Number of random bytes. Default 24.
  * @returns {string} Base64url token.
