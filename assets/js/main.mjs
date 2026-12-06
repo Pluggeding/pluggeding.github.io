@@ -12,10 +12,10 @@ import { initSdk } from './sdk/pluggeding-sdk.mjs';
 const CATALOG_URL = 'config/catalog.json';
 const DB_NAME = 'pluggeding';
 const STORES = [{ tbn: 'plugins' }, { tbn: 'preferences' }];
-const GENERIC_ERROR = 'Não foi possível carregar os aplicativos. Tente novamente.';
+const GENERIC_ERROR = 'Could not load the apps. Try again.';
 
 const CATEGORY_LABELS = {
-    saude: 'Saúde',
+    saude: 'Health',
     comida: 'Comida',
     ferramentas: 'Ferramentas',
     produtividade: 'Produtividade'
@@ -64,7 +64,7 @@ function svgEl(markup) {
 }
 
 function categoryLabel(id) {
-    if (!id) return 'Todos';
+    if (!id) return 'All';
     return CATEGORY_LABELS[id] || id.charAt(0).toUpperCase() + id.slice(1);
 }
 
@@ -108,8 +108,8 @@ function showStatus(message) {
 }
 
 /*
- * O catálogo contém os dados necessários para desenhar os cartões.
- * Os manifestos individuais são carregados separadamente.
+ * The catalog contains the data needed to draw the cards.
+ * Individual manifests are loaded separately.
  */
 async function loadCatalog() {
     const catalog = await fetchJson(CATALOG_URL);
@@ -123,8 +123,8 @@ async function loadCatalog() {
 }
 
 /*
- * Carrega um manifesto apenas quando necessário.
- * A Promise é compartilhada para evitar requisições duplicadas.
+ * Loads a manifest only when needed.
+ * The promise is shared to avoid duplicate requests.
  */
 async function loadManifest(item) {
     if (!item) return null;
@@ -153,8 +153,8 @@ async function loadManifest(item) {
 }
 
 /*
- * Carrega vários manifestos em paralelo.
- * Itens repetidos são removidos antes das requisições.
+ * Loads several manifests in parallel.
+ * Duplicate items are removed before the requests.
  */
 async function loadManifests(items) {
     const unique = [
@@ -178,19 +178,19 @@ async function installedMap() {
 
 const PERMISSION_INFO = {
     'audio:record': {
-        title: 'Gravação de áudio (Microfone)',
-        description: 'Permite capturar áudio pelo microfone para gravar anotações de voz.'
+        title: 'Audio recording (microphone)',
+        description: 'Allows capturing audio from the microphone to record voice notes.'
     },
     'storage:local': {
         title: 'Armazenamento local (IndexedDB)',
         description: 'Permite salvar, listar e excluir arquivos e dados deste app neste navegador.'
     },
     'audio:download': {
-        title: 'Exportar gravações',
-        description: 'Permite baixar os arquivos de áudio gravados para o seu dispositivo.'
+        title: 'Export recordings',
+        description: 'Allows downloading recorded audio files to your device.'
     },
     'files:image': {
-        title: 'Seleção de imagem',
+        title: 'Image selection',
         description: 'Permite escolher uma imagem (PNG, JPEG ou WebP) filtrada pelo SDK.'
     },
     'image:download': {
@@ -198,19 +198,19 @@ const PERMISSION_INFO = {
         description: 'Permite exportar a imagem com efeitos aplicados para o seu dispositivo.'
     },
     'files:text': {
-        title: 'Seleção e leitura de arquivos de texto',
+        title: 'Text file selection and reading',
         description: 'Permite escolher um arquivo de texto (TXT, MD, JSON, CSV, XML, HTML, CSS ou JS) armazenado no dispositivo.'
     },
     'files:download': {
         title: 'Exportar arquivos',
-        description: 'Permite gerar e baixar arquivos de texto ou dados criados pelo aplicativo para o seu dispositivo.'
+        description: 'Allows generating and downloading text or data files created by the app to your device.'
     }
 };
 
 function describePermission(code) {
     return PERMISSION_INFO[code] || {
         title: code,
-        description: 'Permissão declarada pelo aplicativo.'
+        description: 'Permission declared by the app.'
     };
 }
 
@@ -291,7 +291,7 @@ async function openPlugin(item) {
     toggleDetailModal(false);
     toggleInstalledModal(false);
 
-    // Ponto de integração: o SDK do portal assume a abertura (painel ou tela cheia) a partir daqui.
+    // Integration point: the portal SDK takes over opening (panel or full screen) from here.
     document.dispatchEvent(new CustomEvent('pluggeding:open', {
         detail: { key: item.key, manifest: item.manifest, granted }
     }));
@@ -317,7 +317,7 @@ function actionButtons(item, installed, sizeClass = 'btn-sm', secondaryClass = '
         const installBtn = el('button', {
             type: 'button',
             class: `btn btn-play ${sizeClass}`,
-            text: 'Instalar'
+            text: 'Install'
         });
 
         installBtn.addEventListener('click', event => {
@@ -331,13 +331,13 @@ function actionButtons(item, installed, sizeClass = 'btn-sm', secondaryClass = '
     const openBtn = el('button', {
         type: 'button',
         class: `btn btn-play ${sizeClass}`,
-        text: 'Abrir'
+        text: 'Open'
     });
 
     const removeBtn = el('button', {
         type: 'button',
         class: `btn btn-outline-danger ${sizeClass} ${secondaryClass}`.trim(),
-        text: 'Desinstalar'
+        text: 'Uninstall'
     });
 
     openBtn.addEventListener('click', event => {
@@ -357,8 +357,8 @@ function infoButton(item, extraClass = '') {
     const btn = el('button', {
         type: 'button',
         class: `store-info-btn ${extraClass}`.trim(),
-        'aria-label': `Detalhes e permissões de ${item.manifest?.name || item.key || 'aplicativo'}`,
-        title: 'Detalhes e permissões'
+        'aria-label': `Details and permissions for ${item.manifest?.name || item.key || 'app'}`,
+        title: 'Details and permissions'
     }, [
         svgEl('<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>')
     ]);
@@ -529,7 +529,7 @@ function renderCategories() {
     };
 
     root.replaceChildren(
-        tab(null, 'Todos'),
+        tab(null, 'All'),
         ...categories.map(c => tab(c, categoryLabel(c)))
     );
 }
@@ -562,7 +562,7 @@ function filteredItems() {
 
 /*
  * Observa o elemento no final da listagem.
- * Quando ele se aproxima da área visível, carrega a próxima página.
+ * When it gets close to the visible area, loads the next page.
  */
 function observeNextPage() {
     const sentinel = document.getElementById('grid-sentinel');
@@ -576,7 +576,7 @@ function observeNextPage() {
     state.intersectionObserver?.disconnect();
 
     if (!('IntersectionObserver' in window)) {
-        sentinel.textContent = 'Carregar mais aplicativos';
+        sentinel.textContent = 'Load more apps';
         sentinel.setAttribute('role', 'button');
         sentinel.tabIndex = 0;
 
@@ -729,7 +729,7 @@ function openPermissionModal(item, openAfter) {
             el('div', { class: 'font-weight-bold', text: name }),
             el('div', {
                 class: 'small text-muted',
-                text: 'Conceda as permissões necessárias para continuar.'
+                text: 'Grant the required permissions to continue.'
             })
         ])
     ]);
@@ -737,20 +737,20 @@ function openPermissionModal(item, openAfter) {
     const warning = el('p', {
         class: 'small text-danger mb-3',
         text: required.length
-            ? 'Todas as permissões essenciais são obrigatórias para instalar este aplicativo.'
+            ? 'All essential permissions are required to install this app.'
             : ''
     });
 
     const confirmBtn = el('button', {
         type: 'button',
         class: 'btn btn-play',
-        text: openAfter ? 'Autorizar e abrir' : 'Confirmar e instalar'
+        text: openAfter ? 'Allow and open' : 'Confirm and install'
     });
 
     const cancelBtn = el('button', {
         type: 'button',
         class: 'btn btn-outline-secondary mr-2',
-        text: 'Recusar'
+        text: 'Deny'
     });
 
     function syncState() {
@@ -799,14 +799,14 @@ function openPermissionModal(item, openAfter) {
     }
 
     const reqGroup = buildGroup(
-        'Permissões essenciais (obrigatórias)',
+        'Essential permissions (required)',
         required,
         selectedRequired,
         true
     );
 
     const optGroup = buildGroup(
-        'Permissões opcionais (você escolhe)',
+        'Optional permissions (your choice)',
         optional,
         selectedOptional,
         false
@@ -859,7 +859,7 @@ function optionalPermissionsEditor(item, installedRecord, onUpdated) {
 
         const statusText = el('span', {
             class: cb.checked ? 'text-success' : 'text-muted',
-            text: cb.checked ? ' · Concedida' : ' · Não concedida'
+            text: cb.checked ? ' · Granted' : ' · Not granted'
         });
 
         cb.addEventListener('change', async () => {
@@ -869,7 +869,7 @@ function optionalPermissionsEditor(item, installedRecord, onUpdated) {
             const updated = await updatePermissions(item, [...grantedSet]);
 
             statusText.className = cb.checked ? 'text-success' : 'text-muted';
-            statusText.textContent = cb.checked ? ' · Concedida' : ' · Não concedida';
+            statusText.textContent = cb.checked ? ' · Granted' : ' · Not granted';
 
             if (onUpdated && updated) onUpdated(updated);
         });
@@ -910,7 +910,7 @@ function permissionsList(items, emptyText, isRequired, installedRecord) {
         const info = describePermission(perm);
 
         const statusLabel = grantedSet
-            ? (grantedSet.has(perm) ? ' · Concedida' : ' · Não concedida')
+            ? (grantedSet.has(perm) ? ' · Granted' : ' · Not granted')
             : '';
 
         const statusClass = grantedSet
@@ -936,11 +936,11 @@ function renderDetailModal(item, installedRecord) {
 
     const installed = Boolean(installedRecord);
     const name = item.manifest?.name || item.key || 'Aplicativo';
-    const description = item.manifest?.description || item.entry.description || 'Sem descrição.';
+    const description = item.manifest?.description || item.entry.description || 'No description.';
     const author = item.manifest?.author || 'Pluggeding';
     const version = item.manifest?.version
-        ? `Versão ${item.manifest.version}`
-        : 'Versão local';
+        ? `Version ${item.manifest.version}`
+        : 'Local version';
 
     const permissions = item.manifest?.permissions || {
         required: [],
@@ -992,7 +992,7 @@ function renderDetailModal(item, installedRecord) {
     const aboutSection = el('div', { class: 'mb-4' }, [
         el('h6', {
             class: 'detail-section-label',
-            text: 'Sobre este aplicativo'
+            text: 'About this app'
         }),
         el('p', {
             class: 'text-muted mb-0',
@@ -1009,7 +1009,7 @@ function renderDetailModal(item, installedRecord) {
     }, [
         el('h6', {
             class: 'detail-section-label mb-3',
-            text: 'Segurança e permissões'
+            text: 'Security and permissions'
         }),
         el('div', { class: 'row' }, [
             el('div', {
@@ -1017,11 +1017,11 @@ function renderDetailModal(item, installedRecord) {
             }, [
                 el('div', {
                     class: 'small font-weight-bold mb-2',
-                    text: 'Permissões essenciais'
+                    text: 'Essential permissions'
                 }),
                 permissionsList(
                     permissions.required,
-                    'Nenhuma permissão essencial solicitada.',
+                    'No essential permission requested.',
                     true,
                     installedRecord
                 )
@@ -1030,12 +1030,12 @@ function renderDetailModal(item, installedRecord) {
                 el('div', {
                     class: 'small font-weight-bold mb-2',
                     text: installed && optionalEditor
-                        ? 'Permissões opcionais (gerenciar)'
-                        : 'Permissões opcionais'
+                        ? 'Optional permissions (manage)'
+                        : 'Optional permissions'
                 }),
                 optionalEditor || permissionsList(
                     permissions.optional,
-                    'Nenhuma permissão opcional declarada.',
+                    'No optional permission declared.',
                     false,
                     installedRecord
                 )
@@ -1047,7 +1047,7 @@ function renderDetailModal(item, installedRecord) {
         class: 'small text-muted d-flex flex-wrap justify-content-between pt-2'
     }, [
         el('span', {
-            text: `SDK compatível: ${item.manifest?.sdk || '>=1.0.0'}`
+            text: `Compatible SDK: ${item.manifest?.sdk || '>=1.0.0'}`
         }),
         el('span', {
             text: 'Armazenamento local neste navegador (IndexedDB)'
@@ -1121,13 +1121,13 @@ async function renderInstalledModal() {
         const open = el('button', {
             type: 'button',
             class: 'btn btn-sm btn-play',
-            text: 'Abrir'
+            text: 'Open'
         });
 
         const remove = el('button', {
             type: 'button',
             class: 'btn btn-sm btn-outline-danger',
-            text: 'Remover'
+            text: 'Remove'
         });
 
         open.addEventListener('click', () => {
@@ -1152,7 +1152,7 @@ async function renderInstalledModal() {
                 type: 'button',
                 class: 'btn btn-sm btn-play-outline',
                 'aria-expanded': String(isOpen),
-                text: optional.length ? 'Permissões' : 'Ver permissões'
+                text: optional.length ? 'Permissions' : 'View permissions'
             });
 
             const optEditor = optionalPermissionsEditor(item, record, updated => {
@@ -1169,14 +1169,14 @@ async function renderInstalledModal() {
                 ...(optional.length ? [
                     el('div', {
                         class: 'small font-weight-bold mb-2',
-                        text: 'Permissões opcionais (ative ou desative quando quiser)'
+                        text: 'Optional permissions (turn on or off at any time)'
                     }),
                     optEditor
                 ] : []),
                 ...(required.length ? [
                     el('div', {
                         class: `small font-weight-bold ${optional.length ? 'mt-3 ' : ''}mb-2`,
-                        text: 'Permissões essenciais (obrigatórias)'
+                        text: 'Essential permissions (required)'
                     }),
                     permissionsList(required, '', true, record)
                 ] : [])
@@ -1326,7 +1326,7 @@ async function startIndex() {
         renderCategories();
         showStatus('');
 
-        // Exibe imediatamente os cartões usando os metadados do catálogo.
+        // Show the cards immediately using the catalog metadata.
         await renderStore();
 
         const byKey = new Map(items.map(item => [item.key, item]));
@@ -1341,7 +1341,7 @@ async function startIndex() {
         // Atualiza os destaques com os dados completos.
         await renderStore();
 
-        // Depois: manifestos da primeira página, sem bloquear a interface.
+        // Then: manifests for the first page, without blocking the interface.
         loadManifests(items.slice(0, PAGE_SIZE)).then(() => {
             renderStore();
         });
@@ -1359,7 +1359,7 @@ function authRow(item, selected) {
         type: 'button',
         class: `auth-check ${selected ? 'selected' : ''}`,
         'aria-pressed': String(selected),
-        'aria-label': `Autorizar ${name}`
+        'aria-label': `Allow ${name}`
     });
 
     const row = el('li', {
@@ -1472,7 +1472,7 @@ async function startAuth() {
         await loadManifests(source);
 
         document.getElementById('auth-subtitle').textContent = hasRecord
-            ? 'Seus aplicativos instalados'
+            ? 'Your installed apps'
             : 'Aplicativos em destaque';
 
         document.getElementById('auth-list').replaceChildren(

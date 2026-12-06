@@ -5,12 +5,12 @@
     @copyright Copyright (c) 2026 Lauro Moraes - [https://github.com/subversivo58]
 -->
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en-US">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Pluggeding — Loja de Apps</title>
-        <meta name="description" content="Loja web de aplicativos e plugins locais Pluggeding.">
+        <meta name="description" content="Pluggeding web store for local apps and plugins.">
         <link rel="icon" href="favicon.ico">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,12 +65,12 @@
 
                 <section class="mb-4">
                     <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-3">
-                        <h2 class="store-section-title mb-2 mb-md-0">Explorar aplicativos</h2>
+                        <h2 class="store-section-title mb-2 mb-md-0">Explore apps</h2>
                         <div id="categories" class="store-categories d-flex align-items-center" role="tablist" aria-label="Categorias"></div>
                     </div>
                     <div id="grid" class="store-app-grid"></div>
                     <div id="grid-empty" class="store-empty d-none text-center py-5">
-                        <p class="text-muted mb-3">Nenhum aplicativo encontrado para este filtro.</p>
+                        <p class="text-muted mb-3">No apps found for this filter.</p>
                         <button id="grid-reset" type="button" class="btn btn-sm btn-play-outline">Ver todos os apps</button>
                     </div>
                 </section>
@@ -106,8 +106,8 @@
                     <div class="modal-body p-0">
                         <div id="installed-list" class="store-installed-list"></div>
                         <div id="installed-empty" class="text-center py-5 px-3 d-none">
-                            <p class="text-muted mb-1">Nenhum aplicativo instalado ainda.</p>
-                            <small class="text-muted">Clique em Instalar em qualquer app da loja para adicioná-lo aqui.</small>
+                            <p class="text-muted mb-1">No apps installed yet.</p>
+                            <small class="text-muted">Click Install on any app in the store to add it here.</small>
                         </div>
                     </div>
                 </div>
@@ -119,7 +119,7 @@
             <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
                 <div class="modal-content store-modal-content">
                     <div class="modal-header store-modal-header">
-                        <h5 id="detail-title" class="modal-title mb-0">Detalhes do aplicativo</h5>
+                        <h5 id="detail-title" class="modal-title mb-0">App details</h5>
                         <button id="detail-close" type="button" class="close" aria-label="Fechar">&times;</button>
                     </div>
                     <div id="detail-body" class="modal-body p-3 p-md-4"></div>
@@ -133,8 +133,8 @@
                 <div class="modal-content store-modal-content">
                     <div class="modal-header store-modal-header">
                         <div>
-                            <h5 id="perm-title" class="modal-title mb-0">Permissões do aplicativo</h5>
-                            <small class="text-muted">Revise e conceda as permissões antes de instalar</small>
+                            <h5 id="perm-title" class="modal-title mb-0">App permissions</h5>
+                            <small class="text-muted">Review and grant the permissions before installing</small>
                         </div>
                         <button id="perm-close" type="button" class="close" aria-label="Fechar">&times;</button>
                     </div>

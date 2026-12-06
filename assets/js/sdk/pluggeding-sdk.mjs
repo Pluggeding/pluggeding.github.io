@@ -6,28 +6,65 @@
  */
 import MISH from '../lib/AwesomeIndexedDB.mjs';
 
+/**
+ * Time, in milliseconds, the host waits for the plugin's `ready` message before it ends the instance.
+ */
 const HANDSHAKE_TIMEOUT_MS = 10000;
+/**
+ * Name of the IndexedDB database used by the portal.
+ */
 const DB_NAME = 'pluggeding';
+/**
+ * Object stores created on first open: `plugins` (installed plugins) and `preferences` (user settings).
+ */
 const STORES = [{ tbn: 'plugins' }, { tbn: 'preferences' }];
+/**
+ * Map of running plugin instances, keyed by instance id. Lives only in memory for the current page load.
+ */
 const instances = new Map();
+/**
+ * AwesomeIndexedDB instance bound to `DB_NAME` (version 1, fixed).
+ */
 const storage = MISH(DB_NAME, 1, false);
+/**
+ * Cached database connection, opened on first use.
+ */
 let dbConn = null;
 
+/**
+ * Returns the shared database connection, opening it on first use.
+ * @returns {Promise<object>} Database connection from the storage library.
+ */
 async function getDb() {
     if (!dbConn) dbConn = await storage.open(STORES);
     return dbConn;
 }
 
+/**
+ * Generates a URL-safe random token from the Web Crypto API.
+ * @param {number} bytes Number of random bytes. Default 24.
+ * @returns {string} Base64url token.
+ */
 function randomToken(bytes = 24) {
     const values = new Uint8Array(bytes);
     crypto.getRandomValues(values);
     return btoa(String.fromCharCode(...values)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
+/**
+ * Escapes text so it can be placed inside HTML attributes or elements.
+ * @param {string} text Text to escape.
+ * @returns {string} Escaped text.
+ */
 function escapeHtml(text) {
     return String(text).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 }
 
+/**
+ * Builds the base URL of a plugin from its manifest `source` (host, protocol and path).
+ * @param {object} manifest Plugin manifest.
+ * @returns {string} Base URL that ends with `/`.
+ */
 function baseUrl(manifest) {
     const source = manifest?.source || {};
     if (!source.host || /^(127\.0\.0\.1|localhost)(:\d+)?$/i.test(source.host)) {
@@ -38,25 +75,45 @@ function baseUrl(manifest) {
     return `${protocol}://${source.host}${source.path}`;
 }
 
+/**
+ * Tells whether a base URL belongs to the portal origin (used by local tests).
+ * @param {string} base Base URL to check.
+ * @returns {boolean} True when the base is on the same origin.
+ */
 function isSameOriginBase(base) {
     return base.startsWith(`${window.location.origin}/`) || base === window.location.origin;
 }
 
+/**
+ * Downloads a text resource.
+ * @param {string} url Absolute URL to download.
+ * @returns {Promise<string>} Response body as text. Throws on HTTP errors.
+ */
 async function fetchText(url) {
     const response = await fetch(url, { cache: 'no-cache' });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.text();
 }
 
+/**
+ * Converts a Blob into a `data:` URL.
+ * @param {Blob} blob Blob to convert.
+ * @returns {Promise<string>} Data URL.
+ */
 function blobToDataUrl(blob) {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onloadend = () => resolve(String(reader.result || ''));
-        reader.onerror = () => reject(new Error('Falha ao ler o áudio gravado.'));
+        reader.onerror = () => reject(new Error('Failed to read the recorded audio.'));
         reader.readAsDataURL(blob);
     });
 }
 
+/**
+ * Reads a Blob as text.
+ * @param {Blob} blob Blob to read.
+ * @returns {Promise<string>} File contents.
+ */
 function blobToText(blob) {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -66,8 +123,17 @@ function blobToText(blob) {
     });
 }
 
+/**
+ * Maximum size, in bytes, of a text file a plugin may pick (10 MB).
+ */
 const MAX_TEXT_FILE_BYTES = 10 * 1024 * 1024;
+/**
+ * Maximum size, in bytes, of a file a plugin may export (20 MB).
+ */
 const MAX_DOWNLOAD_BYTES = 20 * 1024 * 1024;
+/**
+ * Map from allowed text file extensions to their MIME types.
+ */
 const TEXT_EXT_TO_MIME = {
     '.txt': 'text/plain',
     '.md': 'text/markdown',
@@ -81,7 +147,13 @@ const TEXT_EXT_TO_MIME = {
     '.js': 'text/javascript',
     '.mjs': 'text/javascript'
 };
+/**
+ * Set of extensions accepted by the text file picker.
+ */
 const ALLOWED_TEXT_EXTENSIONS = new Set(Object.keys(TEXT_EXT_TO_MIME));
+/**
+ * Set of MIME types accepted for text files.
+ */
 const ALLOWED_TEXT_MIMES = new Set([
     'text/plain',
     'text/markdown',
@@ -98,8 +170,16 @@ const ALLOWED_TEXT_MIMES = new Set([
     'application/javascript',
     'application/x-javascript'
 ]);
+/**
+ * Validates a MIME type string before it is used for a download.
+ */
 const MIME_TYPE_REGEX = /^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+(\s*;\s*[a-z0-9-]+=(?:[a-z0-9._-]+|"[^"]*"))*$/i;
 
+/**
+ * Checks whether a file can be used as a text file, by extension and MIME type.
+ * @param {File} file File to check.
+ * @returns {boolean} True when the file is allowed.
+ */
 function isAllowedTextFile(file) {
     const rawMime = String(file?.type || '').split(';')[0].trim().toLowerCase();
     const extMatch = /\.([a-z0-9]+)$/i.exec(file?.name || '');
@@ -125,16 +205,31 @@ function isAllowedTextFile(file) {
     };
 }
 
+/**
+ * Keeps only safe characters in a file name, so a plugin cannot choose a path.
+ * @param {string} name Requested file name.
+ * @param {string} fallback Name used when the requested one is empty. Default `arquivo.txt`.
+ * @returns {string} Safe file name.
+ */
 function sanitizeFilename(name, fallback = 'arquivo.txt') {
     const base = String(name || fallback).split(/[\\/]/).pop() || fallback;
     const cleaned = base.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/^\.+/, '');
     return cleaned || fallback;
 }
 
+/**
+ * Returns the panel element that holds the mounted plugin.
+ * @returns {HTMLElement|null} The `#plugin-slot` element.
+ */
 function slot() {
     return document.getElementById('plugin-slot');
 }
 
+/**
+ * Replaces the panel content with a short message.
+ * @param {string} text Message to show.
+ * @returns {void}
+ */
 function showMessage(text) {
     const node = slot();
     if (!node) return;
@@ -146,8 +241,7 @@ function showMessage(text) {
 }
 
 /**
- * Communication script placed inline in the srcdoc. It answers the handshake and
- * exposes window.pluggeding (post, storage, audio, download) for the plugin.
+ * Inline script placed in the plugin's `srcdoc`. It answers the handshake, exposes `window.pluggeding` to the plugin and forwards RPC calls. `__NONCE__` is replaced before use.
  */
 const COMM_SCRIPT = `(() => {
     const NONCE = "__NONCE__";
@@ -158,7 +252,7 @@ const COMM_SCRIPT = `(() => {
     function callRpc(action, payload = {}) {
         return new Promise((resolve, reject) => {
             if (!activePort) {
-                reject(new Error("Canal Pluggeding indisponível."));
+                reject(new Error("Pluggeding channel unavailable."));
                 return;
             }
             const id = "rpc-" + (nextRpc++);
@@ -212,13 +306,21 @@ const COMM_SCRIPT = `(() => {
                 if (!entry) return;
                 pending.delete(data.id);
                 if (data.ok) entry.resolve(data.result);
-                else entry.reject(new Error(data.error || "Operação negada."));
+                else entry.reject(new Error(data.error || "Operation denied."));
             }
         };
         port.postMessage({ type: "ready" });
     });
 })();`;
 
+/**
+ * Builds the complete `srcdoc` document for a plugin: CSP, loading mask, communication script and the plugin entry.
+ * @param {object} manifest Plugin manifest.
+ * @param {string} instanceId Instance id used for the container.
+ * @param {string} nonce One-time handshake nonce.
+ * @param {object|null} inlineAssets Reserved. Always null: plugin code is loaded by URL.
+ * @returns {string} HTML document.
+ */
 function buildSrcdoc(manifest, instanceId, nonce, inlineAssets = null) {
     const base = baseUrl(manifest);
     const title = escapeHtml(manifest?.name || 'Plugin');
@@ -231,7 +333,7 @@ function buildSrcdoc(manifest, instanceId, nonce, inlineAssets = null) {
         : `<script type="module" src="${escapeHtml(base + (manifest?.entry || 'index.mjs'))}"></script>`;
 
     return `<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en-US">
     <head>
         <meta charset="UTF-8">
         <meta http-equiv="Content-Security-Policy" content="${csp}">
@@ -248,6 +350,11 @@ function buildSrcdoc(manifest, instanceId, nonce, inlineAssets = null) {
 </html>`;
 }
 
+/**
+ * Stops the microphone and the recorder of an instance, if they are running.
+ * @param {object} instance Plugin instance.
+ * @returns {void}
+ */
 function stopRecorderResources(instance) {
     if (!instance?.recording) return;
     const { recorder, stream } = instance.recording;
@@ -260,6 +367,12 @@ function stopRecorderResources(instance) {
     instance.recording = null;
 }
 
+/**
+ * Ends a plugin instance: closes its port, removes its iframe and shows an optional message.
+ * @param {string} id Instance id.
+ * @param {string|null} reason Message to show in the panel, or null.
+ * @returns {void}
+ */
 function endInstance(id, reason) {
     const instance = instances.get(id);
     if (!instance) return;
@@ -271,22 +384,41 @@ function endInstance(id, reason) {
     if (reason) showMessage(reason);
 }
 
+/**
+ * Throws if the instance was not granted a permission.
+ * @param {object} instance Plugin instance.
+ * @param {string} perm Permission code, for example `storage:local`.
+ * @returns {void}
+ */
 function requirePermission(instance, perm) {
     if (!instance.granted.includes(perm)) {
-        throw new Error(`Permissão "${perm}" não concedida.`);
+        throw new Error(`Permission "${perm}" not granted.`);
     }
 }
 
+/**
+ * Like `requirePermission`, but asks the user first when the permission is not granted yet.
+ * @param {object} instance Plugin instance.
+ * @param {string} perm Permission code.
+ * @returns {Promise<void>}
+ */
 async function ensurePermission(instance, perm) {
     requirePermission(instance, perm);
     const conn = await getDb();
     const row = await conn.read({ tbn: 'plugins', tbk: instance.key, method: 'one' });
     if (row && (!Array.isArray(row.granted) || !row.granted.includes(perm))) {
         instance.granted = Array.isArray(row.granted) ? [...row.granted] : [];
-        throw new Error(`Permissão "${perm}" não concedida.`);
+        throw new Error(`Permission "${perm}" not granted.`);
     }
 }
 
+/**
+ * Handles one RPC request from a plugin and returns its result.
+ * @param {object} instance Plugin instance.
+ * @param {string} action RPC action, for example `storage:get`.
+ * @param {object} payload Arguments sent by the plugin.
+ * @returns {Promise<any>} Result sent back to the plugin.
+ */
 async function handleRpc(instance, action, payload = {}) {
     if (action === 'storage:get') {
         await ensurePermission(instance, 'storage:local');
@@ -316,7 +448,7 @@ async function handleRpc(instance, action, payload = {}) {
         await ensurePermission(instance, 'audio:record');
         stopRecorderResources(instance);
         if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-            throw new Error('Gravação de áudio não suportada neste navegador.');
+            throw new Error('Audio recording is not supported in this browser.');
         }
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const chunks = [];
@@ -326,7 +458,7 @@ async function handleRpc(instance, action, payload = {}) {
         };
         const stoppedPromise = new Promise((resolve, reject) => {
             recorder.onstop = () => resolve();
-            recorder.onerror = event => reject(event.error || new Error('Erro durante a gravação.'));
+            recorder.onerror = event => reject(event.error || new Error('Error during recording.'));
         });
         recorder.start();
         instance.recording = { recorder, stream, chunks, stoppedPromise, startedAt: Date.now() };
@@ -336,7 +468,7 @@ async function handleRpc(instance, action, payload = {}) {
     if (action === 'audio:stop') {
         await ensurePermission(instance, 'audio:record');
         const rec = instance.recording;
-        if (!rec) throw new Error('Nenhuma gravação ativa.');
+        if (!rec) throw new Error('No active recording.');
         const durationSec = Math.max(1, Math.round((Date.now() - rec.startedAt) / 1000));
         const mimeType = rec.recorder.mimeType || 'audio/webm';
         if (rec.recorder.state !== 'inactive') rec.recorder.stop();
@@ -358,7 +490,7 @@ async function handleRpc(instance, action, payload = {}) {
         await ensurePermission(instance, 'audio:download');
         const dataUrl = String(payload.dataUrl || '');
         if (!dataUrl.startsWith('data:audio/')) {
-            throw new Error('Arquivo de áudio inválido para download.');
+            throw new Error('Invalid audio file for download.');
         }
         const filename = sanitizeFilename(payload.filename, 'nota-de-voz.webm');
         const link = document.createElement('a');
@@ -398,7 +530,7 @@ async function handleRpc(instance, action, payload = {}) {
                     return;
                 }
                 if (!allowedTypes.has(file.type)) {
-                    reject(new Error('Tipo de arquivo não aceito pelo SDK. Use PNG, JPEG ou WebP.'));
+                    reject(new Error('File type not accepted by the SDK. Use PNG, JPEG or WebP.'));
                     return;
                 }
                 if (file.size > 10 * 1024 * 1024) {
@@ -422,7 +554,7 @@ async function handleRpc(instance, action, payload = {}) {
         await ensurePermission(instance, 'image:download');
         const dataUrl = String(payload.dataUrl || '');
         if (!dataUrl.startsWith('data:image/')) {
-            throw new Error('Imagem inválida para download.');
+            throw new Error('Invalid image for download.');
         }
         const filename = sanitizeFilename(payload.filename, 'imagem-editada.png');
         const link = document.createElement('a');
@@ -462,7 +594,7 @@ async function handleRpc(instance, action, payload = {}) {
                 }
                 const check = isAllowedTextFile(file);
                 if (!check.ok) {
-                    reject(new Error('Tipo de arquivo não aceito pelo SDK. Use TXT, MD, JSON, CSV, XML, HTML, CSS ou JS.'));
+                    reject(new Error('File type not accepted by the SDK. Use TXT, MD, JSON, CSV, XML, HTML, CSS or JS.'));
                     return;
                 }
                 if (file.size > MAX_TEXT_FILE_BYTES) {
@@ -486,17 +618,17 @@ async function handleRpc(instance, action, payload = {}) {
         await ensurePermission(instance, 'files:download');
         const rawContent = payload.content;
         if (typeof rawContent !== 'string' && !(rawContent instanceof Uint8Array) && !(rawContent instanceof ArrayBuffer)) {
-            throw new Error('Conteúdo inválido para exportação.');
+            throw new Error('Invalid content for export.');
         }
         const mimeType = payload.mimeType === undefined || payload.mimeType === null || String(payload.mimeType).trim() === ''
             ? 'text/plain;charset=utf-8'
             : String(payload.mimeType).trim();
         if (!MIME_TYPE_REGEX.test(mimeType)) {
-            throw new Error('Tipo MIME inválido para exportação.');
+            throw new Error('Invalid MIME type for export.');
         }
         const blob = new Blob([rawContent], { type: mimeType });
         if (blob.size > MAX_DOWNLOAD_BYTES) {
-            throw new Error('Arquivo excede o limite máximo de exportação do SDK.');
+            throw new Error('File exceeds the SDK export size limit.');
         }
         const filename = sanitizeFilename(payload.filename, 'arquivo.txt');
         const objectUrl = URL.createObjectURL(blob);
@@ -513,9 +645,15 @@ async function handleRpc(instance, action, payload = {}) {
         return true;
     }
 
-    throw new Error(`Ação desconhecida: ${action}`);
+    throw new Error(`Unknown action: ${action}`);
 }
 
+/**
+ * Handles a message received on the plugin's private port.
+ * @param {string} id Instance id.
+ * @param {object} message Message data.
+ * @returns {void}
+ */
 function onPluginMessage(id, message) {
     const instance = instances.get(id);
     if (!instance) return;
@@ -540,6 +678,11 @@ function onPluginMessage(id, message) {
     }
 }
 
+/**
+ * Handles `pluggeding:hello` messages. Accepts only the first valid nonce from the plugin's own window.
+ * @param {MessageEvent} event Window message event.
+ * @returns {void}
+ */
 function onWindowMessage(event) {
     if (!event.data || event.data.type !== 'pluggeding:hello') return;
     for (const [id, instance] of instances) {
@@ -555,14 +698,15 @@ function onWindowMessage(event) {
 }
 
 /**
- * Mounts a plugin in the panel slot. Only one instance exists at a time.
- * @param {{ key: string, manifest: object|null, granted?: string[] }} detail
+ * Mounts a plugin in the panel. Only one instance exists at a time: a new mount ends the previous one.
+ * @param {object} detail Object with `key`, `manifest` and optional `granted` permissions.
+ * @returns {Promise<void>}
  */
 export async function mountPlugin(detail) {
     const { key, manifest, granted: requestedGranted } = detail || {};
     destroyAll();
     if (!manifest) {
-        showMessage('Não foi possível iniciar o aplicativo.');
+        showMessage('Could not start the app.');
         return;
     }
 
@@ -570,7 +714,7 @@ export async function mountPlugin(detail) {
     const required = manifest.permissions?.required || [];
     const missingRequired = required.filter(perm => !granted.includes(perm));
     if (missingRequired.length > 0) {
-        showMessage(`Permissões essenciais não concedidas: ${missingRequired.join(', ')}.`);
+        showMessage(`Required permissions not granted: ${missingRequired.join(', ')}.`);
         return;
     }
 
@@ -591,26 +735,34 @@ export async function mountPlugin(detail) {
     const instance = { key, iframe, nonce, port: null, granted, state: 'starting', timer: null, recording: null };
     instances.set(id, instance);
 
-    // O plugin é carregado por URL do próprio repositório (jsDelivr); nada é embutido nem convertido em blob.
+    // The plugin is loaded by URL from its own repository (jsDelivr); nothing is inlined or converted to a blob.
     const inlineAssets = null;
     iframe.srcdoc = buildSrcdoc(manifest, id, nonce, inlineAssets);
     instance.timer = setTimeout(() => {
-        if (instance.state === 'starting') endInstance(id, 'O aplicativo demorou demais para iniciar.');
+        if (instance.state === 'starting') endInstance(id, 'The app took too long to start.');
     }, HANDSHAKE_TIMEOUT_MS);
 
     let firstLoad = true;
     iframe.addEventListener('load', () => {
         if (firstLoad) { firstLoad = false; return; }
-        if (instance.state === 'ready') endInstance(id, 'O aplicativo foi encerrado.');
+        if (instance.state === 'ready') endInstance(id, 'The app was closed.');
     });
     slot()?.replaceChildren(iframe);
 }
 
+/**
+ * Ends every running instance and clears the panel.
+ * @returns {void}
+ */
 export function destroyAll() {
     for (const id of [...instances.keys()]) endInstance(id, null);
     slot()?.replaceChildren();
 }
 
+/**
+ * Starts the SDK: listens for handshake messages and for panel events. Call it once per page.
+ * @returns {void}
+ */
 export function initSdk() {
     window.addEventListener('message', onWindowMessage);
     document.addEventListener('pluggeding:panel-open', event => mountPlugin(event.detail));
