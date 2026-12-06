@@ -37,7 +37,7 @@ const state = {
     loadingMore: false
 };
 
-const auth = { nonce: null, replyOrigin: null, originPromise: null, resolveOrigin: null, selected: new Set(), grants: new Map(), authorizations: new Map() };
+const auth = { nonce: null, replyOrigin: null, originPromise: null, resolveOrigin: null, installedPluginKeys: null, selected: new Set(), grants: new Map(), authorizations: new Map() };
 
 async function db() {
     if (!connection) connection = await storage.open(STORES);
@@ -181,13 +181,30 @@ function hostAuthorizationKey(origin, key) {
     return `host-authorization:${encodeURIComponent(origin)}:${key}`;
 }
 
-async function hostAuthorizationMap(origin) {
+async function hostAuthorizationMap(origin, installedKeys) {
     if (!origin) return new Map();
+
     const conn = await db();
     const rows = await conn.read({ tbn: 'preferences', method: 'all' });
     const prefix = `host-authorization:${encodeURIComponent(origin)}:`;
-    return new Map((Array.isArray(rows) ? rows : [])
-        .filter(row => row && typeof row.key === 'string' && row.key.startsWith(prefix))
+    const records = (Array.isArray(rows) ? rows : [])
+        .filter(row => row && typeof row.key === 'string' && row.key.startsWith(prefix));
+
+    // Reconcile saved authorizations against the host's current installations.
+    // An empty array is meaningful: the host currently has no installed plugins.
+    if (Array.isArray(installedKeys)) {
+        const installed = new Set(installedKeys.filter(key => typeof key === 'string'));
+        const obsolete = records
+            .filter(row => typeof row.pluginKey === 'string' && !installed.has(row.pluginKey))
+            .map(row => ({ tbn: 'preferences', tbk: row.key }));
+
+        if (obsolete.length) await conn.delete(obsolete);
+        return new Map(records
+            .filter(row => installed.has(row.pluginKey))
+            .map(row => [row.pluginKey, row]));
+    }
+
+    return new Map(records
         .map(row => [row.pluginKey, row])
         .filter(([key]) => typeof key === 'string'));
 }
@@ -1604,6 +1621,9 @@ function onAuthMessage(event) {
 
     auth.nonce = data.nonce;
     auth.replyOrigin = event.origin;
+    auth.installedPluginKeys = Array.isArray(data.installedPluginKeys)
+        ? [...new Set(data.installedPluginKeys.filter(key => typeof key === 'string' && key.trim()))]
+        : null;
     auth.resolveOrigin?.(event.origin);
     auth.resolveOrigin = null;
 }
@@ -1641,7 +1661,10 @@ async function startAuth() {
     try {
         if (auth.originPromise) {
             await auth.originPromise;
-            auth.authorizations = await hostAuthorizationMap(auth.replyOrigin);
+            auth.authorizations = await hostAuthorizationMap(
+                auth.replyOrigin,
+                auth.installedPluginKeys
+            );
         }
 
         const { catalog, items } = await loadCatalog();
