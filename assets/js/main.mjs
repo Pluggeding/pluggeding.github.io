@@ -1515,6 +1515,18 @@ function onAuthMessage(event) {
 async function startAuth() {
     document.getElementById('auth-allow').addEventListener('click', onAuthorize);
 
+    document.getElementById('perm-close')?.addEventListener('click', () => {
+        togglePermModal(false);
+    });
+
+    document.getElementById('perm-backdrop')?.addEventListener('click', () => {
+        togglePermModal(false);
+    });
+
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') togglePermModal(false);
+    });
+
     document.getElementById('auth-deny').addEventListener('click', () => {
         reply([]);
     });
