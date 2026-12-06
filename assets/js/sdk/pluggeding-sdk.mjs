@@ -252,6 +252,7 @@ let sdkInitialized = false;
 
 function ensurePanel() {
     let node = document.getElementById('plugin-panel');
+    node?.classList.add('pluggeding-panel');
     if (!node) {
         node = document.createElement('aside');
         node.id = 'plugin-panel';
