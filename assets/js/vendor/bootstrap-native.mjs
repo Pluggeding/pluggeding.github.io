@@ -1,14 +1,29 @@
-/*!
+/**!
   * Native JavaScript for Bootstrap v3.0.0 (https://thednp.github.io/bootstrap.native/)
   * Copyright 2015-2020 © dnp_theme
   * Licensed under MIT (https://github.com/thednp/bootstrap.native/blob/master/LICENSE)
+ * @param {*} element - Parameter value.
+ * @param {*} classNAME - Parameter value.
+ * @returns {*} Return value.
   */
 function addClass(element,classNAME) {
   element.classList.add(classNAME);
 }
+/**
+ * Remove class.
+ * @param {*} element - Parameter value.
+ * @param {*} classNAME - Parameter value.
+ * @returns {*} Return value.
+ */
 function removeClass(element,classNAME) {
   element.classList.remove(classNAME);
 }
+/**
+ * Has class.
+ * @param {*} element - Parameter value.
+ * @param {*} classNAME - Parameter value.
+ * @returns {*} Return value.
+ */
 function hasClass(element,classNAME) {
   return element.classList.contains(classNAME);
 }
@@ -16,14 +31,38 @@ function hasClass(element,classNAME) {
 var mouseEvents = { down: 'mousedown', up: 'mouseup' };
 var touchEvents = { start: 'touchstart', end: 'touchend', move:'touchmove', cancel:'touchcancel' };
 var mouseHover = ('onmouseleave' in document) ? [ 'mouseenter', 'mouseleave'] : [ 'mouseover', 'mouseout' ];
+/**
+ * On.
+ * @param {*} element - Parameter value.
+ * @param {*} event - Parameter value.
+ * @param {*} handler - Parameter value.
+ * @param {*} options - Parameter value.
+ * @returns {*} Return value.
+ */
 function on (element, event, handler, options) {
   options = options || false;
   element.addEventListener(event, handler, options);
 }
+/**
+ * Off.
+ * @param {*} element - Parameter value.
+ * @param {*} event - Parameter value.
+ * @param {*} handler - Parameter value.
+ * @param {*} options - Parameter value.
+ * @returns {*} Return value.
+ */
 function off (element, event, handler, options) {
   options = options || false;
   element.removeEventListener(event, handler, options);
 }
+/**
+ * One.
+ * @param {*} element - Parameter value.
+ * @param {*} event - Parameter value.
+ * @param {*} handler - Parameter value.
+ * @param {*} options - Parameter value.
+ * @returns {*} Return value.
+ */
 function one (element, event, handler, options) {
   on(element, event, function handlerWrapper(e){
     if (e.target === element) {
@@ -32,11 +71,23 @@ function one (element, event, handler, options) {
     }
   }, options);
 }
+/**
+ * Bootstrap custom event.
+ * @param {*} eventName - Parameter value.
+ * @param {*} componentName - Parameter value.
+ * @param {*} related - Parameter value.
+ * @returns {*} Return value.
+ */
 function bootstrapCustomEvent (eventName, componentName, related) {
   var OriginalCustomEvent = new CustomEvent( eventName + '.bs.' + componentName, {cancelable: true});
   OriginalCustomEvent.relatedTarget = related;
   return OriginalCustomEvent;
 }
+/**
+ * Dispatch custom event.
+ * @param {*} customEvent - Parameter value.
+ * @returns {*} Return value.
+ */
 function dispatchCustomEvent (customEvent){
   this && this.dispatchEvent(customEvent);
 }
@@ -48,15 +99,34 @@ var supportPassive = (function () {
         result = true;
       }
     });
+/**
+ * One.
+ * @param {*} document - Parameter value.
+ * @param {*} 'DOMContentLoaded' - Parameter value.
+ * @param {*} function ( - Parameter value.
+ * @returns {*} Return value.
+ */
     one(document, 'DOMContentLoaded', function (){}, opts);
   } catch (e) {}
   return result;
 })();
 var passiveHandler = supportPassive ? { passive: true } : false;
 
+/**
+ * Get elements by class name.
+ * @param {*} element - Parameter value.
+ * @param {*} classNAME - Parameter value.
+ * @returns {*} Return value.
+ */
 function getElementsByClassName (element,classNAME) {
   return [].slice.call(element.getElementsByClassName( classNAME ));
 }
+/**
+ * Query element.
+ * @param {*} selector - Parameter value.
+ * @param {*} parent - Parameter value.
+ * @returns {*} Return value.
+ */
 function queryElement (selector, parent) {
   var lookUp = parent ? parent : document;
   return selector instanceof Element ? selector : lookUp.querySelector(selector);
@@ -65,12 +135,23 @@ function queryElement (selector, parent) {
 var supportTransitions = 'webkitTransition' in document.body.style || 'transition' in document.body.style;
 var transitionEndEvent = 'webkitTransition' in document.body.style ? 'webkitTransitionEnd' : 'transitionend';
 var transitionDuration = 'webkitTransition' in document.body.style ? 'webkitTransitionDuration' : 'transitionDuration';
+/**
+ * Get element transition duration.
+ * @param {*} element - Parameter value.
+ * @returns {*} Return value.
+ */
 function getElementTransitionDuration (element) {
   var duration = supportTransitions ? window.getComputedStyle(element)[transitionDuration] : 0;
   duration = parseFloat(duration);
   duration = typeof duration === 'number' && !isNaN(duration) ? duration * 1000 : 0;
   return duration;
 }
+/**
+ * Emulate transition end.
+ * @param {*} element - Parameter value.
+ * @param {*} handler - Parameter value.
+ * @returns {*} Return value.
+ */
 function emulateTransitionEnd (element,handler){
   var called = 0, duration = getElementTransitionDuration(element);
   duration ? one(element, transitionEndEvent, function(e){ !called && handler(e), called = 1; })
@@ -79,21 +160,43 @@ function emulateTransitionEnd (element,handler){
 
 var componentsInit = {};
 
+/**
+ * Set focus.
+ * @param {*} element - Parameter value.
+ * @returns {*} Return value.
+ */
 function setFocus (element){
   element.focus ? element.focus() : element.setActive();
 }
+/**
+ * Get scroll.
+ * @returns {*} Return value.
+ */
 function getScroll () {
   return {
     y : window.pageYOffset || document.documentElement.scrollTop,
     x : window.pageXOffset || document.documentElement.scrollLeft
   }
 }
+/**
+ * Component init.
+ * @param {*} fn - Parameter value.
+ * @returns {*} Return value.
+ */
 function componentInit(fn){
   try{ fn(); }
   catch(e){
     console.error(("BSN: " + e));
   }
 }
+/**
+ * Style tip.
+ * @param {*} link - Parameter value.
+ * @param {*} element - Parameter value.
+ * @param {*} position - Parameter value.
+ * @param {*} parent - Parameter value.
+ * @returns {*} Return value.
+ */
 function styleTip (link,element,position,parent) {
   var tipPositions = /\b(top|bottom|left|right)+/,
       elementDimensions = { w : element.offsetWidth, h: element.offsetHeight },
@@ -164,20 +267,38 @@ function styleTip (link,element,position,parent) {
   arrowLeft && (arrow.style.left = arrowLeft + 'px');
 }
 
+/**
+ * Alert.
+ * @param {*} element - Parameter value.
+ * @returns {*} Return value.
+ */
 function Alert(element) {
   var self = this;
   var alert;
   var
     closeCustomEvent = bootstrapCustomEvent('close','alert'),
     closedCustomEvent = bootstrapCustomEvent('closed','alert');
+/**
+ * Trigger handler.
+ * @returns {*} Return value.
+ */
   function triggerHandler() {
     hasClass(alert,'fade') ? emulateTransitionEnd(alert,transitionEndHandler) : transitionEndHandler();
   }
+/**
+ * Click handler.
+ * @param {*} e - Parameter value.
+ * @returns {*} Return value.
+ */
   function clickHandler(e) {
     alert = e && e.target.closest(".alert");
     element = queryElement('[data-dismiss="alert"]',alert);
     element && alert && (element === e.target || element.contains(e.target)) && self.close();
   }
+/**
+ * Transition end handler.
+ * @returns {*} Return value.
+ */
   function transitionEndHandler() {
     off(element, 'click', clickHandler);
     alert.parentNode.removeChild(alert);
@@ -208,9 +329,18 @@ function Alert(element) {
   });
 }
 
+/**
+ * Button.
+ * @param {*} element - Parameter value.
+ * @returns {*} Return value.
+ */
 function Button(element) {
   var self = this, labels;
   var changeCustomEvent = bootstrapCustomEvent('change', 'button');
+/**
+ * Activate items.
+ * @returns {*} Return value.
+ */
   function activateItems() {
     [].slice.call(self.buttons).map(function (btn){
       !hasClass(btn,'active')
@@ -221,6 +351,11 @@ function Button(element) {
         && removeClass(btn,'active');
     });
   }
+/**
+ * Toggle.
+ * @param {*} e - Parameter value.
+ * @returns {*} Return value.
+ */
   function toggle(e) {
     var label = e.target.tagName === 'LABEL' ? e.target : e.target.closest('LABEL') ? e.target.closest('LABEL') : null;
     if ( !label ) { return; }
@@ -264,22 +399,47 @@ function Button(element) {
         });
       }
     }
+/**
+ * Set timeout.
+ * @param {*} function ( - Parameter value.
+ * @returns {*} Return value.
+ */
     setTimeout( function () { element.toggled = false; }, 50 );
   }
+/**
+ * Key handler.
+ * @param {*} e - Parameter value.
+ * @returns {*} Return value.
+ */
   function keyHandler(e) {
     var key = e.which || e.keyCode;
     key === 32 && e.target === document.activeElement && toggle(e);
   }
+/**
+ * Prevent scroll.
+ * @param {*} e - Parameter value.
+ * @returns {*} Return value.
+ */
   function preventScroll(e) {
     var key = e.which || e.keyCode;
     key === 32 && e.preventDefault();
   }
+/**
+ * Focus toggle.
+ * @param {*} e - Parameter value.
+ * @returns {*} Return value.
+ */
   function focusToggle(e) {
     var action = e.type === 'focusin' ? addClass : removeClass;
     if (e.target.tagName === 'INPUT' ) {
       action(e.target.closest('.btn'),'focus');
     }
   }
+/**
+ * Toggle events.
+ * @param {*} action - Parameter value.
+ * @returns {*} Return value.
+ */
   function toggleEvents(action) {
     action( element, 'click', toggle );
     action( element, 'keyup', keyHandler ), action( element, 'keydown', preventScroll );
@@ -305,17 +465,31 @@ function Button(element) {
   });
 }
 
+/**
+ * Carousel.
+ * @param {*} element - Parameter value.
+ * @param {*} options - Parameter value.
+ * @returns {*} Return value.
+ */
 function Carousel (element,options) {
   options = options || {};
   var self = this;
   var slideCustomEvent, slidCustomEvent;
   var slides, leftArrow, rightArrow, indicator, indicators;
+/**
+ * Pause handler.
+ * @returns {*} Return value.
+ */
   function pauseHandler() {
     if ( self.options.interval !==false && !hasClass(element,'paused') ) {
       addClass(element,'paused');
       !self.vars.isSliding && ( clearInterval(self.vars.timer), self.vars.timer = null );
     }
   }
+/**
+ * Resume handler.
+ * @returns {*} Return value.
+ */
   function resumeHandler() {
     if ( self.options.interval !== false && hasClass(element,'paused') ) {
       removeClass(element,'paused');
@@ -323,6 +497,11 @@ function Carousel (element,options) {
       !self.vars.isSliding && self.cycle();
     }
   }
+/**
+ * Indicator handler.
+ * @param {*} e - Parameter value.
+ * @returns {*} Return value.
+ */
   function indicatorHandler(e) {
     e.preventDefault();
     if (self.vars.isSliding) { return; }
@@ -332,6 +511,11 @@ function Carousel (element,options) {
     } else { return false; }
     self.slideTo( self.vars.index );
   }
+/**
+ * Controls handler.
+ * @param {*} e - Parameter value.
+ * @returns {*} Return value.
+ */
   function controlsHandler(e) {
     e.preventDefault();
     if (self.vars.isSliding) { return; }
@@ -343,6 +527,11 @@ function Carousel (element,options) {
     }
     self.slideTo( self.vars.index );
   }
+/**
+ * Key handler.
+ * @param {*} ref - Parameter value.
+ * @returns {*} Return value.
+ */
   function keyHandler(ref) {
     var which = ref.which;
     if (self.vars.isSliding) { return; }
@@ -357,6 +546,11 @@ function Carousel (element,options) {
     }
     self.slideTo( self.vars.index );
   }
+/**
+ * Toggle events.
+ * @param {*} action - Parameter value.
+ * @returns {*} Return value.
+ */
   function toggleEvents(action) {
     if ( self.options.pause && self.options.interval ) {
       action( element, mouseHover[0], pauseHandler );
@@ -370,10 +564,20 @@ function Carousel (element,options) {
     indicator && action( indicator, 'click', indicatorHandler );
     self.options.keyboard && action( window, 'keydown', keyHandler );
   }
+/**
+ * Toggle touch events.
+ * @param {*} action - Parameter value.
+ * @returns {*} Return value.
+ */
   function toggleTouchEvents(action) {
     action( element, touchEvents.move, touchMoveHandler, passiveHandler );
     action( element, touchEvents.end, touchEndHandler, passiveHandler );
   }
+/**
+ * Touch down handler.
+ * @param {*} e - Parameter value.
+ * @returns {*} Return value.
+ */
   function touchDownHandler(e) {
     if ( self.vars.isTouch ) { return; }
     self.vars.touchPosition.startX = e.changedTouches[0].pageX;
@@ -382,6 +586,11 @@ function Carousel (element,options) {
       toggleTouchEvents(on);
     }
   }
+/**
+ * Touch move handler.
+ * @param {*} e - Parameter value.
+ * @returns {*} Return value.
+ */
   function touchMoveHandler(e) {
     if ( !self.vars.isTouch ) { e.preventDefault(); return; }
     self.vars.touchPosition.currentX = e.changedTouches[0].pageX;
@@ -390,6 +599,11 @@ function Carousel (element,options) {
       return false;
     }
   }
+/**
+ * Touch end handler.
+ * @param {*} e - Parameter value.
+ * @returns {*} Return value.
+ */
   function touchEndHandler (e) {
     if ( !self.vars.isTouch || self.vars.isSliding ) { return }
     self.vars.touchPosition.endX = self.vars.touchPosition.currentX || e.changedTouches[0].pageX;
@@ -409,14 +623,28 @@ function Carousel (element,options) {
       toggleTouchEvents(off);
     }
   }
+/**
+ * Is element in scroll range.
+ * @returns {*} Return value.
+ */
   function isElementInScrollRange() {
     var rect = element.getBoundingClientRect(), viewportHeight = window.innerHeight || document.documentElement.clientHeight;
     return rect.top <= viewportHeight && rect.bottom >= 0;
   }
+/**
+ * Set active page.
+ * @param {*} pageIndex - Parameter value.
+ * @returns {*} Return value.
+ */
   function setActivePage(pageIndex) {
     [].slice.call(indicators).map(function (x){removeClass(x,'active');});
     indicators[pageIndex] && addClass(indicators[pageIndex], 'active');
   }
+/**
+ * Transition end handler.
+ * @param {*} e - Parameter value.
+ * @returns {*} Return value.
+ */
   function transitionEndHandler(e){
     if (self.vars){
       var next = self.vars.index,
@@ -481,6 +709,11 @@ function Carousel (element,options) {
       addClass(slides[next],'active');
       slides[next].offsetWidth;
       removeClass(slides[activeItem],'active');
+/**
+ * Set timeout.
+ * @param {*} function ( - Parameter value.
+ * @returns {*} Return value.
+ */
       setTimeout(function () {
         self.vars.isSliding = false;
         if ( self.options.interval && element && !hasClass(element,'paused') ) {
@@ -549,6 +782,12 @@ function Carousel (element,options) {
   });
 }
 
+/**
+ * Collapse.
+ * @param {*} element - Parameter value.
+ * @param {*} options - Parameter value.
+ * @returns {*} Return value.
+ */
 function Collapse(element,options) {
   options = options || {};
   var self = this;
@@ -560,6 +799,12 @@ function Collapse(element,options) {
       shownCustomEvent,
       hideCustomEvent,
       hiddenCustomEvent;
+/**
+ * Open action.
+ * @param {*} collapseElement - Parameter value.
+ * @param {*} toggle - Parameter value.
+ * @returns {*} Return value.
+ */
   function openAction(collapseElement, toggle) {
     dispatchCustomEvent.call(collapseElement, showCustomEvent);
     if ( showCustomEvent.defaultPrevented ) { return; }
@@ -567,6 +812,12 @@ function Collapse(element,options) {
     addClass(collapseElement,'collapsing');
     removeClass(collapseElement,'collapse');
     collapseElement.style.height = (collapseElement.scrollHeight) + "px";
+/**
+ * Emulate transition end.
+ * @param {*} collapseElement - Parameter value.
+ * @param {*} function ( - Parameter value.
+ * @returns {*} Return value.
+ */
     emulateTransitionEnd(collapseElement, function () {
       collapseElement.isAnimating = false;
       collapseElement.setAttribute('aria-expanded','true');
@@ -578,6 +829,12 @@ function Collapse(element,options) {
       dispatchCustomEvent.call(collapseElement, shownCustomEvent);
     });
   }
+/**
+ * Close action.
+ * @param {*} collapseElement - Parameter value.
+ * @param {*} toggle - Parameter value.
+ * @returns {*} Return value.
+ */
   function closeAction(collapseElement, toggle) {
     dispatchCustomEvent.call(collapseElement, hideCustomEvent);
     if ( hideCustomEvent.defaultPrevented ) { return; }
@@ -588,6 +845,12 @@ function Collapse(element,options) {
     addClass(collapseElement,'collapsing');
     collapseElement.offsetWidth;
     collapseElement.style.height = '0px';
+/**
+ * Emulate transition end.
+ * @param {*} collapseElement - Parameter value.
+ * @param {*} function ( - Parameter value.
+ * @returns {*} Return value.
+ */
     emulateTransitionEnd(collapseElement, function () {
       collapseElement.isAnimating = false;
       collapseElement.setAttribute('aria-expanded','false');
@@ -648,6 +911,12 @@ function Collapse(element,options) {
   });
 }
 
+/**
+ * Dropdown.
+ * @param {*} element - Parameter value.
+ * @param {*} option - Parameter value.
+ * @returns {*} Return value.
+ */
 function Dropdown(element,option) {
   var self = this;
   var showCustomEvent,
@@ -656,10 +925,19 @@ function Dropdown(element,option) {
       hiddenCustomEvent,
       relatedTarget = null,
       parent, menu, menuItems = [];
+/**
+ * Prevent empty anchor.
+ * @param {*} anchor - Parameter value.
+ * @returns {*} Return value.
+ */
   function preventEmptyAnchor(anchor) {
     (anchor.href && anchor.href.slice(-1) === '#' || anchor.parentNode && anchor.parentNode.href
       && anchor.parentNode.href.slice(-1) === '#') && this.preventDefault();
   }
+/**
+ * Toggle dismiss.
+ * @returns {*} Return value.
+ */
   function toggleDismiss() {
     var action = element.open ? on : off;
     action(document, 'click', dismissHandler);
@@ -667,6 +945,11 @@ function Dropdown(element,option) {
     action(document, 'keyup', keyHandler);
     action(document, 'focus', dismissHandler, true);
   }
+/**
+ * Dismiss handler.
+ * @param {*} e - Parameter value.
+ * @returns {*} Return value.
+ */
   function dismissHandler(e) {
     var eventTarget = e.target,
           hasData = eventTarget && (eventTarget.getAttribute('data-toggle')
@@ -682,15 +965,30 @@ function Dropdown(element,option) {
     }
     preventEmptyAnchor.call(e,eventTarget);
   }
+/**
+ * Click handler.
+ * @param {*} e - Parameter value.
+ * @returns {*} Return value.
+ */
   function clickHandler(e) {
     relatedTarget = element;
     self.show();
     preventEmptyAnchor.call(e,e.target);
   }
+/**
+ * Prevent scroll.
+ * @param {*} e - Parameter value.
+ * @returns {*} Return value.
+ */
   function preventScroll(e) {
     var key = e.which || e.keyCode;
     if( key === 38 || key === 40 ) { e.preventDefault(); }
   }
+/**
+ * Key handler.
+ * @param {*} ref - Parameter value.
+ * @returns {*} Return value.
+ */
   function keyHandler(ref) {
     var which = ref.which;
     var keyCode = ref.keyCode;
@@ -724,6 +1022,11 @@ function Dropdown(element,option) {
     element.setAttribute('aria-expanded',true);
     element.open = true;
     off(element, 'click', clickHandler);
+/**
+ * Set timeout.
+ * @param {*} function ( - Parameter value.
+ * @returns {*} Return value.
+ */
     setTimeout(function () {
       setFocus( menu.getElementsByTagName('INPUT')[0] || element );
       toggleDismiss();
@@ -741,6 +1044,11 @@ function Dropdown(element,option) {
     element.open = false;
     toggleDismiss();
     setFocus(element);
+/**
+ * Set timeout.
+ * @param {*} function ( - Parameter value.
+ * @returns {*} Return value.
+ */
     setTimeout(function () {
       element.Dropdown && on(element, 'click', clickHandler);
     },1);
@@ -777,6 +1085,12 @@ function Dropdown(element,option) {
   });
 }
 
+/**
+ * Modal.
+ * @param {*} element - Parameter value.
+ * @param {*} options - Parameter value.
+ * @returns {*} Return value.
+ */
 function Modal(element,options) {
   options = options || {};
   var self = this, modal,
@@ -790,6 +1104,10 @@ function Modal(element,options) {
     overlayDelay;
   var fixedItems = getElementsByClassName(document.documentElement,'fixed-top')
                     .concat(getElementsByClassName(document.documentElement,'fixed-bottom'));
+/**
+ * Set scrollbar.
+ * @returns {*} Return value.
+ */
   function setScrollbar() {
     var openModal = hasClass(document.body,'modal-open'),
           bodyStyle = window.getComputedStyle(document.body),
@@ -802,6 +1120,10 @@ function Modal(element,options) {
       fixed.style.paddingRight = (parseInt(itemPad) + (openModal?0:scrollBarWidth)) + "px";
     });
   }
+/**
+ * Reset scrollbar.
+ * @returns {*} Return value.
+ */
   function resetScrollbar() {
     document.body.style.paddingRight = '';
     modal.style.paddingRight = '';
@@ -809,6 +1131,10 @@ function Modal(element,options) {
       fixed.style.paddingRight = '';
     });
   }
+/**
+ * Measure scrollbar.
+ * @returns {*} Return value.
+ */
   function measureScrollbar() {
     var scrollDiv = document.createElement('div');
     var widthValue;
@@ -818,9 +1144,17 @@ function Modal(element,options) {
     document.body.removeChild(scrollDiv);
     return widthValue;
   }
+/**
+ * Check scrollbar.
+ * @returns {*} Return value.
+ */
   function checkScrollbar() {
     scrollBarWidth = measureScrollbar();
   }
+/**
+ * Create overlay.
+ * @returns {*} Return value.
+ */
   function createOverlay() {
     var newOverlay = document.createElement('div');
     overlay = queryElement('.modal-backdrop');
@@ -831,6 +1165,10 @@ function Modal(element,options) {
     }
     return overlay;
   }
+/**
+ * Remove overlay.
+ * @returns {*} Return value.
+ */
   function removeOverlay () {
     overlay = queryElement('.modal-backdrop');
     if ( overlay && !getElementsByClassName(document,'modal show')[0] ) {
@@ -838,11 +1176,20 @@ function Modal(element,options) {
     }
     overlay === null && (removeClass(document.body,'modal-open'), resetScrollbar());
   }
+/**
+ * Toggle events.
+ * @param {*} action - Parameter value.
+ * @returns {*} Return value.
+ */
   function toggleEvents(action) {
     action(window, 'resize', self.update, passiveHandler);
     action(modal, 'click', dismissHandler);
     action(document, 'keydown', keyHandler);
   }
+/**
+ * Before show.
+ * @returns {*} Return value.
+ */
   function beforeShow() {
     modal.style.display = 'block';
     checkScrollbar();
@@ -852,6 +1199,10 @@ function Modal(element,options) {
     modal.setAttribute('aria-hidden', false);
     hasClass(modal,'fade') ? emulateTransitionEnd(modal, triggerShow) : triggerShow();
   }
+/**
+ * Trigger show.
+ * @returns {*} Return value.
+ */
   function triggerShow() {
     setFocus(modal);
     modal.isAnimating = false;
@@ -859,6 +1210,10 @@ function Modal(element,options) {
     shownCustomEvent = bootstrapCustomEvent('shown', 'modal', relatedTarget);
     dispatchCustomEvent.call(modal, shownCustomEvent);
   }
+/**
+ * Trigger hide.
+ * @returns {*} Return value.
+ */
   function triggerHide() {
     modal.style.display = '';
     element && (setFocus(element));
@@ -874,6 +1229,11 @@ function Modal(element,options) {
     hiddenCustomEvent = bootstrapCustomEvent('hidden', 'modal');
     dispatchCustomEvent.call(modal, hiddenCustomEvent);
   }
+/**
+ * Click handler.
+ * @param {*} e - Parameter value.
+ * @returns {*} Return value.
+ */
   function clickHandler(e) {
     if ( modal.isAnimating ) { return; }
     var clickTarget = e.target;
@@ -885,6 +1245,11 @@ function Modal(element,options) {
       e.preventDefault();
     }
   }
+/**
+ * Key handler.
+ * @param {*} ref - Parameter value.
+ * @returns {*} Return value.
+ */
   function keyHandler(ref) {
     var which = ref.which;
     if ( modal.isAnimating ) { return; }
@@ -892,6 +1257,11 @@ function Modal(element,options) {
       self.hide();
     }
   }
+/**
+ * Dismiss handler.
+ * @param {*} e - Parameter value.
+ * @returns {*} Return value.
+ */
   function dismissHandler(e) {
     if ( modal.isAnimating ) { return; }
     var clickTarget = e.target;
@@ -981,6 +1351,12 @@ function Modal(element,options) {
   });
 }
 
+/**
+ * Popover.
+ * @param {*} element - Parameter value.
+ * @param {*} options - Parameter value.
+ * @returns {*} Return value.
+ */
 function Popover(element,options) {
   options = options || {};
   var self = this;
@@ -1006,21 +1382,38 @@ function Popover(element,options) {
       navbarFixedTop,
       navbarFixedBottom,
       placementClass;
+/**
+ * Dismissible handler.
+ * @param {*} e - Parameter value.
+ * @returns {*} Return value.
+ */
   function dismissibleHandler(e) {
     if (popover !== null && e.target === queryElement('.close',popover)) {
       self.hide();
     }
   }
+/**
+ * Get contents.
+ * @returns {*} Return value.
+ */
   function getContents() {
     return {
       0 : options.title || element.getAttribute('data-title') || null,
       1 : options.content || element.getAttribute('data-content') || null
     }
   }
+/**
+ * Remove popover.
+ * @returns {*} Return value.
+ */
   function removePopover() {
     self.options.container.removeChild(popover);
     timer = null; popover = null;
   }
+/**
+ * Create popover.
+ * @returns {*} Return value.
+ */
   function createPopover() {
     titleString = getContents()[0] || null;
     contentString = getContents()[1];
@@ -1057,15 +1450,32 @@ function Popover(element,options) {
     !hasClass(popover, self.options.animation) && addClass(popover, self.options.animation);
     !hasClass(popover, placementClass) && addClass(popover, placementClass);
   }
+/**
+ * Show popover.
+ * @returns {*} Return value.
+ */
   function showPopover() {
     !hasClass(popover,'show') && ( addClass(popover,'show') );
   }
+/**
+ * Update popover.
+ * @returns {*} Return value.
+ */
   function updatePopover() {
     styleTip(element, popover, self.options.placement, self.options.container);
   }
+/**
+ * Provide focus.
+ * @returns {*} Return value.
+ */
   function provideFocus () {
     if (popover === null) { element.focus(); }
   }
+/**
+ * Toggle events.
+ * @param {*} action - Parameter value.
+ * @returns {*} Return value.
+ */
   function toggleEvents(action) {
     if (self.options.trigger === 'hover') {
       action( element, mouseEvents.down, self.show );
@@ -1078,11 +1488,21 @@ function Popover(element,options) {
       action( element, self.options.trigger, self.toggle );
     }
   }
+/**
+ * Touch handler.
+ * @param {*} e - Parameter value.
+ * @returns {*} Return value.
+ */
   function touchHandler(e){
     if ( popover && popover.contains(e.target) || e.target === element || element.contains(e.target)) ; else {
       self.hide();
     }
   }
+/**
+ * Dismiss handler toggle.
+ * @param {*} action - Parameter value.
+ * @returns {*} Return value.
+ */
   function dismissHandlerToggle(action) {
     if (self.options.dismissible) {
       action( document, 'click', dismissibleHandler );
@@ -1092,10 +1512,18 @@ function Popover(element,options) {
     }
     action( window, 'resize', self.hide, passiveHandler );
   }
+/**
+ * Show trigger.
+ * @returns {*} Return value.
+ */
   function showTrigger() {
     dismissHandlerToggle(on);
     dispatchCustomEvent.call(element, shownCustomEvent);
   }
+/**
+ * Hide trigger.
+ * @returns {*} Return value.
+ */
   function hideTrigger() {
     dismissHandlerToggle(off);
     removePopover();
@@ -1178,6 +1606,12 @@ function Popover(element,options) {
   });
 }
 
+/**
+ * Scroll spy.
+ * @param {*} element - Parameter value.
+ * @param {*} options - Parameter value.
+ * @returns {*} Return value.
+ */
 function ScrollSpy(element,options) {
   options = options || {};
   var self = this;
@@ -1186,6 +1620,10 @@ function ScrollSpy(element,options) {
     offsetData,
     spyTarget,
     scrollTarget;
+/**
+ * Update targets.
+ * @returns {*} Return value.
+ */
   function updateTargets(){
     var links = spyTarget.getElementsByTagName('A');
     if (self.vars.length !== links.length) {
@@ -1202,6 +1640,11 @@ function ScrollSpy(element,options) {
       self.vars.length = links.length;
     }
   }
+/**
+ * Update item.
+ * @param {*} index - Parameter value.
+ * @returns {*} Return value.
+ */
   function updateItem(index) {
     var item = self.vars.items[index],
       targetItem = self.vars.targets[index],
@@ -1231,11 +1674,20 @@ function ScrollSpy(element,options) {
       return;
     }
   }
+/**
+ * Update items.
+ * @returns {*} Return value.
+ */
   function updateItems() {
     updateTargets();
     self.vars.scrollOffset = self.vars.isWindow ? getScroll().y : element.scrollTop;
     self.vars.items.map(function (l,idx){ return updateItem(idx); });
   }
+/**
+ * Toggle events.
+ * @param {*} action - Parameter value.
+ * @returns {*} Return value.
+ */
   function toggleEvents(action) {
     action( scrollTarget, 'scroll', self.refresh, passiveHandler );
     action( window, 'resize', self.refresh, passiveHandler );
@@ -1272,6 +1724,12 @@ function ScrollSpy(element,options) {
   });
 }
 
+/**
+ * Tab.
+ * @param {*} element - Parameter value.
+ * @param {*} options - Parameter value.
+ * @returns {*} Return value.
+ */
 function Tab(element,options) {
   options = options || {};
   var self = this,
@@ -1289,16 +1747,29 @@ function Tab(element,options) {
     containerHeight,
     equalContents,
     nextHeight;
+/**
+ * Trigger end.
+ * @returns {*} Return value.
+ */
   function triggerEnd() {
     tabsContentContainer.style.height = '';
     removeClass(tabsContentContainer,'collapsing');
     tabs.isAnimating = false;
   }
+/**
+ * Trigger show.
+ * @returns {*} Return value.
+ */
   function triggerShow() {
     if (tabsContentContainer) {
       if ( equalContents ) {
         triggerEnd();
       } else {
+/**
+ * Set timeout.
+ * @param {*} function ( - Parameter value.
+ * @returns {*} Return value.
+ */
         setTimeout(function () {
           tabsContentContainer.style.height = nextHeight + "px";
           tabsContentContainer.offsetWidth;
@@ -1311,6 +1782,10 @@ function Tab(element,options) {
     shownCustomEvent = bootstrapCustomEvent('shown', 'tab', activeTab);
     dispatchCustomEvent.call(next, shownCustomEvent);
   }
+/**
+ * Trigger hide.
+ * @returns {*} Return value.
+ */
   function triggerHide() {
     if (tabsContentContainer) {
       activeContent.style.float = 'left';
@@ -1333,6 +1808,11 @@ function Tab(element,options) {
       nextContent.style.float = '';
     }
     if ( hasClass(nextContent, 'fade') ) {
+/**
+ * Set timeout.
+ * @param {*} function ( - Parameter value.
+ * @returns {*} Return value.
+ */
       setTimeout(function () {
         addClass(nextContent,'show');
         emulateTransitionEnd(nextContent,triggerShow);
@@ -1340,6 +1820,10 @@ function Tab(element,options) {
     } else { triggerShow(); }
     dispatchCustomEvent.call(activeTab, hiddenCustomEvent);
   }
+/**
+ * Get active tab.
+ * @returns {*} Return value.
+ */
   function getActiveTab() {
     var activeTabs = getElementsByClassName(tabs,'active');
     var activeTab;
@@ -1350,7 +1834,16 @@ function Tab(element,options) {
     }
     return activeTab;
   }
+/**
+ * Get active content.
+ * @returns {*} Return value.
+ */
   function getActiveContent() { return queryElement(getActiveTab().getAttribute('href')) }
+/**
+ * Click handler.
+ * @param {*} e - Parameter value.
+ * @returns {*} Return value.
+ */
   function clickHandler(e) {
     e.preventDefault();
     next = e.currentTarget;
@@ -1405,6 +1898,12 @@ function Tab(element,options) {
   });
 }
 
+/**
+ * Toast.
+ * @param {*} element - Parameter value.
+ * @param {*} options - Parameter value.
+ * @returns {*} Return value.
+ */
 function Toast(element,options) {
   options = options || {};
   var self = this,
@@ -1416,20 +1915,36 @@ function Toast(element,options) {
       hideCustomEvent,
       shownCustomEvent,
       hiddenCustomEvent;
+/**
+ * Show complete.
+ * @returns {*} Return value.
+ */
   function showComplete() {
     removeClass( toast, 'showing' );
     addClass( toast, 'show' );
     dispatchCustomEvent.call(toast,shownCustomEvent);
     if (self.options.autohide) { self.hide(); }
   }
+/**
+ * Hide complete.
+ * @returns {*} Return value.
+ */
   function hideComplete() {
     addClass( toast, 'hide' );
     dispatchCustomEvent.call(toast,hiddenCustomEvent);
   }
+/**
+ * Close.
+ * @returns {*} Return value.
+ */
   function close () {
     removeClass( toast,'show' );
     self.options.animation ? emulateTransitionEnd(toast, hideComplete) : hideComplete();
   }
+/**
+ * Dispose complete.
+ * @returns {*} Return value.
+ */
   function disposeComplete() {
     clearTimeout(timer);
     off(element, 'click', self.hide);
@@ -1480,6 +1995,12 @@ function Toast(element,options) {
   });
 }
 
+/**
+ * Tooltip.
+ * @param {*} element - Parameter value.
+ * @param {*} options - Parameter value.
+ * @returns {*} Return value.
+ */
 function Tooltip(element,options) {
   options = options || {};
   var self = this,
@@ -1498,15 +2019,27 @@ function Tooltip(element,options) {
       navbarFixedTop,
       navbarFixedBottom,
       placementClass;
+/**
+ * Get title.
+ * @returns {*} Return value.
+ */
   function getTitle() {
     return element.getAttribute('title')
         || element.getAttribute('data-title')
         || element.getAttribute('data-original-title')
   }
+/**
+ * Remove tool tip.
+ * @returns {*} Return value.
+ */
   function removeToolTip() {
     self.options.container.removeChild(tooltip);
     tooltip = null; timer = null;
   }
+/**
+ * Create tool tip.
+ * @returns {*} Return value.
+ */
   function createToolTip() {
     titleString = getTitle();
     if ( titleString ) {
@@ -1535,28 +2068,54 @@ function Tooltip(element,options) {
       self.options.container.appendChild(tooltip);
     }
   }
+/**
+ * Update tooltip.
+ * @returns {*} Return value.
+ */
   function updateTooltip() {
     styleTip(element, tooltip, self.options.placement, self.options.container);
   }
+/**
+ * Show tooltip.
+ * @returns {*} Return value.
+ */
   function showTooltip() {
     !hasClass(tooltip,'show') && ( addClass(tooltip,'show') );
   }
+/**
+ * Touch handler.
+ * @param {*} e - Parameter value.
+ * @returns {*} Return value.
+ */
   function touchHandler(e){
     if ( tooltip && tooltip.contains(e.target) || e.target === element || element.contains(e.target)) ; else {
       self.hide();
     }
   }
+/**
+ * Show action.
+ * @returns {*} Return value.
+ */
   function showAction() {
     on( document, touchEvents.start, touchHandler, passiveHandler );
     on( window, 'resize', self.hide, passiveHandler );
     dispatchCustomEvent.call(element, shownCustomEvent);
   }
+/**
+ * Hide action.
+ * @returns {*} Return value.
+ */
   function hideAction() {
     off( document, touchEvents.start, touchHandler, passiveHandler );
     off( window, 'resize', self.hide, passiveHandler );
     removeToolTip();
     dispatchCustomEvent.call(element, hiddenCustomEvent);
   }
+/**
+ * Toggle events.
+ * @param {*} action - Parameter value.
+ * @returns {*} Return value.
+ */
   function toggleEvents(action) {
     action(element, mouseEvents.down, self.show);
     action(element, mouseHover[0], self.show);
@@ -1701,9 +2260,19 @@ var index = {
 };
 
 
+/**
+ * Is undefined.
+ * @param {*} arg - Parameter value.
+ * @returns {*} Return value.
+ */
 function isUndefined(arg) {
     return arg === void 0;
 }
+/**
+ * Is element.
+ * @param {*} obj - Parameter value.
+ * @returns {*} Return value.
+ */
 function isElement(obj) {
     try {
         return (obj.constructor.__proto__.prototype.constructor.name) ? true : false;
