@@ -1219,10 +1219,23 @@ function handleAuthorizationMessage(event) {
     const data = event.data || {};
 
     if (data.type === 'pluggeding:ready') {
-        session.popup.postMessage({
-            type: 'pluggeding:nonce',
-            nonce: session.nonce
-        }, PORTAL_ORIGIN);
+        (async () => {
+            const response = {
+                type: 'pluggeding:nonce',
+                nonce: session.nonce
+            };
+
+            try {
+                const installed = await getInstalledPlugins();
+                response.installedPluginKeys = installed.map(plugin => plugin.key);
+            } catch (_) {
+                // Without a reliable installation snapshot, do not delete saved authorizations.
+            }
+
+            if (authorizationSession === session && !session.popup.closed) {
+                session.popup.postMessage(response, PORTAL_ORIGIN);
+            }
+        })();
         return true;
     }
 
