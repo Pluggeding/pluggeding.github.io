@@ -1391,12 +1391,12 @@ function authRow(item, selected) {
     return row;
 }
 
-function reply(manifests) {
+function reply(plugins) {
     if (window.opener && auth.nonce && auth.replyOrigin) {
         window.opener.postMessage({
             type: 'pluggeding:result',
             nonce: auth.nonce,
-            manifests
+            plugins
         }, auth.replyOrigin);
     }
 
@@ -1411,8 +1411,11 @@ async function onAuthorize() {
 
     await loadManifests(chosen);
 
-    if (chosen.length) {
-        await conn.update(chosen.map(item => ({
+    const installed = await installedMap();
+    const missing = chosen.filter(item => !installed.has(item.key));
+
+    if (missing.length) {
+        await conn.update(missing.map(item => ({
             tbn: 'plugins',
             tbk: item.key,
             tbv: {
@@ -1424,7 +1427,15 @@ async function onAuthorize() {
         })));
     }
 
-    reply(chosen.map(item => item.manifest).filter(Boolean));
+    const current = await installedMap();
+    const plugins = chosen
+        .filter(item => item.manifest && current.has(item.key))
+        .map(item => ({
+            manifest: item.manifest,
+            installation: current.get(item.key)
+        }));
+
+    reply(plugins);
 }
 
 function onAuthMessage(event) {
