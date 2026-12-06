@@ -824,7 +824,7 @@ function openPermissionModal(item, openAfter, options = {}) {
     const confirmBtn = el('button', {
         type: 'button',
         class: 'btn btn-play',
-        text: openAfter ? 'Allow and open' : 'Confirm and install'
+        text: options.confirmLabel || (openAfter ? 'Allow and open' : 'Confirm and install')
     });
 
     const cancelBtn = el('button', {
@@ -1513,7 +1513,8 @@ function authRow(item) {
             if (needsReview || (!previous && hasPermissions)) {
                 granted = await openPermissionModal(item, false, {
                     initialGranted: previous ? normalizeHostGrants(previous, latestChanges) : [],
-                    saveInstallation: false
+                    saveInstallation: false,
+                    confirmLabel: 'Confirm permissions'
                 });
                 if (granted === null) return;
             } else if (previous) {
