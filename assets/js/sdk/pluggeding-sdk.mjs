@@ -1139,7 +1139,7 @@ async function handleRpc(instance, action, payload = {}) {
                     return;
                 }
                 if (file.size > MAX_TEXT_FILE_BYTES) {
-                    reject(new Error('File exceeds the SDK's 10 MB limit.'));
+                    reject(new Error('File exceeds the 10 MB SDK limit.'));
                     return;
                 }
                 try {
