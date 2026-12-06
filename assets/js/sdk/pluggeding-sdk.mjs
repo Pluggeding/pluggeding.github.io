@@ -105,6 +105,200 @@ export async function uninstallPlugin(key) {
 
 
 /**
+ * Opens the permission manager for an installed plugin.
+ * Required permissions are always retained; only declared optional permissions can be changed.
+ * @param {string} key Installation key returned by getInstalledPlugins().
+ * @returns {Promise<string[]|null>} Updated grants, or null when the dialog is cancelled.
+ */
+export async function editPluginPermissions(key) {
+    if (typeof key !== 'string' || !key.trim()) {
+        throw new TypeError('Invalid plugin installation key.');
+    }
+
+    const conn = await getDb();
+    const installation = await conn.read({
+        tbn: 'plugins',
+        tbk: key,
+        method: 'one'
+    });
+
+    if (!installation?.manifest || typeof installation.manifest !== 'object') {
+        throw new Error('Plugin installation or manifest not found.');
+    }
+
+    const manifest = installation.manifest;
+    const permissions = manifest.permissions || {};
+    const required = [...new Set(Array.isArray(permissions.required) ? permissions.required : [])]
+        .filter(code => typeof code === 'string');
+    const optional = [...new Set(Array.isArray(permissions.optional) ? permissions.optional : [])]
+        .filter(code => typeof code === 'string' && !required.includes(code));
+    const currentGranted = new Set(Array.isArray(installation.granted) ? installation.granted : []);
+    const name = manifest.name || key;
+
+    const descriptions = {
+        'audio:record': ['Gravação de áudio (microfone)', 'Permite capturar áudio do microfone para gravar notas de voz.'],
+        'storage:local': ['Armazenamento local (IndexedDB)', 'Permite salvar, listar e excluir arquivos e dados deste plugin neste navegador.'],
+        'audio:download': ['Exportar gravações', 'Permite baixar arquivos de áudio gravados para o dispositivo.'],
+        'files:image': ['Selecionar imagens', 'Permite escolher uma imagem (PNG, JPEG ou WebP) filtrada pelo SDK.'],
+        'image:download': ['Baixar imagens', 'Permite exportar imagens modificadas para o dispositivo.'],
+        'files:text': ['Selecionar e ler arquivos de texto', 'Permite escolher arquivos TXT, MD, JSON, CSV, XML, HTML, CSS ou JS no dispositivo.'],
+        'files:download': ['Exportar arquivos', 'Permite gerar e baixar arquivos de texto ou dados criados pelo plugin.']
+    };
+
+    const describe = code => descriptions[code] || [code, 'Permissão declarada pelo plugin.'];
+    const list = (items, isRequired) => items.map(code => {
+        const [title, description] = describe(code);
+        const checked = isRequired || currentGranted.has(code);
+        return `
+            <label class="permission ${isRequired ? 'required' : ''}">
+                <input type="checkbox" data-permission="${escapeHtml(code)}" ${checked ? 'checked' : ''} ${isRequired ? 'disabled' : ''}>
+                <span class="copy">
+                    <strong>${escapeHtml(title)}</strong>
+                    <small>${escapeHtml(description)}</small>
+                    <small class="code">${escapeHtml(code)} · ${isRequired ? 'Essencial' : (checked ? 'Ativada' : 'Desativada')}</small>
+                </span>
+                ${isRequired ? '<span class="lock" aria-label="Obrigatória">Obrigatória</span>' : ''}
+            </label>`;
+    }).join('');
+
+    const host = document.createElement('div');
+    host.id = 'pluggeding-permissions-dialog';
+    Object.assign(host.style, {
+        position: 'fixed',
+        inset: '0',
+        zIndex: '2147483647'
+    });
+    const root = host.attachShadow({ mode: 'open' });
+    root.innerHTML = `
+        <style>
+            :host { color-scheme: light; font-family: system-ui, sans-serif; }
+            * { box-sizing: border-box; }
+            .backdrop { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(12,18,28,.58); }
+            .dialog { width: min(540px, 100%); max-height: min(82vh, 760px); display: flex; flex-direction: column; overflow: hidden; border: 1px solid #dfe3e8; border-radius: 16px; background: #fff; color: #202124; box-shadow: 0 18px 60px rgba(0,0,0,.24); }
+            header, footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 18px; }
+            header { border-bottom: 1px solid #e8eaed; }
+            header h2 { margin: 0; font-size: 17px; line-height: 1.35; }
+            header p { margin: 4px 0 0; color: #68717d; font-size: 12px; }
+            .close { border: 0; background: transparent; color: #5f6368; font-size: 25px; cursor: pointer; }
+            main { overflow: auto; padding: 16px 18px; }
+            h3 { margin: 0 0 9px; color: #56606c; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+            .group + .group { margin-top: 20px; }
+            .permission { display: flex; align-items: flex-start; gap: 11px; padding: 12px 10px; border: 1px solid #e8eaed; border-radius: 10px; cursor: pointer; }
+            .permission + .permission { margin-top: 8px; }
+            .permission input { flex: 0 0 auto; width: 17px; height: 17px; margin: 2px 0 0; accent-color: #315fba; }
+            .copy { display: grid; gap: 3px; min-width: 0; flex: 1; }
+            .copy strong { font-size: 13px; }
+            .copy small { color: #626b76; font-size: 12px; line-height: 1.4; }
+            .copy .code { color: #87909a; font-size: 10px; }
+            .lock { color: #657080; font-size: 10px; white-space: nowrap; }
+            .empty { margin: 0; padding: 13px; border-radius: 9px; background: #f5f7fa; color: #697381; font-size: 13px; }
+            footer { justify-content: flex-end; border-top: 1px solid #e8eaed; }
+            footer button { min-height: 36px; padding: 7px 13px; border: 1px solid #d5d9df; border-radius: 8px; background: #fff; color: #30343a; font: 600 12px system-ui; cursor: pointer; }
+            footer .save { border-color: #315fba; background: #315fba; color: #fff; }
+            footer button:disabled { opacity: .55; cursor: wait; }
+            @media (prefers-color-scheme: dark) {
+                .dialog { border-color: #39414d; background: #202630; color: #edf0f4; }
+                header, footer { border-color: #39414d; }
+                header p, .copy small { color: #aab3bf; }
+                .permission { border-color: #39414d; }
+                .empty { background: #2a3441; color: #b7c0cb; }
+                footer button { border-color: #4a5564; background: #28313d; color: #edf0f4; }
+            }
+        </style>
+        <div class="backdrop">
+            <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="permission-title">
+                <header>
+                    <div>
+                        <h2 id="permission-title">Permissões de ${escapeHtml(name)}</h2>
+                        <p>As permissões essenciais não podem ser desativadas.</p>
+                    </div>
+                    <button class="close" type="button" aria-label="Fechar">&times;</button>
+                </header>
+                <main>
+                    <section class="group">
+                        <h3>Permissões essenciais</h3>
+                        ${required.length ? list(required, true) : '<p class="empty">Este plugin não solicita permissões essenciais.</p>'}
+                    </section>
+                    <section class="group">
+                        <h3>Permissões opcionais</h3>
+                        ${optional.length ? list(optional, false) : '<p class="empty">Este plugin não declara permissões opcionais.</p>'}
+                    </section>
+                </main>
+                <footer>
+                    <button type="button" class="cancel">Cancelar</button>
+                    <button type="button" class="save">Salvar alterações</button>
+                </footer>
+            </section>
+        </div>`;
+
+    document.body.append(host);
+
+    return new Promise((resolve, reject) => {
+        let finished = false;
+        const close = value => {
+            if (finished) return;
+            finished = true;
+            document.removeEventListener('keydown', onKeydown);
+            host.remove();
+            resolve(value);
+        };
+        const onKeydown = event => {
+            if (event.key === 'Escape') close(null);
+        };
+        const closeButton = root.querySelector('.close');
+        const cancelButton = root.querySelector('.cancel');
+        const saveButton = root.querySelector('.save');
+        const backdrop = root.querySelector('.backdrop');
+
+        closeButton.addEventListener('click', () => close(null));
+        cancelButton.addEventListener('click', () => close(null));
+        backdrop.addEventListener('click', event => {
+            if (event.target === backdrop) close(null);
+        });
+        document.addEventListener('keydown', onKeydown);
+
+        saveButton.addEventListener('click', async () => {
+            saveButton.disabled = true;
+            cancelButton.disabled = true;
+            closeButton.disabled = true;
+            try {
+                const selected = [...root.querySelectorAll('input[data-permission]:checked')]
+                    .map(input => input.dataset.permission);
+                const nextGranted = [...new Set([
+                    ...required,
+                    ...selected.filter(code => optional.includes(code))
+                ])];
+                const updated = { ...installation, granted: nextGranted };
+                await conn.update([{
+                    tbn: 'plugins',
+                    tbk: key,
+                    tbv: updated
+                }]);
+                document.dispatchEvent(new CustomEvent('pluggeding:permissions-updated', {
+                    detail: { key, granted: nextGranted }
+                }));
+                close(nextGranted);
+            } catch (error) {
+                saveButton.disabled = false;
+                cancelButton.disabled = false;
+                closeButton.disabled = false;
+                const message = root.querySelector('.save-error');
+                if (message) message.textContent = error.message || 'Não foi possível salvar as permissões.';
+                else {
+                    const notice = document.createElement('p');
+                    notice.className = 'empty save-error';
+                    notice.textContent = error.message || 'Não foi possível salvar as permissões.';
+                    root.querySelector('main').prepend(notice);
+                }
+            }
+        });
+
+        closeButton.focus();
+    });
+}
+
+
+/**
  * Generates a URL-safe random token from the Web Crypto API.
  * @param {number} bytes Number of random bytes. Default 24.
  * @returns {string} Base64url token.
