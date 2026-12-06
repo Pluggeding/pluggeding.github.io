@@ -561,7 +561,7 @@ let panelSlot = null;
 let panelClose = null;
 
 /**
- * Ensure panel.
+ * Creates or retrieves the SDK-managed plugin panel.
  * @returns {*} Return value.
  */
 function ensurePanel() {
@@ -682,7 +682,7 @@ function ensurePanel() {
 }
 
 /**
- * Panel width for.
+ * Determines the panel width from the plugin manifest.
  * @param {*} manifest - Parameter value.
  * @returns {*} Return value.
  */
@@ -694,7 +694,7 @@ function panelWidthFor(manifest) {
 }
 
 /**
- * Show panel.
+ * Opens the SDK-managed panel for the selected plugin.
  * @param {*} detail - Parameter value.
  * @returns {*} Return value.
  */
@@ -716,7 +716,7 @@ function showPanel(detail) {
 }
 
 /**
- * Close plugin panel.
+ * Closes the active plugin panel and destroys its running instances.
  * @param {object} options - Destructured options object.
  * @param {*} options.fromHistory - fromHistory option.
  * @param {*} options.false - false option.
@@ -734,7 +734,7 @@ export function closePluginPanel({ fromHistory = false } = {}) {
 }
 
 /**
- * Open plugin.
+ * Opens a plugin in the SDK-managed panel.
  * @param {*} detail - Parameter value.
  * @returns {Promise<*>} Return value.
  */
@@ -777,7 +777,7 @@ const COMM_SCRIPT = `(() => {
     let activePort = null;
 
 /**
- * Call rpc.
+ * Sends a remote procedure call to the plugin host.
  * @param {*} action - Parameter value.
  * @param {object} payload - Parameter value.
  * @returns {*} Return value.
@@ -1045,7 +1045,7 @@ async function handleRpc(instance, action, payload = {}) {
             input.style.display = 'none';
             let settled = false;
 /**
- * Cleanup.
+ * Releases resources associated with the plugin instance.
  * @returns {*} Return value.
  */
             const cleanup = () => input.remove();
@@ -1071,7 +1071,7 @@ async function handleRpc(instance, action, payload = {}) {
                     return;
                 }
                 if (file.size > 10 * 1024 * 1024) {
-                    reject(new Error('Imagem excede o limite de 10 MB do SDK.'));
+                    reject(new Error('Image exceeds the SDK's 10 MB limit.'));
                     return;
                 }
                 try {
@@ -1093,7 +1093,7 @@ async function handleRpc(instance, action, payload = {}) {
         if (!dataUrl.startsWith('data:image/')) {
             throw new Error('Invalid image for download.');
         }
-        const filename = sanitizeFilename(payload.filename, 'imagem-editada.png');
+        const filename = sanitizeFilename(payload.filename, 'image-edited.png');
         const link = document.createElement('a');
         link.href = dataUrl;
         link.download = filename;

@@ -40,7 +40,7 @@ const state = {
 const auth = { nonce: null, replyOrigin: null, originPromise: null, resolveOrigin: null, installedPluginKeys: null, selected: new Set(), grants: new Map(), authorizations: new Map() };
 
 /**
- * Db.
+ * Opens and returns the portal database connection.
  * @returns {Promise<*>} Return value.
  */
 async function db() {
@@ -49,7 +49,7 @@ async function db() {
 }
 
 /**
- * El.
+ * Creates a DOM element and applies its attributes and child nodes.
  * @param {*} tag - Parameter value.
  * @param {object} attributes - Parameter value.
  * @param {Array} children - Parameter value.
@@ -68,7 +68,7 @@ function el(tag, attributes = {}, children = []) {
 }
 
 /**
- * Svg el.
+ * Creates an SVG element from an HTML markup string.
  * @param {*} markup - Parameter value.
  * @returns {*} Return value.
  */
@@ -79,7 +79,7 @@ function svgEl(markup) {
 }
 
 /**
- * Category label.
+ * Returns the display label for a catalog category.
  * @param {*} id - Parameter value.
  * @returns {*} Return value.
  */
@@ -89,7 +89,7 @@ function categoryLabel(id) {
 }
 
 /**
- * Format categories.
+ * Formats the categories assigned to a catalog item.
  * @param {*} item - Parameter value.
  * @returns {*} Return value.
  */
@@ -99,7 +99,7 @@ function formatCategories(item) {
 }
 
 /**
- * Display label.
+ * Returns the display label for a plugin panel configuration.
  * @param {*} manifest - Parameter value.
  * @returns {*} Return value.
  */
@@ -111,7 +111,7 @@ function displayLabel(manifest) {
 }
 
 /**
- * Repo key.
+ * Extracts the plugin repository key from its manifest URL.
  * @param {*} source - Parameter value.
  * @returns {*} Return value.
  */
@@ -121,7 +121,7 @@ function repoKey(source) {
 }
 
 /**
- * Fetch json.
+ * Fetches a JSON resource and rejects unsuccessful HTTP responses.
  * @param {*} url - Parameter value.
  * @returns {Promise<*>} Return value.
  */
@@ -132,7 +132,7 @@ async function fetchJson(url) {
 }
 
 /**
- * Set progress.
+ * Updates the catalog loading progress indicator.
  * @param {*} done - Parameter value.
  * @param {*} total - Parameter value.
  * @returns {*} Return value.
@@ -147,7 +147,7 @@ function setProgress(done, total) {
 }
 
 /**
- * Show status.
+ * Displays or hides the portal status message.
  * @param {*} message - Parameter value.
  * @returns {*} Return value.
  */
@@ -225,7 +225,7 @@ async function loadManifests(items) {
 }
 
 /**
- * Load all manifests.
+ * Loads the manifests for every catalog item.
  * @returns {Promise<*>} Return value.
  */
 async function loadAllManifests() {
@@ -233,7 +233,7 @@ async function loadAllManifests() {
 }
 
 /**
- * Installed map.
+ * Returns a map of plugin installations stored in the host database.
  * @returns {Promise<*>} Return value.
  */
 async function installedMap() {
@@ -364,18 +364,18 @@ const PERMISSION_INFO = {
     },
     'files:image': {
         title: 'Image selection',
-        description: 'Permite escolher uma imagem (PNG, JPEG ou WebP) filtrada pelo SDK.'
+        description: 'Allows the user to select an image (PNG, JPEG, or WebP) filtered by the SDK.'
     },
     'image:download': {
-        title: 'Baixar imagem modificada',
-        description: 'Permite exportar a imagem com efeitos aplicados para o seu dispositivo.'
+        title: 'Download modified image',
+        description: 'Allows the user to export the image with applied effects to their device.'
     },
     'files:text': {
         title: 'Text file selection and reading',
-        description: 'Permite escolher um arquivo de texto (TXT, MD, JSON, CSV, XML, HTML, CSS ou JS) armazenado no dispositivo.'
+        description: 'Allows the user to select a text file (TXT, MD, JSON, CSV, XML, HTML, CSS, or JS) stored on the device.'
     },
     'files:download': {
-        title: 'Exportar arquivos',
+        title: 'Export files',
         description: 'Allows generating and downloading text or data files created by the app to your device.'
     }
 };
@@ -393,7 +393,7 @@ function describePermission(code) {
 }
 
 /**
- * Save install.
+ * Saves a plugin installation and its granted permissions.
  * @param {*} item - Parameter value.
  * @param {Array} granted - Parameter value.
  * @returns {Promise<*>} Return value.
@@ -414,7 +414,7 @@ async function saveInstall(item, granted = []) {
 }
 
 /**
- * Update permissions.
+ * Updates the optional permissions granted to an installed plugin.
  * @param {*} item - Parameter value.
  * @param {*} optionalGranted - Parameter value.
  * @returns {Promise<*>} Return value.
@@ -447,7 +447,7 @@ async function updatePermissions(item, optionalGranted) {
 }
 
 /**
- * Remove install.
+ * Removes a plugin installation from the host database.
  * @param {*} key - Parameter value.
  * @returns {Promise<*>} Return value.
  */
@@ -470,7 +470,7 @@ async function removeInstall(key) {
 }
 
 /**
- * Open plugin.
+ * Opens the selected plugin in the host panel.
  * @param {*} item - Parameter value.
  * @returns {Promise<*>} Return value.
  */
@@ -908,7 +908,7 @@ async function loadNextPage() {
 }
 
 /**
- * Render store.
+ * Renders the catalog cards and category navigation.
  * @returns {Promise<*>} Return value.
  */
 async function renderStore() {
@@ -1736,7 +1736,7 @@ async function startIndex() {
             .map(key => byKey.get(key))
             .filter(Boolean);
 
-        // Primeiro: manifestos dos cinco destaques.
+        // First, load the manifests for the five featured apps.
         await loadManifests(featured);
 
         // Refresh featured items with the complete data.
@@ -1938,7 +1938,7 @@ function onAuthMessage(event) {
 }
 
 /**
- * Start auth.
+ * Initializes the authorization page and its event handlers.
  * @returns {Promise<*>} Return value.
  */
 async function startAuth() {

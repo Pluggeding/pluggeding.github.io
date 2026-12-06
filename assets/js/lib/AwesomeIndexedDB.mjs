@@ -12,7 +12,7 @@ const CHANNEL_PROTOCOL = 'AwesomeIndexedDB';
 const CHANNEL_PROTOCOL_VERSION = 1;
 
 /**
- * Create instance id.
+ * Creates a unique identifier for an IndexedDB instance.
  * @returns {*} Return value.
  */
 function createInstanceId() {
@@ -41,7 +41,7 @@ const isObject = value => value !== null && typeof value === 'object' && !Array.
 const unique = values => [...new Set(values)];
 
 /**
- * Make error.
+ * Creates an Error object and attaches an optional cause.
  * @param {*} message - Parameter value.
  * @param {*} cause - Parameter value.
  * @returns {*} Return value.
@@ -53,7 +53,7 @@ function makeError(message, cause) {
 }
 
 /**
- * Request result.
+ * Converts an IndexedDB request into a promise.
  * @param {*} request - Parameter value.
  * @returns {*} Return value.
  */
@@ -65,7 +65,7 @@ function requestResult(request) {
 }
 
 /**
- * Transaction result.
+ * Converts an IndexedDB transaction lifecycle into a promise.
  * @param {*} transaction - Parameter value.
  * @returns {*} Return value.
  */
@@ -78,7 +78,7 @@ function transactionResult(transaction) {
 }
 
 /**
- * Normalize schema.
+ * Validates and normalizes the object-store schema.
  * @param {*} schema - Parameter value.
  * @returns {*} Return value.
  */
@@ -102,7 +102,6 @@ class IDBStorage {
      * @throws {TypeError} If the name is empty.
      * @throws {Error} If IndexedDB is not available.
      * @description Each instance opens its own connection. A BroadcastChannel, when available, only shares state and change notifications between instances of the same database.
- * @returns {*} Return value.
      */
     constructor(name, version = 1, logging = false) {
         if (typeof name !== 'string' || !name.trim()) {
@@ -833,6 +832,7 @@ class IDBStorage {
  * @param {string} one Database name.
  * @param {number} two Database version (positive integer).
  * @param {Function} tree Optional logging callback.
+ * @returns {object} Public database storage API.
  */
 export default function MISH(one, two, tree) {
     if (!(this instanceof MISH)) return new MISH(one, two, tree);
