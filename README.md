@@ -209,4 +209,4 @@ The authorization page remains responsible for presenting the portal's installed
 
 ## License
 
-MIT. Copyright (c) 2026 Lauro Moraes.
+MIT. Copyright (c) 2018 - 2026 Lauro Moraes.
