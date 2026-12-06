@@ -694,6 +694,7 @@ function toggleInstalledModal(show) {
 }
 
 let currentDetailKey = null;
+let cancelPermissionPrompt = null;
 
 function toggleDetailModal(show) {
     if (!show) currentDetailKey = null;
@@ -716,7 +717,13 @@ function openPermissionModal(item, openAfter) {
         const settle = value => {
             if (settled) return;
             settled = true;
+            cancelPermissionPrompt = null;
             resolve(value);
+        };
+
+        cancelPermissionPrompt = () => {
+            togglePermModal(false);
+            settle(null);
         };
 
     const name = item.manifest?.name || item.key || 'Aplicativo';
@@ -1516,15 +1523,15 @@ async function startAuth() {
     document.getElementById('auth-allow').addEventListener('click', onAuthorize);
 
     document.getElementById('perm-close')?.addEventListener('click', () => {
-        togglePermModal(false);
+        cancelPermissionPrompt?.();
     });
 
     document.getElementById('perm-backdrop')?.addEventListener('click', () => {
-        togglePermModal(false);
+        cancelPermissionPrompt?.();
     });
 
     document.addEventListener('keydown', event => {
-        if (event.key === 'Escape') togglePermModal(false);
+        if (event.key === 'Escape') cancelPermissionPrompt?.();
     });
 
     document.getElementById('auth-deny').addEventListener('click', () => {
