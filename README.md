@@ -142,10 +142,34 @@ The host-side SDK is implemented in `assets/js/sdk/pluggeding-sdk.mjs`. It provi
 
 ### SDK exports
 
-- `initSdk()`: initializes the SDK message listener and panel event handlers. Call it once after loading the module.
-- `authorizePlugins()`: opens the portal authorization page, receives the plugins selected by the user and stores their installation records in the host's IndexedDB database. Call it directly from a user interaction so the browser allows the popup.
-- `mountPlugin(detail)`: mounts a plugin in the host page's `#plugin-slot` element. The detail object contains `key`, `manifest` and the granted permissions in `granted`.
-- `destroyAll()`: ends the active plugin instance and clears the plugin slot.
+The host-side SDK is an ES module. Its current public exports are:
+
+| Export | Description |
+|---|---|
+| `initSdk()` | Initializes the SDK message listener and plugin panel handlers. Call once per page. |
+| `authorizePlugins(installedPluginKeys?)` | Opens the authorization page, receives the user's selections and saves complete installation records and manifests in the host's IndexedDB database. Call directly from a user interaction so the popup is not blocked. |
+| `getInstalledPlugins()` | Returns installations stored by the host without opening the portal. Each result contains `key`, `manifest`, `granted` and the complete `installation` record. |
+| `mountPlugin(detail)` | Mounts a plugin in the SDK-managed panel. The detail object contains `key`, `manifest` and granted permissions in `granted`. |
+| `openPlugin(detail)` | Opens the SDK-managed panel and mounts the selected plugin. |
+| `closePluginPanel()` | Closes the panel and destroys the running plugin instance. |
+| `destroyAll()` | Ends all running plugin instances and clears the plugin slot. |
+| `uninstallPlugin(key)` | Removes an installation and its plugin-specific preferences from this host. The local removal is recorded separately from the portal authorization. |
+| `getUninstalledPluginKeys()` | Returns plugin keys locally removed from this host. |
+| `restorePlugin(key)` | Clears the local removal record for a plugin. The plugin can then be selected again through authorization. |
+| `editPluginPermissions(key)` | Opens the permission manager. Required permissions remain enabled; optional permissions can be changed. Resolves to the updated grants or `null` if cancelled. |
+| `onPluginsChanged(callback)` | Subscribes to completed installation, removal and permission changes. Returns an unsubscribe function. |
+
+The `onPluginsChanged` callback receives an object with `action`, `keys` and `plugins`. The SDK also dispatches the document event `pluggeding:plugins-changed` with the same detail after the IndexedDB operation completes.
+
+Example subscription:
+
+```js
+const unsubscribe = onPluginsChanged(({ action, keys, plugins }) => {
+    console.log('Plugin installations changed:', action, keys, plugins);
+});
+
+// Call unsubscribe() when the host no longer needs these notifications.
+```
 
 ### Authorization and mounting example
 
@@ -159,10 +183,16 @@ The host page must provide a button and an element with the ID `plugin-slot`. Th
     import {
         initSdk,
         authorizePlugins,
-        mountPlugin
+        getInstalledPlugins,
+        mountPlugin,
+        onPluginsChanged
     } from 'https://pluggeding.github.io/assets/js/sdk/pluggeding-sdk.mjs';
 
     initSdk();
+
+    onPluginsChanged(({ action, keys }) => {
+        console.log('Plugin installations changed:', action, keys);
+    });
 
     document.getElementById('authorize-plugins').addEventListener('click', async () => {
         try {
