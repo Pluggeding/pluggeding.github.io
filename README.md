@@ -183,7 +183,6 @@ The host page must provide a button and an element with the ID `plugin-slot`. Th
     import {
         initSdk,
         authorizePlugins,
-        getInstalledPlugins,
         mountPlugin,
         onPluginsChanged
     } from 'https://pluggeding.github.io/assets/js/sdk/pluggeding-sdk.mjs';
