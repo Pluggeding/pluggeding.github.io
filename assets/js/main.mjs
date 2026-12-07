@@ -1,4 +1,3 @@
-
 /**
  * @file main.mjs
  * @description Portal logic shared by the store page (index.html) and the authorization page (auth.html).
