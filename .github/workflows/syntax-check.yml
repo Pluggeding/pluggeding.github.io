@@ -27,10 +27,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          while IFS= read -r -d '' file; do
-            echo "Checking $file"
-            node --check "$file"
-          done < <(find . -type f \\( -name '*.js' -o -name '*.mjs' -o -name '*.cjs' \\) \\
-            -not -path './node_modules/*' \\
-            -not -path './.git/*' \\
-            -print0)
+          find . -type f -print0 | while IFS= read -r -d '' file; do
+            case "$file" in
+              ./node_modules/*|./.git/*) continue ;;
+              *.js|*.mjs|*.cjs)
+                echo "Checking $file"
+                node --check "$file"
+                ;;
+            esac
+          done
