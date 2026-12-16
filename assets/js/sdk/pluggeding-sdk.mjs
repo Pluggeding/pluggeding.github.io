@@ -1270,6 +1270,7 @@ async function completeAuthorization(session, plugins) {
 
         for (const item of plugins) {
             const manifest = item?.manifest;
+            alert(JSON.stringify(manifest));
             const installation = item?.installation;
 
             if (
