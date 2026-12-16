@@ -120,11 +120,6 @@ function repoKey(source) {
 }
 
 /**
- * Fetches a JSON resource and rejects unsuccessful HTTP responses.
- * @param {*} url - Parameter value.
- * @returns {Promise<*>} Return value.
- */
-/**
  * Pins GitHub package URLs served by JSDelivr to the main branch.
  * @param {*} value - Manifest URL.
  * @returns {URL} Pinned URL.
@@ -150,6 +145,11 @@ function pinJsDelivrMain(value) {
     return url;
 }
 
+/**
+ * Fetches a JSON resource and rejects unsuccessful HTTP responses.
+ * @param {*} url - Parameter value.
+ * @returns {Promise<*>} Return value.
+ */
 async function fetchJson(url) {
     const response = await fetch(url, { cache: 'no-store' });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
