@@ -125,7 +125,7 @@ function repoKey(source) {
  * @returns {Promise<*>} Return value.
  */
 async function fetchJson(url) {
-    const response = await fetch(url, { cache: 'default' });
+    const response = await fetch(url, { cache: 'no-store' });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.json();
 }
