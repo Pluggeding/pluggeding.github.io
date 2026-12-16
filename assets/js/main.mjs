@@ -124,6 +124,32 @@ function repoKey(source) {
  * @param {*} url - Parameter value.
  * @returns {Promise<*>} Return value.
  */
+/**
+ * Pins GitHub package URLs served by JSDelivr to the main branch.
+ * @param {*} value - Manifest URL.
+ * @returns {URL} Pinned URL.
+ */
+function pinJsDelivrMain(value) {
+    const url = new URL(value, window.location.href);
+
+    if (
+        url.hostname !== 'cdn.jsdelivr.net' ||
+        !url.pathname.startsWith('/gh/')
+    ) {
+        return url;
+    }
+
+    const parts = url.pathname.split('/');
+    const repoIndex = 3;
+
+    if (parts[repoIndex] && !parts[repoIndex].includes('@')) {
+        parts[repoIndex] += '@main';
+        url.pathname = parts.join('/');
+    }
+
+    return url;
+}
+
 async function fetchJson(url) {
     const response = await fetch(url, { cache: 'no-store' });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -187,9 +213,24 @@ async function loadManifest(item) {
         return state.manifestTasks.get(item.key);
     }
 
-    const manifestUrl = new URL(item.entry.source, window.location.href);
+    const manifestUrl = pinJsDelivrMain(item.entry.source);
     const task = fetchJson(manifestUrl.href)
         .then(manifest => {
+            item.entry.source = manifestUrl.href;
+
+            if (
+                manifest.source &&
+                manifestUrl.hostname === 'cdn.jsdelivr.net' &&
+                manifestUrl.pathname.startsWith('/gh/')
+            ) {
+                manifest.source.protocol = manifestUrl.protocol.slice(0, -1);
+                manifest.source.host = manifestUrl.host;
+                manifest.source.path = manifestUrl.pathname.slice(
+                    0,
+                    manifestUrl.pathname.lastIndexOf('/') + 1
+                );
+            }
+
             item.manifest = manifest;
             state.manifestErrors.delete(item.key);
             return manifest;
