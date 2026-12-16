@@ -190,7 +190,6 @@ async function loadManifest(item) {
     const manifestUrl = new URL(item.entry.source, window.location.href);
     const task = fetchJson(manifestUrl.href)
         .then(manifest => {
-            alert(JSON.stringify(manifest));
             item.manifest = manifest;
             state.manifestErrors.delete(item.key);
             return manifest;
