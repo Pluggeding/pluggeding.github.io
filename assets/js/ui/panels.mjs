@@ -12,19 +12,19 @@ const MOBILE_QUERY = '(max-width: 767.98px)';
 const state = { open: false };
 
 /**
- * Panel.
- * @returns {*} Return value.
+ * Returns the store's plugin panel element.
+ * @returns {void} No value is returned.
  */
 function panel() {
     return document.getElementById(PANEL_ID);
 }
 
 /**
- * Width in percent of the viewport.
+ * Calculates the plugin panel width from the manifest and current viewport.
  * desktop: 25, 50 or 75 declared by the plugin (panelSize); anything above 75 or display "fullscreen" uses the full screen.
  * mobile: fixed, leaves a strip of the page visible.
- * @param {*} manifest - Parameter value.
- * @returns {*} Return value.
+ * @param {*} manifest Plugin manifest.
+ * @returns {void} No value is returned.
  */
 function widthFor(manifest) {
     if (window.matchMedia(MOBILE_QUERY).matches) return manifest?.display === 'fullscreen' ? 100 : 88;
@@ -35,9 +35,9 @@ function widthFor(manifest) {
 }
 
 /**
- * Set open class.
- * @param {*} open - Parameter value.
- * @returns {*} Return value.
+ * Updates the panel's open state and accessibility attributes.
+ * @param {*} open Input value.
+ * @returns {void} No value is returned.
  */
 function setOpenClass(open) {
     const node = panel();
@@ -47,9 +47,9 @@ function setOpenClass(open) {
 }
 
 /**
- * Opens the panel for a plugin. The SDK mounts the plugin inside #plugin-slot.
+ * Opens the plugin panel for a plugin and dispatches the panel-open event.
  * @param {{ key: string, manifest: object|null }} detail
- * @returns {*} Return value.
+ * @returns {void} No value is returned.
  */
 export function openPanel(detail) {
     const node = panel();
@@ -64,10 +64,10 @@ export function openPanel(detail) {
 }
 
 /**
- * Closes the panel. When the close came from the UI, the history entry added on open is removed too.
+ * Closes the plugin panel and updates browser history when needed.
  * @param {{ fromHistory?: boolean }} [options]
  * @param {boolean} options.fromHistory - Whether the close was triggered by browser history navigation.
- * @returns {*} Return value.
+ * @returns {void} No value is returned.
  */
 export function closePanel({ fromHistory = false } = {}) {
     if (!state.open) return;
@@ -77,8 +77,8 @@ export function closePanel({ fromHistory = false } = {}) {
 }
 
 /**
- * Init panels.
- * @returns {*} Return value.
+ * Registers the plugin panel's close, keyboard, and navigation handlers.
+ * @returns {void} No value is returned.
  */
 export function initPanels() {
     const node = panel();

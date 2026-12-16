@@ -12,8 +12,8 @@ const CHANNEL_PROTOCOL = 'AwesomeIndexedDB';
 const CHANNEL_PROTOCOL_VERSION = 1;
 
 /**
- * Creates a unique identifier for an IndexedDB instance.
- * @returns {*} Return value.
+ * Creates a unique identifier for an IndexedDB wrapper instance.
+ * @returns {void} No value is returned.
  */
 function createInstanceId() {
     try {
@@ -42,9 +42,9 @@ const unique = values => [...new Set(values)];
 
 /**
  * Creates an Error object and attaches an optional cause.
- * @param {*} message - Parameter value.
- * @param {*} cause - Parameter value.
- * @returns {*} Return value.
+ * @param {*} message Message to display.
+ * @param {*} cause Input value.
+ * @returns {void} No value is returned.
  */
 function makeError(message, cause) {
     const error = new Error(message);
@@ -54,8 +54,8 @@ function makeError(message, cause) {
 
 /**
  * Converts an IndexedDB request into a promise.
- * @param {*} request - Parameter value.
- * @returns {*} Return value.
+ * @param {*} request IndexedDB request.
+ * @returns {void} No value is returned.
  */
 function requestResult(request) {
     return new Promise((resolve, reject) => {
@@ -66,8 +66,8 @@ function requestResult(request) {
 
 /**
  * Converts an IndexedDB transaction lifecycle into a promise.
- * @param {*} transaction - Parameter value.
- * @returns {*} Return value.
+ * @param {*} transaction IndexedDB transaction.
+ * @returns {void} No value is returned.
  */
 function transactionResult(transaction) {
     return new Promise((resolve, reject) => {
@@ -79,8 +79,8 @@ function transactionResult(transaction) {
 
 /**
  * Validates and normalizes the object-store schema.
- * @param {*} schema - Parameter value.
- * @returns {*} Return value.
+ * @param {*} schema Object-store schema.
+ * @returns {void} No value is returned.
  */
 function normalizeSchema(schema) {
     if (schema === false || schema == null) return [];
@@ -95,7 +95,7 @@ function normalizeSchema(schema) {
 
 class IDBStorage {
     /**
-     * Creates an IndexedDB wrapper for a database name.
+     * function Object() { [native code] }
      * @param {string} name - Database name.
      * @param {number} [version=1] - Database version; invalid values fall back to 1.
      * @param {Function|boolean} [logging=false] - Logger function, or false to disable logs.
@@ -289,7 +289,7 @@ class IDBStorage {
     }
 
     /**
-     * Registers a listener for data changes made in this or other instances.
+     * Registers a listener for database changes.
      * @param {Function} callback - Receives an event with type, operation, stores and timestamp.
      * @return {Function} A function that removes the listener.
      * @throws {TypeError} If callback is not a function.
@@ -340,7 +340,7 @@ class IDBStorage {
     }
 
     /**
-     * Opens the database and creates any missing Object Stores from the schema.
+     * Opens the database and creates or upgrades its object stores.
      * @param {Array<Object>} [schema=[]] - Store definitions. Each entry requires a "tbn" name and may include "keyPath", "autoIncrement" and "tbk"/"tbv" seed data.
      * @return {Promise<Object>} Resolves with the connection object (read, create, update, delete, close, onChange).
      * @throws {TypeError} If the schema is invalid.
@@ -518,7 +518,7 @@ class IDBStorage {
     }
 
     /**
-     * Closes the database connection and notifies other instances.
+     * Closes the current database connection.
      * @param {string} [reason='manual'] - Reason sent with the close notification.
      * @return {void}
      */
@@ -580,7 +580,7 @@ class IDBStorage {
     }
 
     /**
-     * Adds records to the database, replacing any existing record with the same key.
+     * Adds one or more records to the configured object stores.
      * @param {Array<Object>} data - Entries with "tbn", "tbk" and "tbv".
      * @return {Promise<boolean>}
      */
@@ -589,7 +589,7 @@ class IDBStorage {
     }
 
     /**
-     * Updates records in the database.
+     * Updates or inserts records in the configured object stores.
      * @param {Array<Object>} data - Entries with "tbn", "tbk" and "tbv".
      * @param {string} [method='put'] - 'put' replaces or inserts; 'add' only inserts.
      * @return {Promise<boolean>}
@@ -599,7 +599,7 @@ class IDBStorage {
     }
 
     /**
-     * Reads records from an Object Store.
+     * Reads records from an object store using the requested lookup method.
      * @param {Object} data - Query object with "tbn" (store name), "tbk" (key) and optional "method".
      * @param {string} [data.method='one'] - 'one' returns one value, 'all' or 'getAll' return every value, 'count' returns the number of records, and 'like' returns {key, value} for keys that start with "tbk".
      * @return {Promise<*>} The result, depending on the method. Returns false when 'one' finds nothing.
@@ -654,7 +654,7 @@ class IDBStorage {
     }
 
     /**
-     * Reads one record, transforms it and writes the result back, all in a single "readwrite" transaction.
+     * Reads and modifies records within a transaction.
      * @param {Object} data - Query with "tbn" (store name) and "tbk" (key).
      * @param {Function} mutate - Receives the current value (undefined when absent) and returns the new value. Must be synchronous.
      * @return {Promise<*>} Resolves with the stored value after the transaction commits.
@@ -688,7 +688,7 @@ class IDBStorage {
     }
 
     /**
-     * Deletes one or more records.
+     * Deletes records identified by their store and key.
      * @param {Object|Object[]} data - An entry or array of entries with "tbn" and "tbk".
      * @return {Promise<Array|boolean>} Array of deleted keys when an array was passed, otherwise true.
      * @throws {TypeError} If an entry lacks "tbn" or "tbk".
@@ -711,7 +711,7 @@ class IDBStorage {
     }
 
     /**
-     * Checks whether a database exists.
+     * Checks whether a database with the supplied name exists.
      * @param {string} [dbname=this.name] - Database name.
      * @return {Promise<boolean>}
      * @description Uses indexedDB.databases() when available. Otherwise it opens the database and aborts the upgrade to detect whether it was created.
@@ -762,7 +762,7 @@ class IDBStorage {
     }
 
     /**
-     * Deletes one or more databases.
+     * Deletes the requested database or databases.
      * @param {string|string[]|false} [list=false] - Database name, list of names, or false to delete the current database.
      * @return {Promise<boolean|string[]>} A boolean when a single name is given, otherwise the array of deleted names.
      */
@@ -781,7 +781,7 @@ class IDBStorage {
     }
 
     /**
-     * Deletes every database visible to this origin.
+     * Deletes every database visible to the current origin.
      * @return {Promise<string[]>} Names of the deleted databases.
      * @throws {Error} If indexedDB.databases() is not supported by the browser.
      */
@@ -802,7 +802,7 @@ class IDBStorage {
     }
 
     /**
-     * Closes the connection and removes the BroadcastChannel and event listeners of this instance.
+     * Closes the connection and releases listeners and BroadcastChannel resources.
      * @return {void}
      * @description After dispose(), the instance cannot be used again.
      */

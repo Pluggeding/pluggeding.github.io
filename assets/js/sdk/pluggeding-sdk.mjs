@@ -592,7 +592,7 @@ let panelClose = null;
 
 /**
  * Creates or retrieves the SDK-managed plugin panel.
- * @returns {*} Return value.
+ * @returns {void} No value is returned.
  */
 function ensurePanel() {
     if (panelHost && panelRoot && panelSlot) return panelHost;
@@ -712,9 +712,9 @@ function ensurePanel() {
 }
 
 /**
- * Determines the panel width from the plugin manifest.
- * @param {*} manifest - Parameter value.
- * @returns {*} Return value.
+ * Determines the plugin panel width from the manifest.
+ * @param {*} manifest Plugin manifest.
+ * @returns {void} No value is returned.
  */
 function panelWidthFor(manifest) {
     if (manifest?.display === 'fullscreen') return 100;
@@ -725,8 +725,8 @@ function panelWidthFor(manifest) {
 
 /**
  * Opens the SDK-managed panel for the selected plugin.
- * @param {*} detail - Parameter value.
- * @returns {*} Return value.
+ * @param {*} detail Plugin or authorization event details.
+ * @returns {void} No value is returned.
  */
 function showPanel(detail) {
     const node = ensurePanel();
@@ -746,11 +746,10 @@ function showPanel(detail) {
 }
 
 /**
- * Closes the active plugin panel and destroys its running instances.
+ * Closes the active plugin panel and ends its running instances.
  * @param {object} options - Destructured options object.
- * @param {*} options.fromHistory - fromHistory option.
- * @param {*} options.false - false option.
- * @returns {*} Return value.
+ * @param {boolean} [options.fromHistory=false] Whether the close was triggered by browser history navigation.
+ *  * @returns {void} No value is returned.
  */
 export function closePluginPanel({ fromHistory = false } = {}) {
     const node = ensurePanel();
@@ -764,9 +763,9 @@ export function closePluginPanel({ fromHistory = false } = {}) {
 }
 
 /**
- * Opens a plugin in the SDK-managed panel.
- * @param {*} detail - Parameter value.
- * @returns {Promise<*>} Return value.
+ * Opens an installed plugin after checking its required permissions.
+ * @param {*} detail Plugin or authorization event details.
+ * @returns {Promise<void>} Resolves when the operation is complete.
  */
 export async function openPlugin(detail) {
     if (!showPanel(detail)) return;
@@ -808,9 +807,9 @@ const COMM_SCRIPT = `(() => {
 
 /**
  * Sends a remote procedure call to the plugin host.
- * @param {*} action - Parameter value.
- * @param {object} payload - Parameter value.
- * @returns {*} Return value.
+ * @param {*} action RPC action name.
+ * @param {object} payload Arguments sent with the RPC request.
+ * @returns {void} No value is returned.
  */
     function callRpc(action, payload = {}) {
         return new Promise((resolve, reject) => {
@@ -1494,9 +1493,9 @@ export function destroyAll() {
 /**
  * Opens the Pluggeding authorization page, receives selected plugins and
  * stores each complete installation record plus its manifest in the host DB.
- * Call directly from a user interaction so the browser allows the popup.
+ * Opens the Pluggeding authorization page and stores the selected plugin installations.
  * @returns {Promise<Array<{manifest: object, installation: object}>>}
- * @param {*} installedPluginKeys - Parameter value.
+ * @param {*} installedPluginKeys Plugin keys currently installed by the host.
  */
 export function authorizePlugins(installedPluginKeys = null) {
     if (installedPluginKeys !== null && !Array.isArray(installedPluginKeys)) {

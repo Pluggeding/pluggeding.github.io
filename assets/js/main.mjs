@@ -39,8 +39,8 @@ const state = {
 const auth = { nonce: null, replyOrigin: null, originPromise: null, resolveOrigin: null, installedPluginKeys: null, selected: new Set(), grants: new Map(), authorizations: new Map() };
 
 /**
- * Opens and returns the portal database connection.
- * @returns {Promise<*>} Return value.
+ * Opens the shared database connection on first use.
+ * @returns {Promise<void>} Resolves when the operation is complete.
  */
 async function db() {
     if (!connection) connection = await storage.open(STORES);
@@ -48,11 +48,11 @@ async function db() {
 }
 
 /**
- * Creates a DOM element and applies its attributes and child nodes.
- * @param {*} tag - Parameter value.
- * @param {object} attributes - Parameter value.
- * @param {Array} children - Parameter value.
- * @returns {*} Return value.
+ * Creates a DOM element, applies its attributes, and appends its child nodes.
+ * @param {*} tag HTML tag name.
+ * @param {object} attributes Element attributes and supported shortcuts.
+ * @param {Array} children Child nodes to append.
+ * @returns {void} No value is returned.
  */
 function el(tag, attributes = {}, children = []) {
     const node = document.createElement(tag);
@@ -67,9 +67,9 @@ function el(tag, attributes = {}, children = []) {
 }
 
 /**
- * Creates an SVG element from an HTML markup string.
- * @param {*} markup - Parameter value.
- * @returns {*} Return value.
+ * Parses SVG markup and returns the resulting SVG element.
+ * @param {*} markup SVG markup to parse.
+ * @returns {void} No value is returned.
  */
 function svgEl(markup) {
     const template = document.createElement('template');
@@ -78,9 +78,9 @@ function svgEl(markup) {
 }
 
 /**
- * Returns the display label for a catalog category.
- * @param {*} id - Parameter value.
- * @returns {*} Return value.
+ * Returns the display label for a catalog category identifier.
+ * @param {*} id Category identifier, or null for all categories.
+ * @returns {void} No value is returned.
  */
 function categoryLabel(id) {
     if (!id) return 'All';
@@ -88,9 +88,9 @@ function categoryLabel(id) {
 }
 
 /**
- * Formats the categories assigned to a catalog item.
- * @param {*} item - Parameter value.
- * @returns {*} Return value.
+ * Formats the categories declared by a catalog item or its manifest.
+ * @param {*} item Catalog item being processed.
+ * @returns {void} No value is returned.
  */
 function formatCategories(item) {
     const list = item.entry?.categories || item.manifest?.categories || [];
@@ -99,8 +99,8 @@ function formatCategories(item) {
 
 /**
  * Returns the display label for a plugin panel configuration.
- * @param {*} manifest - Parameter value.
- * @returns {*} Return value.
+ * @param {*} manifest Plugin manifest.
+ * @returns {void} No value is returned.
  */
 function displayLabel(manifest) {
     if (!manifest) return 'Panel';
@@ -111,8 +111,8 @@ function displayLabel(manifest) {
 
 /**
  * Extracts the plugin repository key from its manifest URL.
- * @param {*} source - Parameter value.
- * @returns {*} Return value.
+ * @param {*} source Manifest URL.
+ * @returns {void} No value is returned.
  */
 function repoKey(source) {
     const match = /(?:^|\/)([^/]+)\/manifest\.json$/.exec(source || '');
@@ -146,9 +146,9 @@ function pinJsDelivrMain(value) {
 }
 
 /**
- * Fetches a JSON resource and rejects unsuccessful HTTP responses.
- * @param {*} url - Parameter value.
- * @returns {Promise<*>} Return value.
+ * Fetches a JSON resource without using the browser cache and parses the response.
+ * @param {*} url Resource URL.
+ * @returns {Promise<void>} Resolves when the operation is complete.
  */
 async function fetchJson(url) {
     const response = await fetch(url, { cache: 'no-store' });
@@ -158,9 +158,9 @@ async function fetchJson(url) {
 
 /**
  * Updates the catalog loading progress indicator.
- * @param {*} done - Parameter value.
- * @param {*} total - Parameter value.
- * @returns {*} Return value.
+ * @param {*} done Number of completed tasks.
+ * @param {*} total Total number of tasks.
+ * @returns {void} No value is returned.
  */
 function setProgress(done, total) {
     const bar = document.getElementById('progress-bar');
@@ -173,8 +173,8 @@ function setProgress(done, total) {
 
 /**
  * Displays or hides the portal status message.
- * @param {*} message - Parameter value.
- * @returns {*} Return value.
+ * @param {*} message Message to display.
+ * @returns {void} No value is returned.
  */
 function showStatus(message) {
     const status = document.getElementById('status');
@@ -184,9 +184,9 @@ function showStatus(message) {
 }
 
 /**
- * The catalog contains the data needed to draw the cards.
+ * Loads the catalog and creates the corresponding plugin items.
  * Individual manifests are loaded separately.
- * @returns {Promise<*>} Return value.
+ * @returns {Promise<void>} Resolves when the operation is complete.
  */
 async function loadCatalog() {
     const catalog = await fetchJson(CATALOG_URL);
@@ -200,10 +200,10 @@ async function loadCatalog() {
 }
 
 /**
- * Loads a manifest only when needed.
+ * Loads one plugin manifest on demand and reuses any request already in progress.
  * The promise is shared to avoid duplicate requests.
- * @param {*} item - Parameter value.
- * @returns {Promise<*>} Return value.
+ * @param {*} item Catalog item being processed.
+ * @returns {Promise<void>} Resolves when the operation is complete.
  */
 async function loadManifest(item) {
     if (!item) return null;
@@ -248,10 +248,10 @@ async function loadManifest(item) {
 }
 
 /**
- * Loads several manifests in parallel.
+ * Loads multiple plugin manifests concurrently without duplicate requests.
  * Duplicate items are removed before the requests.
- * @param {*} items - Parameter value.
- * @returns {Promise<*>} Return value.
+ * @param {*} items Catalog items to process.
+ * @returns {Promise<void>} Resolves when the operation is complete.
  */
 async function loadManifests(items) {
     const unique = [
@@ -264,16 +264,16 @@ async function loadManifests(items) {
 }
 
 /**
- * Loads the manifests for every catalog item.
- * @returns {Promise<*>} Return value.
+ * Loads the manifests for every item in the current catalog.
+ * @returns {Promise<void>} Resolves when the operation is complete.
  */
 async function loadAllManifests() {
     await loadManifests(state.items);
 }
 
 /**
- * Returns a map of plugin installations stored in the host database.
- * @returns {Promise<*>} Return value.
+ * Reads installed plugin records and indexes them by repository key.
+ * @returns {Promise<void>} Resolves when the operation is complete.
  */
 async function installedMap() {
     const conn = await db();
@@ -282,20 +282,20 @@ async function installedMap() {
 }
 
 /**
- * Host authorization key.
- * @param {*} origin - Parameter value.
- * @param {*} key - Parameter value.
- * @returns {*} Return value.
+ * Builds the storage key for a host's authorization of a plugin.
+ * @param {*} origin Host origin.
+ * @param {*} key Plugin repository key.
+ * @returns {void} No value is returned.
  */
 function hostAuthorizationKey(origin, key) {
     return `host-authorization:${encodeURIComponent(origin)}:${key}`;
 }
 
 /**
- * Host authorization map.
- * @param {*} origin - Parameter value.
- * @param {*} installedKeys - Parameter value.
- * @returns {Promise<*>} Return value.
+ * Loads authorization records for a host and removes obsolete records when installed keys are known.
+ * @param {*} origin Host origin.
+ * @param {*} installedKeys Plugin keys currently installed by the host, or null when unknown.
+ * @returns {Promise<void>} Resolves when the operation is complete.
  */
 async function hostAuthorizationMap(origin, installedKeys) {
     if (!origin) return new Map();
@@ -326,11 +326,11 @@ async function hostAuthorizationMap(origin, installedKeys) {
 }
 
 /**
- * Save host authorization.
- * @param {*} origin - Parameter value.
- * @param {*} item - Parameter value.
- * @param {*} granted - Parameter value.
- * @returns {Promise<*>} Return value.
+ * Persists the permissions granted to a plugin for a specific host.
+ * @param {*} origin Host origin.
+ * @param {*} item Catalog item being processed.
+ * @param {*} granted Permission codes approved by the user.
+ * @returns {Promise<void>} Resolves when the operation is complete.
  */
 async function saveHostAuthorization(origin, item, granted) {
     if (!origin) return;
@@ -354,10 +354,10 @@ async function saveHostAuthorization(origin, item, granted) {
 }
 
 /**
- * Permission changes.
- * @param {*} previous - Parameter value.
- * @param {*} manifest - Parameter value.
- * @returns {*} Return value.
+ * Compares saved grants with the permissions declared by the current manifest.
+ * @param {*} previous Previously saved authorization or installation record.
+ * @param {*} manifest Plugin manifest.
+ * @returns {void} No value is returned.
  */
 function permissionChanges(previous, manifest) {
     const required = [...new Set(manifest?.permissions?.required || [])];
@@ -376,10 +376,10 @@ function permissionChanges(previous, manifest) {
 }
 
 /**
- * Normalize host grants.
- * @param {*} previous - Parameter value.
- * @param {*} changes - Parameter value.
- * @returns {*} Return value.
+ * Retains only previously granted permissions still declared by the current manifest.
+ * @param {*} previous Previously saved authorization or installation record.
+ * @param {*} changes Current permission declarations and newly introduced grants.
+ * @returns {void} No value is returned.
  */
 function normalizeHostGrants(previous, changes) {
     const allowed = new Set([...changes.required, ...changes.optional]);
@@ -420,9 +420,9 @@ const PERMISSION_INFO = {
 };
 
 /**
- * Describe permission.
- * @param {*} code - Parameter value.
- * @returns {*} Return value.
+ * Returns the title and description associated with a permission code.
+ * @param {*} code Permission identifier.
+ * @returns {void} No value is returned.
  */
 function describePermission(code) {
     return PERMISSION_INFO[code] || {
@@ -433,9 +433,9 @@ function describePermission(code) {
 
 /**
  * Saves a plugin installation and its granted permissions.
- * @param {*} item - Parameter value.
- * @param {Array} granted - Parameter value.
- * @returns {Promise<*>} Return value.
+ * @param {*} item Catalog item being processed.
+ * @param {Array} granted Permission codes approved by the user.
+ * @returns {Promise<void>} Resolves when the operation is complete.
  */
 async function saveInstall(item, granted = []) {
     const conn = await db();
@@ -453,10 +453,10 @@ async function saveInstall(item, granted = []) {
 }
 
 /**
- * Updates the optional permissions granted to an installed plugin.
- * @param {*} item - Parameter value.
- * @param {*} optionalGranted - Parameter value.
- * @returns {Promise<*>} Return value.
+ * Updates optional grants while preserving all required permissions.
+ * @param {*} item Catalog item being processed.
+ * @param {*} optionalGranted Optional permission codes selected by the user.
+ * @returns {Promise<void>} Resolves when the operation is complete.
  */
 async function updatePermissions(item, optionalGranted) {
     const conn = await db();
@@ -486,9 +486,9 @@ async function updatePermissions(item, optionalGranted) {
 }
 
 /**
- * Removes a plugin installation from the host database.
- * @param {*} key - Parameter value.
- * @returns {Promise<*>} Return value.
+ * Removes a plugin installation and its associated saved preferences.
+ * @param {*} key Plugin repository key.
+ * @returns {Promise<void>} Resolves when the operation is complete.
  */
 async function removeInstall(key) {
     const conn = await db();
@@ -509,9 +509,9 @@ async function removeInstall(key) {
 }
 
 /**
- * Opens the selected plugin in the host panel.
- * @param {*} item - Parameter value.
- * @returns {Promise<*>} Return value.
+ * Opens an installed plugin after checking its required permissions.
+ * @param {*} item Catalog item being processed.
+ * @returns {Promise<void>} Resolves when the operation is complete.
  */
 async function openPlugin(item) {
     await loadManifest(item);
@@ -537,11 +537,11 @@ async function openPlugin(item) {
 }
 
 /**
- * Safe image.
- * @param {*} src - Parameter value.
- * @param {*} className - Parameter value.
- * @param {string} alt - Parameter value.
- * @returns {*} Return value.
+ * Creates an image element that hides itself when its source cannot be loaded.
+ * @param {*} src Image URL.
+ * @param {*} className CSS class name.
+ * @param {string} alt Alternative text for accessibility.
+ * @returns {void} No value is returned.
  */
 function safeImage(src, className, alt = '') {
     const img = el('img', {
@@ -559,12 +559,12 @@ function safeImage(src, className, alt = '') {
 }
 
 /**
- * Action buttons.
- * @param {*} item - Parameter value.
- * @param {*} installed - Parameter value.
- * @param {*} sizeClass - Parameter value.
- * @param {string} secondaryClass - Parameter value.
- * @returns {*} Return value.
+ * Creates the actions available for an installed or uninstalled plugin.
+ * @param {*} item Catalog item being processed.
+ * @param {*} installed Whether the plugin is installed.
+ * @param {*} sizeClass Button size class.
+ * @param {string} secondaryClass Additional class for the secondary action.
+ * @returns {void} No value is returned.
  */
 function actionButtons(item, installed, sizeClass = 'btn-sm', secondaryClass = '') {
     if (!installed) {
@@ -608,10 +608,10 @@ function actionButtons(item, installed, sizeClass = 'btn-sm', secondaryClass = '
 }
 
 /**
- * Info button.
- * @param {*} item - Parameter value.
- * @param {string} extraClass - Parameter value.
- * @returns {*} Return value.
+ * Creates the button that opens app details and permission information.
+ * @param {*} item Catalog item being processed.
+ * @param {string} extraClass Additional CSS class names.
+ * @returns {void} No value is returned.
  */
 function infoButton(item, extraClass = '') {
     const btn = el('button', {
@@ -632,17 +632,17 @@ function infoButton(item, extraClass = '') {
 }
 
 /**
- * Featured card.
- * @param {*} item - Parameter value.
- * @param {*} installed - Parameter value.
- * @returns {*} Return value.
+ * Builds a featured app card and its available actions.
+ * @param {*} item Catalog item being processed.
+ * @param {*} installed Whether the plugin is installed.
+ * @returns {void} No value is returned.
  */
 function featuredCard(item, installed) {
     const name = item.manifest?.name || item.key || 'App';
     const description = item.manifest?.description || item.entry.description || '';
     const author = item.manifest?.author || 'Pluggeding';
     const version = item.manifest?.version ? `v${item.manifest.version}` : '';
-    const statusText = installed ? 'Instalado' : version;
+    const statusText = installed ? 'Installed' : version;
     const metaParts = [author, formatCategories(item), statusText].filter(Boolean).join(' · ');
 
     const cover = el('div', { class: 'store-featured-cover' }, [
@@ -689,10 +689,10 @@ function featuredCard(item, installed) {
 }
 
 /**
- * Card.
- * @param {*} item - Parameter value.
- * @param {*} installed - Parameter value.
- * @returns {*} Return value.
+ * Builds a catalog app card and its available actions.
+ * @param {*} item Catalog item being processed.
+ * @param {*} installed Whether the plugin is installed.
+ * @returns {void} No value is returned.
  */
 function card(item, installed) {
     const name = item.manifest?.name || item.key || 'App';
@@ -735,10 +735,10 @@ function card(item, installed) {
 }
 
 /**
- * Finish install.
- * @param {*} item - Parameter value.
- * @param {*} granted - Parameter value.
- * @returns {Promise<*>} Return value.
+ * Completes installation and refreshes the affected store views.
+ * @param {*} item Catalog item being processed.
+ * @param {*} granted Permission codes approved by the user.
+ * @returns {Promise<void>} Resolves when the operation is complete.
  */
 async function finishInstall(item, granted) {
     await saveInstall(item, granted);
@@ -751,9 +751,9 @@ async function finishInstall(item, granted) {
 }
 
 /**
- * On install.
- * @param {*} item - Parameter value.
- * @returns {Promise<*>} Return value.
+ * Handles the Install action, including permission approval.
+ * @param {*} item Catalog item being processed.
+ * @returns {Promise<void>} Resolves when the operation is complete.
  */
 async function onInstall(item) {
     await loadManifest(item);
@@ -775,9 +775,9 @@ async function onInstall(item) {
 }
 
 /**
- * On remove.
- * @param {*} item - Parameter value.
- * @returns {Promise<*>} Return value.
+ * Handles the Uninstall action and refreshes the store views.
+ * @param {*} item Catalog item being processed.
+ * @returns {Promise<void>} Resolves when the operation is complete.
  */
 async function onRemove(item) {
     await removeInstall(item.key);
@@ -789,8 +789,8 @@ async function onRemove(item) {
 }
 
 /**
- * Render categories.
- * @returns {*} Return value.
+ * Renders the category navigation and its selection handlers.
+ * @returns {void} No value is returned.
  */
 function renderCategories() {
     const root = document.getElementById('categories');
@@ -833,10 +833,10 @@ function renderCategories() {
 }
 
 /**
- * Matches search.
- * @param {*} item - Parameter value.
- * @param {*} query - Parameter value.
- * @returns {*} Return value.
+ * Checks whether a catalog item matches the search query.
+ * @param {*} item Catalog item being processed.
+ * @param {*} query Search query.
+ * @returns {void} No value is returned.
  */
 function matchesSearch(item, query) {
     if (!query) return true;
@@ -856,8 +856,8 @@ function matchesSearch(item, query) {
 }
 
 /**
- * Filtered items.
- * @returns {*} Return value.
+ * Returns catalog items matching the active filters.
+ * @returns {void} No value is returned.
  */
 function filteredItems() {
     return state.items.filter(item => {
@@ -869,9 +869,9 @@ function filteredItems() {
 }
 
 /**
- * Observes the element at the end of the list.
+ * Observes the list sentinel and loads another page when it approaches the viewport.
  * When it gets close to the visible area, loads the next page.
- * @returns {*} Return value.
+ * @returns {void} No value is returned.
  */
 function observeNextPage() {
     const sentinel = document.getElementById('grid-sentinel');
@@ -921,8 +921,8 @@ function observeNextPage() {
 }
 
 /**
- * Load next page.
- * @returns {Promise<*>} Return value.
+ * Reveals the next page of catalog items.
+ * @returns {Promise<void>} Resolves when the operation is complete.
  */
 async function loadNextPage() {
     if (state.loadingMore) return;
@@ -947,8 +947,8 @@ async function loadNextPage() {
 }
 
 /**
- * Renders the catalog cards and category navigation.
- * @returns {Promise<*>} Return value.
+ * Renders featured and filtered catalog cards and updates the store state.
+ * @returns {Promise<void>} Resolves when the operation is complete.
  */
 async function renderStore() {
     const installed = await installedMap();
@@ -1001,11 +1001,11 @@ async function renderStore() {
 }
 
 /**
- * Toggle modal.
- * @param {*} modalId - Parameter value.
- * @param {*} backdropId - Parameter value.
- * @param {*} show - Parameter value.
- * @returns {*} Return value.
+ * Shows or hides a modal and its backdrop.
+ * @param {*} modalId Modal element ID.
+ * @param {*} backdropId Backdrop element ID.
+ * @param {*} show Whether the modal should be visible.
+ * @returns {void} No value is returned.
  */
 function toggleModal(modalId, backdropId, show) {
     const modal = document.getElementById(modalId);
@@ -1019,9 +1019,9 @@ function toggleModal(modalId, backdropId, show) {
 }
 
 /**
- * Toggle installed modal.
- * @param {*} show - Parameter value.
- * @returns {*} Return value.
+ * Shows or hides the installed-apps dialog.
+ * @param {*} show Whether the modal should be visible.
+ * @returns {void} No value is returned.
  */
 function toggleInstalledModal(show) {
     toggleModal('installed-modal', 'installed-backdrop', show);
@@ -1031,9 +1031,9 @@ let currentDetailKey = null;
 let cancelPermissionPrompt = null;
 
 /**
- * Toggle detail modal.
- * @param {*} show - Parameter value.
- * @returns {*} Return value.
+ * Shows or hides the app details dialog.
+ * @param {*} show Whether the modal should be visible.
+ * @returns {void} No value is returned.
  */
 function toggleDetailModal(show) {
     if (!show) currentDetailKey = null;
@@ -1041,20 +1041,20 @@ function toggleDetailModal(show) {
 }
 
 /**
- * Toggle perm modal.
- * @param {*} show - Parameter value.
- * @returns {*} Return value.
+ * Shows or hides the permissions dialog.
+ * @param {*} show Whether the modal should be visible.
+ * @returns {void} No value is returned.
  */
 function togglePermModal(show) {
     toggleModal('perm-modal', 'perm-backdrop', show);
 }
 
 /**
- * Open permission modal.
- * @param {*} item - Parameter value.
- * @param {*} openAfter - Parameter value.
- * @param {object} options - Parameter value.
- * @returns {*} Return value.
+ * Opens the permission review dialog and resolves with the grants selected by the user.
+ * @param {*} item Catalog item being processed.
+ * @param {*} openAfter Whether to open the plugin after permission approval.
+ * @param {object} options Optional permission-dialog configuration.
+ * @returns {void} No value is returned.
  */
 function openPermissionModal(item, openAfter, options = {}) {
     return new Promise(resolve => {
@@ -1129,8 +1129,8 @@ function openPermissionModal(item, openAfter, options = {}) {
     });
 
 /**
- * Sync state.
- * @returns {*} Return value.
+ * Synchronizes permission controls with the current selection.
+ * @returns {void} No value is returned.
  */
     function syncState() {
         const allReq = required.every(p => selectedRequired.has(p));
@@ -1140,12 +1140,12 @@ function openPermissionModal(item, openAfter, options = {}) {
     }
 
 /**
- * Build group.
- * @param {*} title - Parameter value.
- * @param {*} list - Parameter value.
- * @param {*} targetSet - Parameter value.
- * @param {*} isRequired - Parameter value.
- * @returns {*} Return value.
+ * Builds a group of permission controls.
+ * @param {*} title Permission group heading.
+ * @param {*} list Permission codes to display.
+ * @param {*} targetSet Set updated when optional permissions are toggled.
+ * @param {*} isRequired Whether the permissions are mandatory.
+ * @returns {void} No value is returned.
  */
     function buildGroup(title, list, targetSet, isRequired) {
         if (!list.length) return null;
@@ -1245,11 +1245,11 @@ function openPermissionModal(item, openAfter, options = {}) {
 }
 
 /**
- * Optional permissions editor.
- * @param {*} item - Parameter value.
- * @param {*} installedRecord - Parameter value.
- * @param {*} onUpdated - Parameter value.
- * @returns {*} Return value.
+ * Creates controls for changing optional permissions granted to an installed plugin.
+ * @param {*} item Catalog item being processed.
+ * @param {*} installedRecord Current installation record.
+ * @param {*} onUpdated Callback invoked after permissions are saved.
+ * @returns {void} No value is returned.
  */
 function optionalPermissionsEditor(item, installedRecord, onUpdated) {
     const optional = item.manifest?.permissions?.optional || [];
@@ -1302,12 +1302,12 @@ function optionalPermissionsEditor(item, installedRecord, onUpdated) {
 }
 
 /**
- * Permissions list.
- * @param {*} items - Parameter value.
- * @param {*} emptyText - Parameter value.
- * @param {*} isRequired - Parameter value.
- * @param {*} installedRecord - Parameter value.
- * @returns {*} Return value.
+ * Renders permission descriptions and indicates which permissions are granted.
+ * @param {*} items Catalog items to process.
+ * @param {*} emptyText Message shown when the list is empty.
+ * @param {*} isRequired Whether the permissions are mandatory.
+ * @param {*} installedRecord Current installation record.
+ * @returns {void} No value is returned.
  */
 function permissionsList(items, emptyText, isRequired, installedRecord) {
     if (!items || !items.length) {
@@ -1348,10 +1348,10 @@ function permissionsList(items, emptyText, isRequired, installedRecord) {
 }
 
 /**
- * Render detail modal.
- * @param {*} item - Parameter value.
- * @param {*} installedRecord - Parameter value.
- * @returns {*} Return value.
+ * Renders app metadata, security information, and permission controls.
+ * @param {*} item Catalog item being processed.
+ * @param {*} installedRecord Current installation record.
+ * @returns {void} No value is returned.
  */
 function renderDetailModal(item, installedRecord) {
     const body = document.getElementById('detail-body');
@@ -1487,9 +1487,9 @@ function renderDetailModal(item, installedRecord) {
 }
 
 /**
- * Open detail modal.
- * @param {*} item - Parameter value.
- * @returns {Promise<*>} Return value.
+ * Loads the selected app manifest and opens its details dialog.
+ * @param {*} item Catalog item being processed.
+ * @returns {Promise<void>} Resolves when the operation is complete.
  */
 async function openDetailModal(item) {
     currentDetailKey = item.key;
@@ -1505,8 +1505,8 @@ async function openDetailModal(item) {
 const expandedInstalledPerms = new Set();
 
 /**
- * Render installed modal.
- * @returns {Promise<*>} Return value.
+ * Renders installed apps, their permissions, and available actions.
+ * @returns {Promise<void>} Resolves when the operation is complete.
  */
 async function renderInstalledModal() {
     const installed = await installedMap();
@@ -1530,7 +1530,7 @@ async function renderInstalledModal() {
         const hasAnyPerms = required.length > 0 || optional.length > 0;
 
         const dateStr = record?.installedAt
-            ? `Instalado em ${new Date(record.installedAt).toLocaleDateString('pt-BR')}`
+            ? `Instalado em ${new Date(record.installedAt).toLocaleDateString('en-US')}`
             : formatCategories(item);
 
         const subLine = el('div', {
@@ -1538,9 +1538,9 @@ async function renderInstalledModal() {
         });
 
 /**
- * Refresh sub line.
- * @param {*} rec - Parameter value.
- * @returns {*} Return value.
+ * Updates the installed app's category, installation date, and optional-grant summary.
+ * @param {*} rec Installation record, if available.
+ * @returns {void} No value is returned.
  */
         function refreshSubLine(rec) {
             const grantedSet = new Set(
@@ -1548,7 +1548,7 @@ async function renderInstalledModal() {
             );
 
             const optCount = optional.filter(code => grantedSet.has(code)).length;
-            const optPart = optional.length ? ` · ${optCount}/${optional.length} opcionais` : '';
+            const optPart = optional.length ? ` · ${optCount}/${optional.length} optional` : '';
 
             subLine.textContent = `${formatCategories(item)} · ${dateStr}${optPart}`;
         }
@@ -1670,8 +1670,8 @@ async function renderInstalledModal() {
 }
 
 /**
- * Start index.
- * @returns {Promise<*>} Return value.
+ * Initializes the store page, registers its controls, and loads the catalog.
+ * @returns {Promise<void>} Resolves when the operation is complete.
  */
 async function startIndex() {
     initSdk();
@@ -1793,9 +1793,9 @@ async function startIndex() {
 }
 
 /**
- * Auth row.
- * @param {*} item - Parameter value.
- * @returns {*} Return value.
+ * Builds an app row in the authorization dialog and manages its selection.
+ * @param {*} item Catalog item being processed.
+ * @returns {void} No value is returned.
  */
 function authRow(item) {
     const name = item.manifest?.name || item.key;
@@ -1890,9 +1890,9 @@ function authRow(item) {
     return row;
 }
 /**
- * Reply.
- * @param {*} plugins - Parameter value.
- * @returns {*} Return value.
+ * Sends the authorization result to the requesting host window and closes the popup.
+ * @param {*} plugins Plugin records approved by the user.
+ * @returns {void} No value is returned.
  */
 function reply(plugins) {
     if (window.opener && auth.nonce && auth.replyOrigin) {
@@ -1908,8 +1908,8 @@ function reply(plugins) {
 }
 
 /**
- * On authorize.
- * @returns {Promise<*>} Return value.
+ * Validates selected apps and grants, saves host authorizations, and returns the result.
+ * @returns {Promise<void>} Resolves when the operation is complete.
  */
 async function onAuthorize() {
     const chosen = state.items.filter(item => auth.selected.has(item.key));
@@ -1952,9 +1952,9 @@ async function onAuthorize() {
 }
 
 /**
- * On auth message.
- * @param {*} event - Parameter value.
- * @returns {*} Return value.
+ * Validates the host's initial message and captures the authorization nonce and origin.
+ * @param {*} event DOM or window event being handled.
+ * @returns {void} No value is returned.
  */
 function onAuthMessage(event) {
     if (event.source !== window.opener) return;
@@ -1977,8 +1977,8 @@ function onAuthMessage(event) {
 }
 
 /**
- * Initializes the authorization page and its event handlers.
- * @returns {Promise<*>} Return value.
+ * Initializes the authorization page and renders apps eligible for authorization.
+ * @returns {Promise<void>} Resolves when the operation is complete.
  */
 async function startAuth() {
     document.getElementById('auth-allow').addEventListener('click', onAuthorize);
@@ -2036,7 +2036,7 @@ async function startAuth() {
 
         document.getElementById('auth-subtitle').textContent = hasRecord
             ? 'Your installed apps'
-            : 'Aplicativos em destaque';
+            : 'Featured apps';
 
         document.getElementById('auth-list').replaceChildren(
             ...source.map(item => authRow(item))
