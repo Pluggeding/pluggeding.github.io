@@ -188,7 +188,6 @@ async function loadManifest(item) {
     }
 
     const manifestUrl = new URL(item.entry.source, window.location.href);
-    manifestUrl.searchParams.set('_pluggeding_refresh', String(Date.now()));
     const task = fetchJson(manifestUrl.href)
         .then(manifest => {
             alert(JSON.stringify(manifest));
