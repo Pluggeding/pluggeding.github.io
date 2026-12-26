@@ -1166,13 +1166,121 @@ body.app-view-open > .app-view {
 
 
 /**
- * Aligns the storage action below the installed-apps information.
+ * Keeps the storage action on its own line below the explanatory text.
  */
 .store-storage-footer {
     align-items: flex-start;
     flex-direction: column;
 }
 
+.store-storage-footer > small {
+    display: block;
+    width: 100%;
+}
+
 .store-storage-footer #storage-clear-open {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 100%;
     margin: 0.5rem 0 0;
+    white-space: nowrap;
+}
+
+/* Match the plugin-storage confirmation dialog used in the AuthChain wallet. */
+.storage-clear-modal {
+    overflow-y: auto;
+}
+
+.storage-clear-modal .modal-dialog {
+    width: min(440px, calc(100% - 32px));
+    max-width: 440px;
+    margin: 1.75rem auto;
+}
+
+.storage-clear-dialog-content {
+    padding: 26px;
+    border: 1px solid var(--play-border);
+    border-radius: 18px;
+    background: #ffffff;
+    color: var(--play-ink);
+    box-shadow: 0 24px 70px rgba(15, 23, 42, 0.24);
+}
+
+.storage-clear-dialog-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 16px;
+    border-radius: 13px;
+    background: #fff0ef;
+    color: #c94b45;
+}
+
+.storage-clear-dialog-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.storage-clear-dialog-content h3 {
+    margin: 0 0 9px;
+    font-size: 19px;
+    font-weight: 650;
+}
+
+.storage-clear-dialog-content p {
+    margin: 0;
+    color: var(--play-muted);
+    font-size: 14px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.storage-clear-error {
+    margin-top: 14px;
+    color: #c94b45;
+    font-size: 13px;
+}
+
+.storage-clear-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.storage-clear-dialog-actions .btn {
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--play-border-strong);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--play-ink);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.storage-clear-dialog-actions .btn-danger {
+    border-color: #f0c7c4;
+    background: #fff4f3;
+    color: #b83b35;
+}
+
+.storage-clear-dialog-actions .btn-danger:hover {
+    border-color: #c94b45;
+    background: #fee9e7;
+}
+
+@media (max-width: 420px) {
+    .storage-clear-dialog-content {
+        padding: 22px;
+    }
+
+    .storage-clear-dialog-actions {
+        flex-direction: column-reverse;
+    }
+
+    .storage-clear-dialog-actions .btn {
+        width: 100%;
+    }
 }
