@@ -23,9 +23,9 @@ const DB_NAME = 'pluggeding';
 /** Prefix for host-local plugin removal records. */
 const HOST_UNINSTALLED_PREFIX = 'authchain:host-uninstalled:';
 /**
- * Object stores created on first open: `plugins` (installed plugins) and `preferences` (user settings).
+ * Object stores created on first open: `plugins` (installed plugins), `preferences` (user settings) and `database` (plugin data, one row per key).
  */
-const STORES = [{ tbn: 'plugins' }, { tbn: 'preferences' }];
+const STORES = [{ tbn: 'plugins' }, { tbn: 'preferences' }, { tbn: 'database' }];
 /**
  * Map of running plugin instances, keyed by instance id. Lives only in memory for the current page load.
  */
@@ -130,15 +130,12 @@ export async function uninstallPlugin(key) {
         if (instance.key === key) endInstance(id, null);
     }
 
-    const preferences = await conn.read({ tbn: 'preferences', method: 'all' });
-    const prefix = `plugin:${key}:`;
-    const relatedPreferences = (Array.isArray(preferences) ? preferences : [])
-        .filter(row => row && typeof row.key === 'string' && row.key.startsWith(prefix))
-        .map(row => ({ tbn: 'preferences', tbk: row.key }));
+    // Reads only the keys of this plugin's data, so stored values are never loaded.
+    const dataKeys = await conn.read({ tbn: 'database', tbk: `${key}:`, method: 'keys' });
 
     await conn.delete([
         { tbn: 'plugins', tbk: key },
-        ...relatedPreferences
+        ...(Array.isArray(dataKeys) ? dataKeys : []).map(tbk => ({ tbn: 'database', tbk }))
     ]);
 
     const removalKey = `${HOST_UNINSTALLED_PREFIX}${key}`;
@@ -985,24 +982,24 @@ async function handleRpc(instance, action, payload = {}) {
     if (action === 'storage:get') {
         await ensurePermission(instance, 'storage:local');
         const conn = await getDb();
-        const key = `plugin:${instance.key}:${String(payload.key || '')}`;
-        const row = await conn.read({ tbn: 'preferences', tbk: key, method: 'one' });
+        const key = `${instance.key}:${String(payload.key || '')}`;
+        const row = await conn.read({ tbn: 'database', tbk: key, method: 'one' });
         return row ? row.value : null;
     }
 
     if (action === 'storage:set') {
         await ensurePermission(instance, 'storage:local');
         const conn = await getDb();
-        const key = `plugin:${instance.key}:${String(payload.key || '')}`;
-        await conn.update([{ tbn: 'preferences', tbk: key, tbv: { key, value: payload.value } }]);
+        const key = `${instance.key}:${String(payload.key || '')}`;
+        await conn.update([{ tbn: 'database', tbk: key, tbv: { key, value: payload.value } }]);
         return true;
     }
 
     if (action === 'storage:remove') {
         await ensurePermission(instance, 'storage:local');
         const conn = await getDb();
-        const key = `plugin:${instance.key}:${String(payload.key || '')}`;
-        await conn.delete([{ tbn: 'preferences', tbk: key }]);
+        const key = `${instance.key}:${String(payload.key || '')}`;
+        await conn.delete([{ tbn: 'database', tbk: key }]);
         return true;
     }
 

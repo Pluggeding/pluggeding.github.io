@@ -5,7 +5,7 @@
  * @copyright Copyright (c) 2018 - 2026 Lauro Moraes - [https://github.com/subversivo58]
  * @version 0.1.0 [development stage]
  */
-const CRUD_METHODS = new Set(['count', 'like', 'one', 'all', 'getAll']);
+const CRUD_METHODS = new Set(['count', 'like', 'one', 'all', 'getAll', 'keys']);
 const WRITE_METHODS = new Set(['put', 'add']);
 const CRUD_ERROR = 'No database connection is available for this operation.';
 const CHANNEL_PROTOCOL = 'AwesomeIndexedDB';
@@ -601,7 +601,7 @@ class IDBStorage {
     /**
      * Reads records from an object store using the requested lookup method.
      * @param {Object} data - Query object with "tbn" (store name), "tbk" (key) and optional "method".
-     * @param {string} [data.method='one'] - 'one' returns one value, 'all' or 'getAll' return every value, 'count' returns the number of records, and 'like' returns {key, value} for keys that start with "tbk".
+     * @param {string} [data.method='one'] - 'one' returns one value, 'all' or 'getAll' return every value, 'count' returns the number of records, and 'like' returns {key, value} for keys that start with "tbk", and 'keys' returns only the keys (optionally those that start with "tbk") without loading the values.
      * @return {Promise<*>} The result, depending on the method. Returns false when 'one' finds nothing.
      * @throws {TypeError} If the query is invalid.
      */
@@ -630,6 +630,15 @@ class IDBStorage {
                             else resolve();
                         };
                     });
+                    break;
+                }
+                case 'keys': {
+                    // Reads only the keys, so large values (such as audio) are never loaded into memory.
+                    if (data.tbk !== undefined && typeof data.tbk !== 'string') throw new TypeError('The "keys" method accepts only a string key prefix.');
+                    const range = typeof data.tbk === 'string' && data.tbk !== ''
+                        ? IDBKeyRange.bound(data.tbk, `${data.tbk}\uffff`)
+                        : undefined;
+                    result = await requestResult(store.getAllKeys(range));
                     break;
                 }
                 case 'like': {

@@ -9,7 +9,7 @@ import { initSdk } from './sdk/pluggeding-sdk.mjs';
 
 const CATALOG_URL = 'config/catalog.json';
 const DB_NAME = 'pluggeding';
-const STORES = [{ tbn: 'plugins' }, { tbn: 'preferences' }];
+const STORES = [{ tbn: 'plugins' }, { tbn: 'preferences' }, { tbn: 'database' }];
 const GENERIC_ERROR = 'Could not load the apps. Try again.';
 
 const CATEGORY_LABELS = {
@@ -496,17 +496,11 @@ async function removeInstall(key) {
     const conn = await db();
     await conn.delete([{ tbn: 'plugins', tbk: key }]);
 
-    const saved = await conn.read({
-        tbn: 'preferences',
-        tbk: `plugin:${key}:`,
-        method: 'like'
-    });
+    // Reads only the keys of this plugin's data, so stored values are never loaded.
+    const dataKeys = await conn.read({ tbn: 'database', tbk: `${key}:`, method: 'keys' });
 
-    if (saved.length) {
-        await conn.delete(saved.map(entry => ({
-            tbn: 'preferences',
-            tbk: entry.key
-        })));
+    if (dataKeys.length) {
+        await conn.delete(dataKeys.map(tbk => ({ tbn: 'database', tbk })));
     }
 }
 
