@@ -5,7 +5,7 @@
  * @copyright Copyright (c) 2026 Lauro Moraes - [https://github.com/subversivo58]
  */
 import MISH from './lib/AwesomeIndexedDB.mjs';
-import { initSdk } from './sdk/pluggeding-sdk.mjs';
+import { destroyAll, initSdk } from './sdk/pluggeding-sdk.mjs';
 
 const CATALOG_URL = 'config/catalog.json';
 const DB_NAME = 'pluggeding';
@@ -47,6 +47,24 @@ const auth = { nonce: null, replyOrigin: null, originPromise: null, resolveOrigi
 async function db() {
     if (!connection) connection = await storage.open(STORES);
     return connection;
+}
+
+/**
+ * Permanently removes all installed plugins, preferences, and plugin data from the portal database.
+ * Running plugin instances are stopped before every record in the configured object stores is deleted.
+ * @returns {Promise<void>} Resolves when all records have been removed.
+ */
+async function clearPortalStorage() {
+    await destroyAll();
+    const conn = await db();
+    const entries = [];
+
+    for (const { tbn } of STORES) {
+        const keys = await conn.read({ tbn, method: 'keys' });
+        entries.push(...keys.map(tbk => ({ tbn, tbk })));
+    }
+
+    if (entries.length) await conn.delete(entries);
 }
 
 /**
@@ -1023,6 +1041,15 @@ function toggleInstalledModal(show) {
     toggleModal('installed-modal', 'installed-backdrop', show);
 }
 
+/**
+ * Shows or hides the clear-storage confirmation dialog.
+ * @param {boolean} show Whether the confirmation dialog should be visible.
+ * @returns {void} No value is returned.
+ */
+function toggleClearStorageModal(show) {
+    toggleModal('storage-clear-modal', 'storage-clear-backdrop', show);
+}
+
 let currentDetailKey = null;
 let detailHashPushed = false;
 let cancelPermissionPrompt = null;
@@ -1879,6 +1906,46 @@ async function startIndex() {
         toggleInstalledModal(false);
     });
 
+    document.getElementById('storage-clear-open').addEventListener('click', () => {
+        toggleInstalledModal(false);
+        toggleClearStorageModal(true);
+    });
+
+    document.getElementById('storage-clear-cancel').addEventListener('click', () => {
+        toggleClearStorageModal(false);
+        toggleInstalledModal(true);
+    });
+
+    document.getElementById('storage-clear-backdrop').addEventListener('click', () => {
+        toggleClearStorageModal(false);
+        toggleInstalledModal(true);
+    });
+
+    document.getElementById('storage-clear-confirm').addEventListener('click', async () => {
+        const confirmButton = document.getElementById('storage-clear-confirm');
+        const cancelButton = document.getElementById('storage-clear-cancel');
+        const errorMessage = document.getElementById('storage-clear-error');
+
+        confirmButton.disabled = true;
+        cancelButton.disabled = true;
+        errorMessage.classList.add('d-none');
+
+        try {
+            await clearPortalStorage();
+            expandedInstalledPerms.clear();
+            await renderInstalledModal();
+            await renderStore();
+            toggleClearStorageModal(false);
+            toggleInstalledModal(true);
+        } catch (error) {
+            console.error('Could not clear Pluggeding storage:', error);
+            errorMessage.classList.remove('d-none');
+        } finally {
+            confirmButton.disabled = false;
+            cancelButton.disabled = false;
+        }
+    });
+
     document.getElementById('installed-backdrop').addEventListener('click', () => {
         toggleInstalledModal(false);
     });
@@ -1900,7 +1967,13 @@ async function startIndex() {
 
     document.addEventListener('keydown', event => {
         if (event.key === 'Escape') {
-            toggleInstalledModal(false);
+            const confirmationOpen = !document.getElementById('storage-clear-modal').classList.contains('d-none');
+            if (confirmationOpen) {
+                toggleClearStorageModal(false);
+                toggleInstalledModal(true);
+            } else {
+                toggleInstalledModal(false);
+            }
             toggleDetailModal(false);
             togglePermModal(false);
         }
