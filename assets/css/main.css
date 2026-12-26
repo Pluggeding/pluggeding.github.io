@@ -1163,3 +1163,16 @@ body.app-view-open > .app-view {
 #detail-body {
     max-width: 880px;
 }
+
+
+/**
+ * Aligns the storage action below the installed-apps information.
+ */
+.store-storage-footer {
+    align-items: flex-start;
+    flex-direction: column;
+}
+
+.store-storage-footer #storage-clear-open {
+    margin: 0.5rem 0 0;
+}
