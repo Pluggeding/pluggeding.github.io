@@ -114,18 +114,17 @@
             </div>
         </div>
 
-        <div id="detail-backdrop" class="modal-backdrop d-none"></div>
-        <div id="detail-modal" class="modal d-none" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="detail-title">
-            <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-                <div class="modal-content store-modal-content">
-                    <div class="modal-header store-modal-header">
-                        <h5 id="detail-title" class="modal-title mb-0">App details</h5>
-                        <button id="detail-close" type="button" class="close" aria-label="Close">&times;</button>
-                    </div>
-                    <div id="detail-body" class="modal-body p-3 p-md-4"></div>
+        <section id="app-view" class="app-view" aria-label="App details">
+            <div class="app-view-bar">
+                <div class="store-container d-flex align-items-center py-2">
+                    <button id="detail-close" type="button" class="app-view-back" aria-label="Back to the store">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    </button>
+                    <span id="app-view-title" class="store-brand text-truncate ml-2"></span>
                 </div>
             </div>
-        </div>
+            <div id="detail-body" class="store-container py-3 py-md-4"></div>
+        </section>
 
         <div id="perm-backdrop" class="modal-backdrop d-none"></div>
         <div id="perm-modal" class="modal d-none" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="perm-title">

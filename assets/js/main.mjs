@@ -23,6 +23,8 @@ const storage = MISH(DB_NAME, 1, false);
 let connection = null;
 
 const PAGE_SIZE = 20;
+const RELATED_LIMIT = 5;
+const DETAIL_HASH = '#app/';
 
 const state = {
     catalog: null,
@@ -527,7 +529,7 @@ async function openPlugin(item) {
         return;
     }
 
-    toggleDetailModal(false);
+    closeDetailForPlugin();
     toggleInstalledModal(false);
 
     // Integration point: the portal SDK takes over opening (panel or full screen) from here.
@@ -709,7 +711,7 @@ function card(item, installed) {
     const metaNodes = [
         document.createTextNode(`${formatCategories(item)} · ${author} · `),
         installed
-            ? el('span', { class: 'store-installed-label', text: 'Instalado' })
+            ? el('span', { class: 'store-installed-label', text: 'Installed' })
             : document.createTextNode(version)
     ];
 
@@ -1028,6 +1030,7 @@ function toggleInstalledModal(show) {
 }
 
 let currentDetailKey = null;
+let detailHashPushed = false;
 let cancelPermissionPrompt = null;
 
 /**
@@ -1036,8 +1039,104 @@ let cancelPermissionPrompt = null;
  * @returns {void} No value is returned.
  */
 function toggleDetailModal(show) {
-    if (!show) currentDetailKey = null;
-    toggleModal('detail-modal', 'detail-backdrop', show);
+    if (show) {
+        setAppView(true);
+        return;
+    }
+
+    hideDetailView();
+
+    // Clean the URL hash: go back if this view pushed it, otherwise just replace it.
+    if (location.hash.startsWith(DETAIL_HASH)) {
+        if (detailHashPushed) {
+            detailHashPushed = false;
+            history.back();
+        } else {
+            history.replaceState(null, '', location.pathname + location.search);
+        }
+    }
+}
+
+/**
+ * Hides the details view without touching the URL.
+ * @returns {void} No value is returned.
+ */
+function hideDetailView() {
+    currentDetailKey = null;
+    setAppView(false);
+}
+
+/**
+ * Switches between the store and the full-screen app view.
+ * @param {boolean} open True to show the app view, false to return to the store.
+ * @returns {void} No value is returned.
+ */
+function setAppView(open) {
+    document.body.classList.toggle('app-view-open', open);
+    if (open) {
+        window.scrollTo(0, 0);
+        document.getElementById('app-view')?.scrollTo(0, 0);
+    }
+}
+
+/**
+ * Closes the full-screen details before opening a plugin. Unlike toggleDetailModal(false),
+ * it never calls history.back(), because the plugin panel pushes its own history entry right after.
+ * @returns {void} No value is returned.
+ */
+function closeDetailForPlugin() {
+    hideDetailView();
+    if (location.hash.startsWith(DETAIL_HASH)) {
+        history.replaceState(null, '', location.pathname + location.search);
+    }
+    detailHashPushed = false;
+}
+
+/**
+ * Reads the app id from a `#app/<id>` hash, or returns null.
+ * @returns {string|null} The app key, or null when the hash is not a detail route.
+ */
+function appKeyFromHash() {
+    if (!location.hash.startsWith(DETAIL_HASH)) return null;
+    try {
+        return decodeURIComponent(location.hash.slice(DETAIL_HASH.length)) || null;
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * Keeps the details view in sync with the URL hash (deep links and the Back button).
+ * @returns {void} No value is returned.
+ */
+function routeFromHash() {
+    if (!state.items.length) return;
+
+    const key = appKeyFromHash();
+
+    if (!key) {
+        if (currentDetailKey) {
+            hideDetailView();
+            detailHashPushed = false;
+        }
+        return;
+    }
+
+    if (key === currentDetailKey) return;
+
+    const item = state.items.find(entry => entry.key === key);
+
+    if (!item) {
+        if (currentDetailKey) {
+            hideDetailView();
+            detailHashPushed = false;
+        }
+        showStatus('This app is not available in the store.');
+        history.replaceState(null, '', location.pathname + location.search);
+        return;
+    }
+
+    openDetailModal(item, { fromRoute: true });
 }
 
 /**
@@ -1477,12 +1576,16 @@ function renderDetailModal(item, installedRecord) {
         })
     ]);
 
+    const title = document.getElementById('app-view-title');
+    if (title) title.textContent = name;
+
     body.replaceChildren(
         bannerSection,
         topRow,
         aboutSection,
         permSection,
-        infoLine
+        infoLine,
+        ...relatedSections(item)
     );
 }
 
@@ -1491,15 +1594,112 @@ function renderDetailModal(item, installedRecord) {
  * @param {*} item Catalog item being processed.
  * @returns {Promise<void>} Resolves when the operation is complete.
  */
-async function openDetailModal(item) {
+async function openDetailModal(item, options = {}) {
+    const { fromRoute = false } = options;
+    const target = `${DETAIL_HASH}${encodeURIComponent(item.key)}`;
+
+    // Opening from a card pushes history; navigating between related apps replaces it.
+    if (!fromRoute && location.hash !== target) {
+        if (currentDetailKey) {
+            history.replaceState(null, '', target);
+        } else {
+            history.pushState(null, '', target);
+            detailHashPushed = true;
+        }
+    }
+
     currentDetailKey = item.key;
 
     await loadManifest(item);
+    await loadManifests(relatedItems(item));
 
     const installed = await installedMap();
 
     renderDetailModal(item, installed.get(item.key) || null);
-    toggleDetailModal(true);
+    setAppView(true);
+}
+
+/**
+ * Returns the apps shown under a detail view: featured apps first, then apps sharing a category.
+ * Each group is capped and excludes the app being viewed.
+ * @param {*} item Catalog item being viewed.
+ * @returns {{ featured: *[], category: *[] }} Related items grouped by reason.
+ */
+function relatedGroups(item) {
+    const byKey = new Map(state.items.map(entry => [entry.key, entry]));
+
+    const featured = (state.catalog?.featured || [])
+        .filter(key => key !== item.key)
+        .map(key => byKey.get(key))
+        .filter(Boolean)
+        .slice(0, RELATED_LIMIT);
+
+    const categories = item.entry.categories || [];
+    const category = categories.length
+        ? state.items
+            .filter(entry => entry.key !== item.key)
+            .filter(entry => (entry.entry.categories || []).some(id => categories.includes(id)))
+            .slice(0, RELATED_LIMIT)
+        : [];
+
+    return { featured, category };
+}
+
+/**
+ * Flattens the related groups into a single list (used to preload manifests).
+ * @param {*} item Catalog item being viewed.
+ * @returns {*[]} All related items.
+ */
+function relatedItems(item) {
+    const { featured, category } = relatedGroups(item);
+    return [...featured, ...category];
+}
+
+/**
+ * Builds one related-apps section, or nothing when the group is empty.
+ * @param {string} title Section heading.
+ * @param {*[]} items Items to show.
+ * @returns {*[]} Section nodes (empty array when there is nothing to show).
+ */
+function relatedSection(title, items) {
+    if (!items.length) return [];
+
+    const tiles = items.map(other => {
+        const name = other.manifest?.name || other.key;
+        const tile = el('button', {
+            type: 'button',
+            class: 'store-related-card'
+        }, [
+            safeImage(other.entry.icon || '', 'store-related-icon', name),
+            el('span', { class: 'store-related-name text-truncate', text: name })
+        ]);
+
+        tile.addEventListener('click', () => openDetailModal(other));
+
+        return tile;
+    });
+
+    return [
+        el('div', { class: 'mt-4 mb-4' }, [
+            el('h6', { class: 'detail-section-label', text: title }),
+            el('div', { class: 'store-related-grid' }, tiles)
+        ])
+    ];
+}
+
+/**
+ * Builds the related-apps sections shown below the app information.
+ * @param {*} item Catalog item being viewed.
+ * @returns {*[]} Section nodes for the details body.
+ */
+function relatedSections(item) {
+    const { featured, category } = relatedGroups(item);
+    const categoryLabelText = (item.entry.categories || []).map(categoryLabel).join(', ');
+
+    return [
+        ...relatedSection('You may also like', featured),
+        ...relatedSection(categoryLabelText ? `More in ${categoryLabelText}` : 'More in this category', category)
+    ];
 }
 
 const expandedInstalledPerms = new Set();
@@ -1530,7 +1730,7 @@ async function renderInstalledModal() {
         const hasAnyPerms = required.length > 0 || optional.length > 0;
 
         const dateStr = record?.installedAt
-            ? `Instalado em ${new Date(record.installedAt).toLocaleDateString('en-US')}`
+            ? `Installed in ${new Date(record.installedAt).toLocaleDateString('en-US')}`
             : formatCategories(item);
 
         const subLine = el('div', {
@@ -1689,13 +1889,12 @@ async function startIndex() {
         toggleInstalledModal(false);
     });
 
+    window.addEventListener('hashchange', routeFromHash);
+
     document.getElementById('detail-close')?.addEventListener('click', () => {
         toggleDetailModal(false);
     });
 
-    document.getElementById('detail-backdrop')?.addEventListener('click', () => {
-        toggleDetailModal(false);
-    });
 
     document.getElementById('perm-close')?.addEventListener('click', () => {
         togglePermModal(false);
@@ -1787,6 +1986,8 @@ async function startIndex() {
         });
 
         setProgress(1, 1);
+
+        routeFromHash();
     } catch (error) {
         showStatus(GENERIC_ERROR);
     }

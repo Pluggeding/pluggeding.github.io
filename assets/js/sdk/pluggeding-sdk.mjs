@@ -1240,7 +1240,7 @@ function onPluginMessage(id, message) {
             })
             .catch(error => {
                 if (instances.has(id)) {
-                    instance.port.postMessage({ type: 'rpc-result', id: message.id, ok: false, error: error?.message || 'Erro interno.' });
+                    instance.port.postMessage({ type: 'rpc-result', id: message.id, ok: false, error: error?.message || 'Internal error.' });
                 }
             });
     } else if (message.type === 'message') {
