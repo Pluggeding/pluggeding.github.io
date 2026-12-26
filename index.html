@@ -119,16 +119,18 @@
         </div>
 
         <div id="storage-clear-backdrop" class="modal-backdrop d-none"></div>
-        <div id="storage-clear-modal" class="modal d-none" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="storage-clear-title">
-            <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-                <div class="modal-content store-modal-content">
-                    <div class="modal-body p-3">
-                        <p id="storage-clear-title" class="mb-0">All installed apps, plugin data, and local preferences will be permanently deleted from this browser. This action cannot be undone.</p>
-                        <div id="storage-clear-error" class="alert alert-danger small mt-3 mb-0 d-none" role="alert">Could not clear local storage. Please try again.</div>
+        <div id="storage-clear-modal" class="modal d-none storage-clear-modal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="storage-clear-title">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="storage-clear-dialog-content">
+                    <div class="storage-clear-dialog-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path><path d="M10 11v5M14 11v5"></path></svg>
                     </div>
-                    <div class="modal-footer d-flex justify-content-end">
-                        <button id="storage-clear-cancel" type="button" class="btn btn-sm btn-secondary">Cancel</button>
-                        <button id="storage-clear-confirm" type="button" class="btn btn-sm btn-danger ml-2">Confirm</button>
+                    <h3 id="storage-clear-title">Clear storage?</h3>
+                    <p>All installed apps, plugin data, and local preferences will be permanently deleted from this browser. This action cannot be undone.</p>
+                    <div id="storage-clear-error" class="storage-clear-error d-none" role="alert">Could not clear local storage. Please try again.</div>
+                    <div class="storage-clear-dialog-actions">
+                        <button id="storage-clear-cancel" type="button" class="btn">Cancel</button>
+                        <button id="storage-clear-confirm" type="button" class="btn btn-danger">Clear storage</button>
                     </div>
                 </div>
             </div>
