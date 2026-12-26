@@ -5,7 +5,7 @@
  * @copyright Copyright (c) 2026 Lauro Moraes - [https://github.com/subversivo58]
  */
 import MISH from './lib/AwesomeIndexedDB.mjs';
-import { destroyAll, initSdk } from './sdk/pluggeding-sdk.mjs';
+import { eraseAll, initSdk } from './sdk/pluggeding-sdk.mjs';
 
 const CATALOG_URL = 'config/catalog.json';
 const DB_NAME = 'pluggeding';
@@ -49,23 +49,6 @@ async function db() {
     return connection;
 }
 
-/**
- * Permanently removes all installed plugins, preferences, and plugin data from the portal database.
- * Running plugin instances are stopped before every record in the configured object stores is deleted.
- * @returns {Promise<void>} Resolves when all records have been removed.
- */
-async function clearPortalStorage() {
-    await destroyAll();
-    const conn = await db();
-    const entries = [];
-
-    for (const { tbn } of STORES) {
-        const keys = await conn.read({ tbn, method: 'keys' });
-        entries.push(...keys.map(tbk => ({ tbn, tbk })));
-    }
-
-    if (entries.length) await conn.delete(entries);
-}
 
 /**
  * Creates a DOM element, applies its attributes, and appends its child nodes.
@@ -1931,7 +1914,12 @@ async function startIndex() {
         errorMessage.classList.add('d-none');
 
         try {
-            await clearPortalStorage();
+            if (connection) {
+                connection.close();
+                connection = null;
+            }
+
+            await eraseAll();
             expandedInstalledPerms.clear();
             await renderInstalledModal();
             await renderStore();
