@@ -1488,6 +1488,21 @@ export function destroyAll() {
 }
 
 /**
+ * Stops all running plugins and permanently deletes the Pluggeding database.
+ * @returns {Promise<void>} Resolves when the database has been deleted.
+ */
+export async function eraseAll() {
+    destroyAll();
+
+    if (dbConn) {
+        dbConn.close();
+        dbConn = null;
+    }
+
+    await storage.erase(DB_NAME);
+}
+
+/**
  * Opens the Pluggeding authorization page, receives selected plugins and
  * stores each complete installation record plus its manifest in the host DB.
  * Opens the Pluggeding authorization page and stores the selected plugin installations.
