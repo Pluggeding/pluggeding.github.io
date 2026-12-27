@@ -153,6 +153,7 @@ The host-side SDK is an ES module. Its current public exports are:
 | `openPlugin(detail)` | Opens the SDK-managed panel and mounts the selected plugin. |
 | `closePluginPanel()` | Closes the panel and destroys the running plugin instance. |
 | `destroyAll()` | Ends all running plugin instances and clears the plugin slot. |
+| `eraseAll()` | Ends all running plugin instances, closes the host database connection, and permanently deletes the entire Pluggeding IndexedDB database. Returns a `Promise<void>` that resolves after deletion completes. |
 | `uninstallPlugin(key)` | Removes an installation and its plugin-specific preferences from this host. The local removal is recorded separately from the portal authorization. |
 | `getUninstalledPluginKeys()` | Returns plugin keys locally removed from this host. |
 | `restorePlugin(key)` | Clears the local removal record for a plugin. The plugin can then be selected again through authorization. |
