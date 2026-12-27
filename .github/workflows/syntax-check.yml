@@ -11,7 +11,7 @@ on:
 
 jobs:
   syntax-check:
-    name: Check JavaScript syntax
+    name: Check JavaScript and JSON syntax
     runs-on: ubuntu-latest
 
     steps:
@@ -36,3 +36,16 @@ jobs:
                 ;;
             esac
           done
+
+      - name: Check JSON files
+        shell: bash
+        run: |
+          set -euo pipefail
+          find . -type f -name "*.json" \
+            -not -path "./node_modules/*" \
+            -not -path "./.git/*" \
+            -print0 | while IFS= read -r -d '' file; do
+              echo "Checking $file"
+              node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$file"
+            done
+          echo "All JSON files passed syntax checking."
