@@ -883,25 +883,7 @@ const COMM_SCRIPT = `(() => {
 function buildSrcdoc(manifest, instanceId, nonce, inlineAssets = null) {
     const base = baseUrl(manifest);
     const title = escapeHtml(manifest?.name || 'Plugin');
-    const external = manifest?.external && typeof manifest.external === 'object' ? manifest.external : {};
-    const validSources = (values) => (Array.isArray(values) ? values : []).filter(value => {
-        if (value === 'blob:') return true;
-        try {
-            const url = new URL(value);
-            return url.protocol === 'https:' && url.origin === value.replace(/\/$/, '');
-        } catch {
-            return false;
-        }
-    });
-    const scripts = validSources(external.scripts);
-    const styles = validSources(external.styles);
-    const images = validSources(external.images);
-    const fonts = validSources(external.fonts);
-    const connections = validSources(external.connections);
-    const workers = validSources(external.workers);
-    const inlineStyles = external.inlineStyles === true ? " 'unsafe-inline'" : '';
-    const wasm = external.wasm === true ? " 'wasm-unsafe-eval'" : '';
-    const csp = `default-src 'none'; script-src 'nonce-${nonce}' ${base} ${scripts.join(' ')}${wasm}; style-src 'nonce-${nonce}' ${base} ${styles.join(' ')}${inlineStyles}; img-src ${base} data: ${images.join(' ')}; font-src ${base} ${fonts.join(' ')}; media-src ${base} data:; connect-src ${connections.join(' ')}; worker-src ${workers.join(' ')}`;
+    const csp = `default-src 'none'; script-src 'nonce-${nonce}' ${base}; style-src 'nonce-${nonce}' ${base}; img-src ${base} data:; font-src ${base}; media-src ${base} data:; connect-src 'none'`;
     const styleTag = inlineAssets?.css !== undefined
         ? (inlineAssets.css ? `<style nonce="${nonce}">${inlineAssets.css.replace(/<\/style/gi, '<\\/style')}</style>` : '')
         : (manifest?.style ? `<link rel="stylesheet" href="${escapeHtml(base + manifest.style)}">` : '');
