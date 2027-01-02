@@ -883,13 +883,21 @@ const COMM_SCRIPT = `(() => {
 function buildSrcdoc(manifest, instanceId, nonce, inlineAssets = null) {
     const base = baseUrl(manifest);
     const title = escapeHtml(manifest?.name || 'Plugin');
-    const csp = `default-src 'none'; script-src 'nonce-${nonce}' ${base}; style-src 'nonce-${nonce}' ${base}; img-src ${base} data:; font-src ${base}; media-src ${base} data:; connect-src 'none'`;
+    const runtime = manifest?.runtime || {};
+    const scriptSources = [`'nonce-${nonce}'`, base];
+    const styleSources = [`'nonce-${nonce}'`, base];
+    if (runtime.blobWorklet === true) scriptSources.push('blob:');
+    if (runtime.wasm === true) scriptSources.push("'wasm-unsafe-eval'");
+    if (runtime.inlineStyles === true) styleSources.push("'unsafe-inline'");
+    const connectSources = runtime.wasm === true ? base : "'none'";
+    const csp = `default-src 'none'; script-src ${scriptSources.join(' ')}; style-src ${styleSources.join(' ')}; img-src ${base} data:; font-src ${base}; media-src ${base} data:; connect-src ${connectSources}`;
     const styleTag = inlineAssets?.css !== undefined
         ? (inlineAssets.css ? `<style nonce="${nonce}">${inlineAssets.css.replace(/<\/style/gi, '<\\/style')}</style>` : '')
         : (manifest?.style ? `<link rel="stylesheet" href="${escapeHtml(base + manifest.style)}">` : '');
+    const scriptType = runtime.script === 'classic' ? '' : 'type="module" ';
     const entryTag = inlineAssets?.js !== undefined
-        ? `<script type="module" nonce="${nonce}">${inlineAssets.js.replace(/<\/script/gi, '<\\/script')}</script>`
-        : `<script type="module" src="${escapeHtml(base + (manifest?.entry || 'index.mjs'))}"></script>`;
+        ? `<script ${scriptType}nonce="${nonce}">${inlineAssets.js.replace(/<\\/script/gi, '<\\\\/script')}</script>`
+        : `<script ${scriptType}src="${escapeHtml(base + (manifest?.entry || 'index.mjs'))}"></script>`;
 
     return `<!DOCTYPE html>
 <html lang="en-US">
