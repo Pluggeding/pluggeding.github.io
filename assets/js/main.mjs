@@ -234,6 +234,8 @@ async function loadManifest(item) {
                 );
             }
 
+            // External runtime origins are curated in the portal catalog, not trusted from plugin manifests.
+            manifest.external = item.entry.external || null;
             item.manifest = manifest;
             state.manifestErrors.delete(item.key);
             return manifest;
