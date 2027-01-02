@@ -888,7 +888,7 @@ function buildSrcdoc(manifest, instanceId, nonce, inlineAssets = null) {
         if (value === 'blob:') return true;
         try {
             const url = new URL(value);
-            return url.protocol === 'https:' && url.origin === value.replace(/\\/$/, '');
+            return url.protocol === 'https:' && url.origin === value.replace(/\/$/, '');
         } catch {
             return false;
         }
