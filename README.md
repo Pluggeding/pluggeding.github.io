@@ -120,7 +120,7 @@ Because of this:
 
 - Do not use inline scripts or inline styles in the HTML.
 - Do not use `eval`.
-- Do not use `blob:` URLs for content the plugin needs to show.
+- Do not use `blob:` URLs unless the plugin has an explicit, curator-approved `blob:` source in its catalog CSP policy.
 - Import other modules with absolute URLs on the plugin's jsDelivr path, not relative paths.
 
 ### The API
