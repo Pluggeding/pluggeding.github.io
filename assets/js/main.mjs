@@ -16,7 +16,8 @@ const CATEGORY_LABELS = {
     health: 'Health',
     food: 'Food',
     tools: 'Tools',
-    productivity: 'Productivity'
+    productivity: 'Productivity',
+    games: 'Games'
 };
 
 const storage = MISH(DB_NAME, 1, false);
