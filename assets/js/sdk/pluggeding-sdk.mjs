@@ -896,8 +896,8 @@ function buildSrcdoc(manifest, instanceId, nonce, inlineAssets = null) {
         : (manifest?.style ? `<link rel="stylesheet" href="${escapeHtml(base + manifest.style)}">` : '');
     const scriptType = runtime.script === 'classic' ? '' : 'type="module" ';
     const entryTag = inlineAssets?.js !== undefined
-        ? `<script ${scriptType}nonce="${nonce}">${inlineAssets.js.replace(/<\\/script/gi, '<\\\\/script')}</script>`
-        : `<script ${scriptType}src="${escapeHtml(base + (manifest?.entry || 'index.mjs'))}"></script>`;
+        ? `<script ${scriptType}nonce="${nonce}">${inlineAssets.js.replace(/<\/script/gi, '<\\/script')}</script>`
+        : `<script type="module" src="${escapeHtml(base + (manifest?.entry || 'index.mjs'))}"></script>`;
 
     return `<!DOCTYPE html>
 <html lang="en-US">
