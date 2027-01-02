@@ -897,7 +897,7 @@ function buildSrcdoc(manifest, instanceId, nonce, inlineAssets = null) {
     const scriptType = runtime.script === 'classic' ? '' : 'type="module" ';
     const entryTag = inlineAssets?.js !== undefined
         ? `<script ${scriptType}nonce="${nonce}">${inlineAssets.js.replace(/<\/script/gi, '<\\/script')}</script>`
-        : `<script type="module" src="${escapeHtml(base + (manifest?.entry || 'index.mjs'))}"></script>`;
+        : `<script ${scriptType}src="${escapeHtml(base + (manifest?.entry || 'index.mjs'))}"></script>`;
 
     return `<!DOCTYPE html>
 <html lang="en-US">
