@@ -269,8 +269,7 @@
         {
             "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/snes-emulator/manifest.json",
             "categories": [
-                "games",
-                "entertainment"
+                "games"
             ],
             "description": "Play Super Nintendo games in the browser with the Snes9x WebAssembly core.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/snes-emulator/icon.svg",
