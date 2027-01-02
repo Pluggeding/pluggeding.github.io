@@ -290,7 +290,13 @@
                     "blob:"
                 ],
                 "inlineStyles": true,
-                "wasm": true
+                "wasm": true,
+                "images": [
+                    "https://cdn.emulatorjs.org"
+                ],
+                "fonts": [
+                    "https://cdn.emulatorjs.org"
+                ]
             }
         }
     ]
