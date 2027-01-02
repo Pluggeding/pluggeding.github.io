@@ -3,7 +3,8 @@
         "health",
         "food",
         "tools",
-        "productivity"
+        "productivity",
+        "games"
     ],
     "featured": [
         "kanban-board",
@@ -264,6 +265,33 @@
             "description": "Cooking timer with quick shortcuts for recipe preparation and sound alert.",
             "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/kitchen-timer/icon.webp",
             "banner": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/kitchen-timer/banner.webp"
+        },
+        {
+            "source": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/snes-emulator/manifest.json",
+            "categories": [
+                "games"
+            ],
+            "description": "Play Super Nintendo games in your browser with the Snes9x emulator core.",
+            "icon": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/snes-emulator/icon.svg",
+            "banner": "https://cdn.jsdelivr.net/gh/subversivo58/pluggeding-plugins/snes-emulator/banner.svg",
+            "external": {
+                "scripts": [
+                    "https://cdn.emulatorjs.org"
+                ],
+                "styles": [
+                    "https://cdn.emulatorjs.org"
+                ],
+                "connections": [
+                    "https://cdn.emulatorjs.org",
+                    "blob:"
+                ],
+                "workers": [
+                    "https://cdn.emulatorjs.org",
+                    "blob:"
+                ],
+                "inlineStyles": true,
+                "wasm": true
+            }
         }
     ]
 }
