@@ -114,7 +114,7 @@ A plugin is a folder with these files. All of them are required.
 
 The plugin runs in a sandboxed iframe with an opaque origin. It cannot read cookies, `localStorage`, `sessionStorage` or the portal's DOM. The only way to store data is `window.pluggeding.storage`.
 
-The plugin's content security policy allows loading scripts, styles and fonts only from its own repository path on jsDelivr. The plugin cannot make network requests, so it must not call external APIs. Images and audio can be generated inside the plugin as `data:` URLs.
+The plugin's content security policy allows loading scripts, styles and fonts from its own repository path on jsDelivr. External runtime origins are disabled by default. Curators can explicitly grant additional HTTPS origins in the portal catalog's `external` entry for a reviewed plugin. The portal copies this curated policy into the loaded manifest; plugin manifests cannot grant themselves additional origins. Network requests remain blocked unless a curated `connections` origin is declared.
 
 Because of this:
 
